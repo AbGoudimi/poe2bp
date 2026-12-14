@@ -1,0 +1,3226 @@
+{
+  "version": "1.0.0",
+  "date": "2026-12-14",
+  "sources": [
+    "https://vaal.tools/mechanics/conquerors-of-wraeclast/",
+    "https://poe2db.tw/us/Conquerors_of_Wraeclast_league",
+    "https://pathofexile2.th.gl/guides/all-army-troops"
+  ],
+  "glossary": {
+    "Adjacent": "https://cdn.poe2db.tw/cache2/us/Poe_Data_KeywordPopups_hover/1822e4f5331fb7fb63b80a53113d8062c580a364af6931ba8d95a545938a91a2",
+    "Aligned": "https://cdn.poe2db.tw/cache2/us/Poe_Data_KeywordPopups_hover/a5d96fc01f2a1dfc6c7a4102233b8e52dba5fb4a39d072a3d93d98081e4fc887",
+    "Inspired": "https://cdn.poe2db.tw/cache2/us/Poe_Data_KeywordPopups_hover/06ff809973fde748e5b698e7d89f8933050e58745a0c55acf2c4e04e20958375",
+    "Endurance": "https://cdn.poe2db.tw/cache2/us/Poe_Data_KeywordPopups_hover/f11efde2d4cd14bfef0ce5cba3dedf2f95cb24339c2e0602b7e681e46438f905",
+    "Invigorated": "https://cdn.poe2db.tw/cache2/us/Poe_Data_KeywordPopups_hover/44f9c808f0f69a3ff7812979bee3714fc2e241831998edc27090c13133b7ef42",
+    "Siphoned": "https://cdn.poe2db.tw/cache2/us/Poe_Data_KeywordPopups_hover/3ffaac19624c3770733159dac5312f28e308cc3a543700fb6f7325b627a9d125"
+  },
+  "sample": [
+    [
+      45,
+      42,
+      43,
+      48,
+      56,
+      55,
+      47,
+      65,
+      58,
+      50,
+      61,
+      9,
+      8,
+      10,
+      1,
+      12
+    ],
+    [
+      15,
+      3,
+      24,
+      22,
+      21,
+      18,
+      26,
+      27,
+      16,
+      40,
+      36,
+      30,
+      31,
+      28,
+      76
+    ],
+    [
+      49,
+      49,
+      57,
+      64,
+      57,
+      64,
+      null,
+      49
+    ]
+  ],
+  "troops": {
+    "1": {
+      "id": 1,
+      "name": "Cultist Archer",
+      "ranks": [
+        "Veteran",
+        "Elite"
+      ],
+      "targetsRear": false,
+      "faction": "Ezomyte",
+      "tags": [
+        "Human",
+        "Lightweight",
+        "Ranged"
+      ],
+      "description": "Ranged poisoner. Excellent at taking down Beasts.",
+      "power": 7,
+      "life": 64,
+      "damage": 19,
+      "traits": [
+        {
+          "name": "Effective against Beasts",
+          "text": "Deals 100% more Damage to Beasts",
+          "effect": {
+            "against": "Beast",
+            "moreDamage": 1
+          }
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "fire"
+      ],
+      "preference": {
+        "row": "rear",
+        "basis": "Use its ranged attacks from behind a screen.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/cultist-archer/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_ezomyte_pictfemalebow"
+    },
+    "2": {
+      "id": 2,
+      "name": "Cultist Soothsayer",
+      "ranks": [],
+      "targetsRear": false,
+      "faction": "Ezomyte",
+      "tags": [
+        "Human",
+        "Ranged"
+      ],
+      "description": "Supportive chaos caster. Explodes corpses and empowers allies.",
+      "power": 10,
+      "life": 112,
+      "damage": 28,
+      "traits": [
+        {
+          "name": "Explodes Corpses",
+          "text": "Explodes Enemy Corpses",
+          "effect": null
+        },
+        {
+          "name": "Invigorating",
+          "text": "Allied Troops in front are Invigorated",
+          "effect": {
+            "frontDamage": 1
+          }
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "fire"
+      ],
+      "preference": {
+        "row": "rear",
+        "basis": "Use its ranged attacks from behind a screen.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/cultist-soothsayer/"
+      },
+      "stackLimit": null,
+      "conflicts": [
+        "PoE2DB · Life = 128",
+        "PoE2DB · Damage = 32",
+        "PoE2DB · traits = Allied Troops in front are Invigorated"
+      ],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_ezomyte_pictfemalestaffupgraded"
+    },
+    "3": {
+      "id": 3,
+      "name": "Cultist Witch",
+      "ranks": [],
+      "targetsRear": false,
+      "faction": "Ezomyte",
+      "tags": [
+        "Human",
+        "Ranged"
+      ],
+      "description": "Chaotic caster. Explodes enemy corpses when they are killed.",
+      "power": 6,
+      "life": 80,
+      "damage": 20,
+      "traits": [
+        {
+          "name": "Explodes Corpses",
+          "text": "Explodes Enemy Corpses",
+          "effect": null
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "fire"
+      ],
+      "preference": {
+        "row": "rear",
+        "basis": "Use its ranged attacks from behind a screen.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/cultist-witch/"
+      },
+      "stackLimit": null,
+      "conflicts": [
+        "PoE2DB · Life = 96",
+        "PoE2DB · Damage = 24",
+        "PoE2DB · traits = not listed"
+      ],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_ezomyte_pictfemalestaff"
+    },
+    "4": {
+      "id": 4,
+      "name": "Druidic Spriggans",
+      "ranks": [],
+      "targetsRear": false,
+      "faction": "Ezomyte",
+      "tags": [
+        "Ranged"
+      ],
+      "description": "Healing caster. Empowered by a Druid. Heals adjacent allies but is vulnerable to fire.",
+      "power": 9,
+      "life": 288,
+      "damage": 23,
+      "traits": [
+        {
+          "name": "Rejuvenation",
+          "text": "Adjacent Allied Troops Regenerate Life",
+          "effect": {
+            "adjacent": "regeneration",
+            "amount": null
+          }
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "fire"
+      ],
+      "preference": {
+        "row": "rear",
+        "basis": "Keep the support caster behind an ally and next to other recipients.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/druidic-spriggans/"
+      },
+      "stackLimit": null,
+      "conflicts": [
+        "PoE2DB · Life = 192",
+        "PoE2DB · Damage = 35",
+        "PoE2DB · traits = not listed"
+      ],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_ezomyte_twigmonstercasterupgraded"
+    },
+    "5": {
+      "id": 5,
+      "name": "Ezomyte Champion",
+      "ranks": [],
+      "targetsRear": false,
+      "faction": "Ezomyte",
+      "tags": [
+        "Human",
+        "Melee"
+      ],
+      "description": "Well trained frontline soldier. Highly effective at handling ranged fire.",
+      "power": 8,
+      "life": 1024,
+      "damage": 52,
+      "traits": [
+        {
+          "name": "Blocks Ranged Attacks",
+          "text": "75% less Damage taken from Enemy Ranged Damage",
+          "effect": {
+            "lessFromRanged": 0.75
+          }
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "fire"
+      ],
+      "preference": {
+        "row": "front",
+        "basis": "Use the durability described here to screen the rear.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/ezomyte-champion/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_ezomyte_courtguards_courtguardupgraded"
+    },
+    "6": {
+      "id": 6,
+      "name": "Ezomyte Cleaver",
+      "ranks": [],
+      "targetsRear": false,
+      "faction": "Ezomyte",
+      "tags": [
+        "Human",
+        "Melee"
+      ],
+      "description": "Basic soldier. Effective in melee combat.",
+      "power": 6,
+      "life": 736,
+      "damage": 52,
+      "traits": [],
+      "resistances": [],
+      "vulnerabilities": [
+        "fire"
+      ],
+      "preference": {
+        "row": "front",
+        "basis": "Place this melee group near the first enemy contact.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/ezomyte-cleaver/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_ezomyte_livingmercenary"
+    },
+    "7": {
+      "id": 7,
+      "name": "Ezomyte Longbowman",
+      "ranks": [],
+      "targetsRear": false,
+      "faction": "Ezomyte",
+      "tags": [
+        "Human",
+        "Melee"
+      ],
+      "description": "Elite ranged soldier. Fires burning arrows at enemies furthest away on the battlefield.",
+      "power": 9,
+      "life": 144,
+      "damage": 12,
+      "traits": [
+        {
+          "name": "Fire Damage",
+          "text": "Deals 100% more Damage to Troops Vulnerable to Fire. Deals 50% less Damage to Troops Resistant to Fire",
+          "effect": {
+            "element": "fire",
+            "vulnerable": 2,
+            "resistant": 0.5
+          }
+        },
+        {
+          "name": "Targets Back Line",
+          "text": "Targets distant Enemy Troops",
+          "effect": {
+            "backLine": true
+          }
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "fire"
+      ],
+      "preference": {
+        "row": "front",
+        "basis": "Place this melee group near the first enemy contact.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/ezomyte-longbowman/"
+      },
+      "stackLimit": null,
+      "conflicts": [
+        "Melee tag conflicts with ranged description. Using the published tag."
+      ],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_ezomyte_courtguardarcherlongrange"
+    },
+    "8": {
+      "id": 8,
+      "name": "Ezomyte Sharpshooter",
+      "ranks": [],
+      "targetsRear": false,
+      "faction": "Ezomyte",
+      "tags": [
+        "Human",
+        "Ranged"
+      ],
+      "description": "Basic ranged soldier. Fires burning arrows at very long range.",
+      "power": 4,
+      "life": 160,
+      "damage": 10,
+      "traits": [
+        {
+          "name": "Fire Damage",
+          "text": "Deals 100% more Damage to Troops Vulnerable to Fire. Deals 50% less Damage to Troops Resistant to Fire",
+          "effect": {
+            "element": "fire",
+            "vulnerable": 2,
+            "resistant": 0.5
+          }
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "fire"
+      ],
+      "preference": {
+        "row": "rear",
+        "basis": "Use its ranged attacks from behind a screen.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/ezomyte-sharpshooter/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_ezomyte_courtguardarcher"
+    },
+    "9": {
+      "id": 9,
+      "name": "Ezomyte Soldier",
+      "ranks": [],
+      "targetsRear": false,
+      "faction": "Ezomyte",
+      "tags": [
+        "Human",
+        "Melee"
+      ],
+      "description": "Basic frontline soldier. Highly effective at handling ranged fire.",
+      "power": 4,
+      "life": 512,
+      "damage": 26,
+      "traits": [
+        {
+          "name": "Blocks Ranged Attacks",
+          "text": "75% less Damage taken from Enemy Ranged Damage",
+          "effect": {
+            "lessFromRanged": 0.75
+          }
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "fire"
+      ],
+      "preference": {
+        "row": "front",
+        "basis": "Use the durability described here to screen the rear.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/ezomyte-soldier/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_ezomyte_courtguards_courtguard"
+    },
+    "10": {
+      "id": 10,
+      "name": "Hedge Knight",
+      "ranks": [],
+      "targetsRear": false,
+      "faction": "Ezomyte",
+      "tags": [
+        "Human",
+        "Melee"
+      ],
+      "description": "Elite soldier. Particularly effective against Undead but suited to all melee combat.",
+      "power": 8,
+      "life": 608,
+      "damage": 54,
+      "traits": [
+        {
+          "name": "Effective against Undead",
+          "text": "Deals 100% more Damage to Undead",
+          "effect": {
+            "against": "Undead",
+            "moreDamage": 1
+          }
+        },
+        {
+          "name": "Consecrates Corpses",
+          "text": "Corpses of slain Enemies cannot be used",
+          "effect": null
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "fire"
+      ],
+      "preference": {
+        "row": "front",
+        "basis": "Place this melee group near the first enemy contact.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/hedge-knight/"
+      },
+      "stackLimit": null,
+      "conflicts": [
+        "PoE2DB · traits = Deals 100% more Damage to Undead"
+      ],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_ezomyte_courtguardknight"
+    },
+    "11": {
+      "id": 11,
+      "name": "Iron Pyromancer",
+      "ranks": [],
+      "targetsRear": false,
+      "faction": "Ezomyte",
+      "tags": [
+        "Human",
+        "Ranged"
+      ],
+      "description": "Powerful ranged fire caster. Has resistance to enemy fire damage.",
+      "power": 13,
+      "life": 298,
+      "damage": 33,
+      "traits": [
+        {
+          "name": "Fire Damage",
+          "text": "Deals 100% more Damage to Troops Vulnerable to Fire. Deals 50% less Damage to Troops Resistant to Fire",
+          "effect": {
+            "element": "fire",
+            "vulnerable": 2,
+            "resistant": 0.5
+          }
+        }
+      ],
+      "resistances": [
+        "fire"
+      ],
+      "vulnerabilities": [],
+      "preference": {
+        "row": "rear",
+        "basis": "Use its ranged attacks from behind a screen.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/iron-pyromancer/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_ezomyte_corruptedeliteguardupgraded"
+    },
+    "12": {
+      "id": 12,
+      "name": "Iron Thaumaturgist",
+      "ranks": [],
+      "targetsRear": false,
+      "faction": "Ezomyte",
+      "tags": [
+        "Human",
+        "Ranged"
+      ],
+      "description": "Basic ranged caster. Their fire magic is particularly effective against Humans.",
+      "power": 8,
+      "life": 176,
+      "damage": 21,
+      "traits": [
+        {
+          "name": "Fire Damage",
+          "text": "Deals 100% more Damage to Troops Vulnerable to Fire. Deals 50% less Damage to Troops Resistant to Fire",
+          "effect": {
+            "element": "fire",
+            "vulnerable": 2,
+            "resistant": 0.5
+          }
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "fire"
+      ],
+      "preference": {
+        "row": "rear",
+        "basis": "Use its ranged attacks from behind a screen.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/iron-thaumaturgist/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_ezomyte_corruptedeliteguard"
+    },
+    "13": {
+      "id": 13,
+      "name": "Royal Knight",
+      "ranks": [],
+      "targetsRear": false,
+      "faction": "Ezomyte",
+      "tags": [
+        "Human",
+        "Melee"
+      ],
+      "description": "Elite soldier. Effective against Undead and immune to their magic.",
+      "power": 12,
+      "life": 912,
+      "damage": 73,
+      "traits": [
+        {
+          "name": "Effective against Undead",
+          "text": "Deals 100% more Damage to Undead",
+          "effect": {
+            "against": "Undead",
+            "moreDamage": 1
+          }
+        },
+        {
+          "name": "Consecrates Corpses",
+          "text": "Corpses of slain Enemies cannot be used",
+          "effect": null
+        },
+        {
+          "name": "Immunity to Unholy Magic",
+          "text": "Takes no damage from Unholy Magic",
+          "effect": {
+            "unholyImmune": true
+          }
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "fire"
+      ],
+      "preference": {
+        "row": "front",
+        "basis": "Place this melee group near the first enemy contact.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/royal-knight/"
+      },
+      "stackLimit": null,
+      "conflicts": [
+        "PoE2DB · traits = Deals 100% more Damage to Undead, Takes no damage from Unholy Magic"
+      ],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_ezomyte_courtguardknightupgraded"
+    },
+    "14": {
+      "id": 14,
+      "name": "Seraph of Blind Devotion",
+      "ranks": [
+        "Veteran",
+        "Elite"
+      ],
+      "targetsRear": false,
+      "faction": "Ezomyte",
+      "tags": [
+        "Melee"
+      ],
+      "description": "The pride of the Ezomyte Church. Adjacent allied troops will be reborn.",
+      "power": 40,
+      "life": 7392,
+      "damage": 144,
+      "traits": [
+        {
+          "name": "Rebirth",
+          "text": "Adjacent Allied Troops are reborn once",
+          "effect": {
+            "adjacent": "rebirth",
+            "amount": null
+          }
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [],
+      "preference": {
+        "row": "front",
+        "basis": "Place this melee group near the first enemy contact.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/seraph-of-blind-devotion/"
+      },
+      "stackLimit": null,
+      "conflicts": [
+        "PoE2DB · Life = 9000",
+        "PoE2DB · Damage = 200",
+        "PoE2DB · traits = Adjacent Allied Troops have Endurance"
+      ],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_ezomyte_countessdreamangel"
+    },
+    "15": {
+      "id": 15,
+      "name": "Skeleton Spriggan",
+      "ranks": [],
+      "targetsRear": false,
+      "faction": "Ezomyte",
+      "tags": [
+        "Ranged"
+      ],
+      "description": "Basic healing caster. Heals adjacent allies but is vulnerable to fire attacks.",
+      "power": 6,
+      "life": 240,
+      "damage": 15,
+      "traits": [
+        {
+          "name": "Rejuvenation",
+          "text": "Adjacent Allied Troops Regenerate Life",
+          "effect": {
+            "adjacent": "regeneration",
+            "amount": null
+          }
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "fire"
+      ],
+      "preference": {
+        "row": "rear",
+        "basis": "Keep the support caster behind an ally and next to other recipients.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/skeleton-spriggan/"
+      },
+      "stackLimit": null,
+      "conflicts": [
+        "PoE2DB · Life = 192",
+        "PoE2DB · Damage = 23",
+        "PoE2DB · traits = not listed"
+      ],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_ezomyte_twigmonstercaster"
+    },
+    "16": {
+      "id": 16,
+      "name": "Bewitching Serpent",
+      "ranks": [],
+      "targetsRear": false,
+      "faction": "Maraketh",
+      "tags": [
+        "Beast",
+        "Melee"
+      ],
+      "description": "Durable front-line Beast. Dazes enemy melee units.",
+      "power": 11,
+      "life": 1376,
+      "damage": 82,
+      "traits": [
+        {
+          "name": "Noxious Poisons",
+          "text": "Dazes close Enemy Troops, preventing them from taking actions",
+          "effect": {
+            "daze": "near",
+            "duration": null
+          }
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "lightning"
+      ],
+      "preference": {
+        "row": "front",
+        "basis": "Use the durability described here to screen the rear.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/bewitching-serpent/"
+      },
+      "stackLimit": null,
+      "conflicts": [
+        "PoE2DB · Life = 1360",
+        "PoE2DB · Damage = 70"
+      ],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_maraketh_serpentclanelite"
+    },
+    "17": {
+      "id": 17,
+      "name": "Chained Chimera",
+      "ranks": [
+        "Veteran",
+        "Elite"
+      ],
+      "targetsRear": false,
+      "faction": "Maraketh",
+      "tags": [
+        "Beast",
+        "Gargantuan",
+        "Melee"
+      ],
+      "description": "Devastation on the battlefield. Both durable and able to rip through enemies at close range.",
+      "power": 31,
+      "life": 4912,
+      "damage": 78,
+      "traits": [
+        {
+          "name": "Fire Damage",
+          "text": "Deals 100% more Damage to Troops Vulnerable to Fire. Deals 50% less Damage to Troops Resistant to Fire",
+          "effect": {
+            "element": "fire",
+            "vulnerable": 2,
+            "resistant": 0.5
+          }
+        },
+        {
+          "name": "Hits Twice",
+          "text": "Deals Damage twice",
+          "effect": {
+            "hits": 2
+          }
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "lightning"
+      ],
+      "preference": {
+        "row": "front",
+        "basis": "Place this melee group near the first enemy contact.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/chained-chimera/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_maraketh_chimeracreature"
+    },
+    "18": {
+      "id": 18,
+      "name": "Faridun Butcher",
+      "ranks": [],
+      "targetsRear": false,
+      "faction": "Maraketh",
+      "tags": [
+        "Human",
+        "Melee"
+      ],
+      "description": "Offence-focused elite soldier. Cuts down foes in melee but has little staying power.",
+      "power": 13,
+      "life": 400,
+      "damage": 100,
+      "traits": [
+        {
+          "name": "Effective against Humans",
+          "text": "Deals 100% more Damage to Humans",
+          "effect": {
+            "against": "Human",
+            "moreDamage": 1
+          }
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "fire"
+      ],
+      "preference": {
+        "row": "rear",
+        "basis": "Protect the fragile melee group if rear melee can attack.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/faridun-butcher/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_maraketh_mutewindbanditexecutioner"
+    },
+    "19": {
+      "id": 19,
+      "name": "Faridun Corpse Strider",
+      "ranks": [],
+      "targetsRear": false,
+      "faction": "Maraketh",
+      "tags": [
+        "Undead",
+        "Melee"
+      ],
+      "description": "Grotesque Undead creature. Delivers piercing lightning attacks.",
+      "power": 21,
+      "life": 2448,
+      "damage": 62,
+      "traits": [
+        {
+          "name": "Lightning Damage",
+          "text": "Deals 100% more Damage to Troops Vulnerable to Lightning. Deals 50% less Damage to Troops Resistant to Lightning",
+          "effect": {
+            "element": "lightning",
+            "vulnerable": 2,
+            "resistant": 0.5
+          }
+        },
+        {
+          "name": "Thrown Weapon",
+          "text": "Limited range but counts as Melee",
+          "effect": null
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [],
+      "preference": {
+        "row": "front",
+        "basis": "Place this melee group near the first enemy contact.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/faridun-corpse-strider/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_maraketh_farudincorpsestrider"
+    },
+    "20": {
+      "id": 20,
+      "name": "Faridun Heavy Infantry",
+      "ranks": [],
+      "targetsRear": false,
+      "faction": "Maraketh",
+      "tags": [
+        "Human",
+        "Melee"
+      ],
+      "description": "Elite frontline soldier. Highly effective at handling ranged fire.",
+      "power": 7,
+      "life": 1163,
+      "damage": 33,
+      "traits": [
+        {
+          "name": "Blocks Ranged Attacks",
+          "text": "75% less Damage taken from Enemy Ranged Damage",
+          "effect": {
+            "lessFromRanged": 0.75
+          }
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "fire"
+      ],
+      "preference": {
+        "row": "front",
+        "basis": "Use the durability described here to screen the rear.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/faridun-heavy-infantry/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_maraketh_mutewindmanspearshield"
+    },
+    "21": {
+      "id": 21,
+      "name": "Faridun Impaler",
+      "ranks": [],
+      "targetsRear": false,
+      "faction": "Maraketh",
+      "tags": [
+        "Human",
+        "Melee"
+      ],
+      "description": "Powerful lightning-infused soldier. Very effective in melee combat.",
+      "power": 11,
+      "life": 752,
+      "damage": 76,
+      "traits": [
+        {
+          "name": "Lightning Damage",
+          "text": "Deals 100% more Damage to Troops Vulnerable to Lightning. Deals 50% less Damage to Troops Resistant to Lightning",
+          "effect": {
+            "element": "lightning",
+            "vulnerable": 2,
+            "resistant": 0.5
+          }
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "fire"
+      ],
+      "preference": {
+        "row": "front",
+        "basis": "Place this melee group near the first enemy contact.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/faridun-impaler/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_maraketh_mutewindwomanspearelite"
+    },
+    "22": {
+      "id": 22,
+      "name": "Faridun Javelineer",
+      "ranks": [],
+      "targetsRear": false,
+      "faction": "Maraketh",
+      "tags": [
+        "Human",
+        "Melee"
+      ],
+      "description": "Mid-ranged melee fighter. Can throw weapon a limited distance.",
+      "power": 5,
+      "life": 464,
+      "damage": 24,
+      "traits": [
+        {
+          "name": "Thrown Weapon",
+          "text": "Limited range but counts as Melee",
+          "effect": null
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "fire"
+      ],
+      "preference": {
+        "row": "front",
+        "basis": "Place this melee group near the first enemy contact.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/faridun-javelineer/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_maraketh_mutewindwomanjavelin"
+    },
+    "23": {
+      "id": 23,
+      "name": "Faridun Plaguebringer",
+      "ranks": [],
+      "targetsRear": false,
+      "faction": "Maraketh",
+      "tags": [
+        "Undead",
+        "Ranged"
+      ],
+      "description": "Specialised long-range caster. Dazes enemy ranged units. Creates locusts from corpses.",
+      "power": 11,
+      "life": 112,
+      "damage": 14,
+      "traits": [
+        {
+          "name": "Stupefying Swarms",
+          "text": "Dazes distant Enemy Troops, preventing them from taking actions",
+          "effect": {
+            "daze": "far",
+            "duration": null
+          }
+        },
+        {
+          "name": "Unholy Magic",
+          "text": "Uses Unholy Magic",
+          "effect": null
+        },
+        {
+          "name": "Summons from Corpses",
+          "text": "Summons a minion from Enemy Corpses",
+          "effect": null
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [],
+      "preference": {
+        "row": "rear",
+        "basis": "Use its ranged attacks from behind a screen.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/faridun-plaguebringer/"
+      },
+      "stackLimit": null,
+      "conflicts": [
+        "PoE2DB · Life = 144",
+        "PoE2DB · Damage = 18",
+        "PoE2DB · traits = Dazes distant Enemy Troops, preventing them from taking actions, Uses Unholy Magic"
+      ],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_maraketh_farudinlocustwarlockupgraded"
+    },
+    "24": {
+      "id": 24,
+      "name": "Faridun Spearwoman",
+      "ranks": [],
+      "targetsRear": false,
+      "faction": "Maraketh",
+      "tags": [
+        "Human",
+        "Lightweight",
+        "Melee"
+      ],
+      "description": "Lightweight, agile soldier. Effective against Beasts.",
+      "power": 5,
+      "life": 464,
+      "damage": 32,
+      "traits": [
+        {
+          "name": "Effective against Beasts",
+          "text": "Deals 100% more Damage to Beasts",
+          "effect": {
+            "against": "Beast",
+            "moreDamage": 1
+          }
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "fire"
+      ],
+      "preference": {
+        "row": "front",
+        "basis": "Place this melee group near the first enemy contact.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/faridun-spearwoman/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_maraketh_mutewindwomanspear"
+    },
+    "25": {
+      "id": 25,
+      "name": "Faridun Swordsman",
+      "ranks": [],
+      "targetsRear": false,
+      "faction": "Maraketh",
+      "tags": [
+        "Human",
+        "Melee"
+      ],
+      "description": "Swift close-quarters troop. Performs rapid strikes against enemies.",
+      "power": 6,
+      "life": 352,
+      "damage": 32,
+      "traits": [
+        {
+          "name": "Hits Twice",
+          "text": "Deals Damage twice",
+          "effect": {
+            "hits": 2
+          }
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "fire"
+      ],
+      "preference": {
+        "row": "front",
+        "basis": "Place this melee group near the first enemy contact.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/faridun-swordsman/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_maraketh_mutewindmandualsword"
+    },
+    "26": {
+      "id": 26,
+      "name": "Faridun Tormentor",
+      "ranks": [],
+      "targetsRear": false,
+      "faction": "Maraketh",
+      "tags": [
+        "Undead",
+        "Ranged"
+      ],
+      "description": "Specialised long-range caster. Dazes enemy ranged units, preventing them from fighting back.",
+      "power": 7,
+      "life": 80,
+      "damage": 10,
+      "traits": [
+        {
+          "name": "Stupefying Swarms",
+          "text": "Dazes distant Enemy Troops, preventing them from taking actions",
+          "effect": {
+            "daze": "far",
+            "duration": null
+          }
+        },
+        {
+          "name": "Unholy Magic",
+          "text": "Uses Unholy Magic",
+          "effect": null
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [],
+      "preference": {
+        "row": "rear",
+        "basis": "Use its ranged attacks from behind a screen.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/faridun-tormentor/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_maraketh_farudinlocustwarlock"
+    },
+    "27": {
+      "id": 27,
+      "name": "Serpent Clan",
+      "ranks": [],
+      "targetsRear": false,
+      "faction": "Maraketh",
+      "tags": [
+        "Beast",
+        "Melee"
+      ],
+      "description": "Durable front-line Beast. Dazes enemy melee units, preventing them from fighting back.",
+      "power": 6,
+      "life": 704,
+      "damage": 28,
+      "traits": [
+        {
+          "name": "Noxious Poisons",
+          "text": "Dazes close Enemy Troops, preventing them from taking actions",
+          "effect": {
+            "daze": "near",
+            "duration": null
+          }
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "lightning"
+      ],
+      "preference": {
+        "row": "front",
+        "basis": "Use the durability described here to screen the rear.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/serpent-clan/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_maraketh_serpentclan"
+    },
+    "28": {
+      "id": 28,
+      "name": "Ancestral Channeler",
+      "ranks": [],
+      "targetsRear": false,
+      "faction": "Karui",
+      "tags": [
+        "Ranged"
+      ],
+      "description": "Spirit frost-caster. Enemy physical attacks have little effect, but is susceptible to elemental damage.",
+      "power": 8,
+      "life": 224,
+      "damage": 31,
+      "traits": [
+        {
+          "name": "Intangible",
+          "text": "90% less Physical Damage Taken",
+          "effect": {
+            "lessFromPhysical": 0.9
+          }
+        },
+        {
+          "name": "Cold Damage",
+          "text": "Deals 100% more Damage to Troops Vulnerable to Cold. Deals 50% less Damage to Troops Resistant to Cold",
+          "effect": {
+            "element": "cold",
+            "vulnerable": 2,
+            "resistant": 0.5
+          }
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "fire",
+        "cold",
+        "lightning"
+      ],
+      "preference": {
+        "row": "rear",
+        "basis": "Use its ranged attacks from behind a screen.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/ancestral-channeler/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_karui_karuisoulcaster"
+    },
+    "29": {
+      "id": 29,
+      "name": "Ancestral Guide",
+      "ranks": [],
+      "targetsRear": false,
+      "faction": "Karui",
+      "tags": [
+        "Ranged"
+      ],
+      "description": "Spirit frost-caster. Guides allies in front to the spirit realm, making them intangible.",
+      "power": 14,
+      "life": 480,
+      "damage": 45,
+      "traits": [
+        {
+          "name": "Intangible",
+          "text": "90% less Physical Damage Taken",
+          "effect": {
+            "lessFromPhysical": 0.9
+          }
+        },
+        {
+          "name": "Cold Damage",
+          "text": "Deals 100% more Damage to Troops Vulnerable to Cold. Deals 50% less Damage to Troops Resistant to Cold",
+          "effect": {
+            "element": "cold",
+            "vulnerable": 2,
+            "resistant": 0.5
+          }
+        },
+        {
+          "name": "Spirit Guide",
+          "text": "Allied Troops in front are Intangible",
+          "effect": {
+            "frontPhysicalReduction": 0.9
+          }
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "fire",
+        "cold",
+        "lightning"
+      ],
+      "preference": {
+        "row": "rear",
+        "basis": "Use its ranged attacks from behind a screen.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/ancestral-guide/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_karui_karuisoulcasterupgraded"
+    },
+    "30": {
+      "id": 30,
+      "name": "Ancestral Hornbearer",
+      "ranks": [
+        "Veteran",
+        "Elite"
+      ],
+      "targetsRear": false,
+      "faction": "Karui",
+      "tags": [
+        "Human",
+        "Melee"
+      ],
+      "description": "Supportive melee warrior. Boosts the damage of aligned allies.",
+      "power": 7,
+      "life": 720,
+      "damage": 40,
+      "traits": [
+        {
+          "name": "Inspiring",
+          "text": "Aligned Allied Troops are Inspired",
+          "effect": {
+            "aligned": "inspired",
+            "moreDamage": 0.5
+          }
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "fire"
+      ],
+      "preference": {
+        "row": "front",
+        "basis": "Keep the melee support aligned with the other front groups.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/ancestral-hornbearer/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_karui_karuiwarriorhorn"
+    },
+    "31": {
+      "id": 31,
+      "name": "Ancestral Warrior",
+      "ranks": [],
+      "targetsRear": false,
+      "faction": "Karui",
+      "tags": [
+        "Human",
+        "Melee"
+      ],
+      "description": "Disruptive warrior. Breaks through enemy shields.",
+      "power": 9,
+      "life": 1760,
+      "damage": 45,
+      "traits": [
+        {
+          "name": "Breaks Shields",
+          "text": "Adjacent Enemy Troops cannot Block Damage",
+          "effect": {
+            "nearEnemy": "disableBlock"
+          }
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "fire"
+      ],
+      "preference": {
+        "row": "front",
+        "basis": "Place this melee group near the first enemy contact.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/ancestral-warrior/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_karui_karuitwohandaxe"
+    },
+    "32": {
+      "id": 32,
+      "name": "Blackbark Demolisher",
+      "ranks": [],
+      "targetsRear": false,
+      "faction": "Karui",
+      "tags": [
+        "Melee"
+      ],
+      "description": "Disruptive molten warrior. Breaks through shields and inflicts fire damage.",
+      "power": 16,
+      "life": 2928,
+      "damage": 64,
+      "traits": [
+        {
+          "name": "Breaks Shields",
+          "text": "Adjacent Enemy Troops cannot Block Damage",
+          "effect": {
+            "nearEnemy": "disableBlock"
+          }
+        },
+        {
+          "name": "Fire Damage",
+          "text": "Deals 100% more Damage to Troops Vulnerable to Fire. Deals 50% less Damage to Troops Resistant to Fire",
+          "effect": {
+            "element": "fire",
+            "vulnerable": 2,
+            "resistant": 0.5
+          }
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [],
+      "preference": {
+        "row": "front",
+        "basis": "Place this melee group near the first enemy contact.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/blackbark-demolisher/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_karui_karuidemolisher"
+    },
+    "33": {
+      "id": 33,
+      "name": "Honoured Warmaster",
+      "ranks": [],
+      "targetsRear": false,
+      "faction": "Karui",
+      "tags": [
+        "Melee"
+      ],
+      "description": "Jade fighter. Has resistance to lightning damage.",
+      "power": 13,
+      "life": 1568,
+      "damage": 89,
+      "traits": [
+        {
+          "name": "Grounded",
+          "text": "Resistant to Lightning",
+          "effect": null
+        }
+      ],
+      "resistances": [
+        "lightning"
+      ],
+      "vulnerabilities": [],
+      "preference": {
+        "row": "front",
+        "basis": "Place this melee group near the first enemy contact.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/honoured-warmaster/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_karui_jadewomanhalberd"
+    },
+    "34": {
+      "id": 34,
+      "name": "Jade Spearwoman",
+      "ranks": [],
+      "targetsRear": false,
+      "faction": "Karui",
+      "tags": [
+        "Melee"
+      ],
+      "description": "Aggressive mid-ranged warrioress. Has resistance to lightning damage.",
+      "power": 15,
+      "life": 587,
+      "damage": 80,
+      "traits": [
+        {
+          "name": "Grounded",
+          "text": "Resistant to Lightning",
+          "effect": null
+        },
+        {
+          "name": "Thrown Weapon",
+          "text": "Limited range but counts as Melee",
+          "effect": null
+        }
+      ],
+      "resistances": [
+        "lightning"
+      ],
+      "vulnerabilities": [],
+      "preference": {
+        "row": "front",
+        "basis": "Place this melee group near the first enemy contact.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/jade-spearwoman/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_karui_karuijadespearspiritfemale"
+    },
+    "35": {
+      "id": 35,
+      "name": "Jade Warrior",
+      "ranks": [],
+      "targetsRear": false,
+      "faction": "Karui",
+      "tags": [
+        "Melee"
+      ],
+      "description": "Durable ancestral warrior. Has resistance to lightning damage.",
+      "power": 11,
+      "life": 1995,
+      "damage": 44,
+      "traits": [
+        {
+          "name": "Grounded",
+          "text": "Resistant to Lightning",
+          "effect": null
+        }
+      ],
+      "resistances": [
+        "lightning"
+      ],
+      "vulnerabilities": [],
+      "preference": {
+        "row": "front",
+        "basis": "Place this melee group near the first enemy contact.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/jade-warrior/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_karui_karuiaxespirit"
+    },
+    "36": {
+      "id": 36,
+      "name": "Karui Warrior",
+      "ranks": [],
+      "targetsRear": false,
+      "faction": "Karui",
+      "tags": [
+        "Human",
+        "Melee"
+      ],
+      "description": "Tanky melee warrior.",
+      "power": 6,
+      "life": 1376,
+      "damage": 32,
+      "traits": [],
+      "resistances": [],
+      "vulnerabilities": [
+        "fire"
+      ],
+      "preference": {
+        "row": "front",
+        "basis": "Use the durability described here to screen the rear.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/karui-warrior/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_karui_livingkaruionehandmace"
+    },
+    "37": {
+      "id": 37,
+      "name": "Ngamahu Devastator",
+      "ranks": [],
+      "targetsRear": false,
+      "faction": "Karui",
+      "tags": [
+        "Beast",
+        "Melee"
+      ],
+      "description": "Mighty Karui War-Beast. Deals devastating fire-infused slams and is immune to being dazed.",
+      "power": 26,
+      "life": 1936,
+      "damage": 152,
+      "traits": [
+        {
+          "name": "Unstoppable",
+          "text": "Cannot be Dazed",
+          "effect": {
+            "dazeImmune": true
+          }
+        },
+        {
+          "name": "Fire Damage",
+          "text": "Deals 100% more Damage to Troops Vulnerable to Fire. Deals 50% less Damage to Troops Resistant to Fire",
+          "effect": {
+            "element": "fire",
+            "vulnerable": 2,
+            "resistant": 0.5
+          }
+        }
+      ],
+      "resistances": [
+        "fire"
+      ],
+      "vulnerabilities": [
+        "lightning"
+      ],
+      "preference": {
+        "row": "front",
+        "basis": "Place this melee group near the first enemy contact.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/ngamahu-devastator/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_karui_karuicalderaravagerupgraded"
+    },
+    "38": {
+      "id": 38,
+      "name": "Ngamahu Ravager",
+      "ranks": [],
+      "targetsRear": false,
+      "faction": "Karui",
+      "tags": [
+        "Beast",
+        "Melee"
+      ],
+      "description": "Mighty Karui War-Beast. Deals devastating fire-infused slams and is immune to being dazed.",
+      "power": 16,
+      "life": 1880,
+      "damage": 90,
+      "traits": [
+        {
+          "name": "Unstoppable",
+          "text": "Cannot be Dazed",
+          "effect": {
+            "dazeImmune": true
+          }
+        },
+        {
+          "name": "Fire Damage",
+          "text": "Deals 100% more Damage to Troops Vulnerable to Fire. Deals 50% less Damage to Troops Resistant to Fire",
+          "effect": {
+            "element": "fire",
+            "vulnerable": 2,
+            "resistant": 0.5
+          }
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "lightning"
+      ],
+      "preference": {
+        "row": "front",
+        "basis": "Place this melee group near the first enemy contact.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/ngamahu-ravager/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_karui_karuicalderaravager"
+    },
+    "39": {
+      "id": 39,
+      "name": "Primal Spirit",
+      "ranks": [],
+      "targetsRear": false,
+      "faction": "Karui",
+      "tags": [
+        "Beast",
+        "Melee"
+      ],
+      "description": "Indomitable Beast. Cannot be halted by enemy daze abilities.",
+      "power": 10,
+      "life": 1560,
+      "damage": 70,
+      "traits": [
+        {
+          "name": "Unstoppable",
+          "text": "Cannot be Dazed",
+          "effect": {
+            "dazeImmune": true
+          }
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "lightning"
+      ],
+      "preference": {
+        "row": "front",
+        "basis": "Place this melee group near the first enemy contact.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/primal-spirit/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_karui_karuihulk"
+    },
+    "40": {
+      "id": 40,
+      "name": "Spearfisher",
+      "ranks": [],
+      "targetsRear": false,
+      "faction": "Karui",
+      "tags": [
+        "Human",
+        "Melee"
+      ],
+      "description": "Mid-ranged troop. Adept at hunting Beasts. Can throw weapon a limited distance.",
+      "power": 7,
+      "life": 304,
+      "damage": 26,
+      "traits": [
+        {
+          "name": "Effective against Beasts",
+          "text": "Deals 100% more Damage to Beasts",
+          "effect": {
+            "against": "Beast",
+            "moreDamage": 1
+          }
+        },
+        {
+          "name": "Thrown Weapon",
+          "text": "Limited range but counts as Melee",
+          "effect": null
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "fire"
+      ],
+      "preference": {
+        "row": "front",
+        "basis": "Place this melee group near the first enemy contact.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/spearfisher/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_karui_karuispearfisher"
+    },
+    "41": {
+      "id": 41,
+      "name": "Tasalio Trawler",
+      "ranks": [],
+      "targetsRear": false,
+      "faction": "Karui",
+      "tags": [
+        "Human",
+        "Melee"
+      ],
+      "description": "Karui melee warrior. Wields ice magic of particular effectiveness against Beasts.",
+      "power": 7,
+      "life": 592,
+      "damage": 46,
+      "traits": [
+        {
+          "name": "Cold Damage",
+          "text": "Deals 100% more Damage to Troops Vulnerable to Cold. Deals 50% less Damage to Troops Resistant to Cold",
+          "effect": {
+            "element": "cold",
+            "vulnerable": 2,
+            "resistant": 0.5
+          }
+        },
+        {
+          "name": "Effective against Beasts",
+          "text": "Deals 100% more Damage to Beasts",
+          "effect": {
+            "against": "Beast",
+            "moreDamage": 1
+          }
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "fire"
+      ],
+      "preference": {
+        "row": "front",
+        "basis": "Place this melee group near the first enemy contact.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/tasalio-trawler/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_karui_karuitrawler"
+    },
+    "42": {
+      "id": 42,
+      "name": "Azak Mauler",
+      "ranks": [
+        "Veteran",
+        "Elite"
+      ],
+      "targetsRear": false,
+      "faction": "Factionless",
+      "tags": [
+        "Human",
+        "Gargantuan",
+        "Melee"
+      ],
+      "description": "Dauntless giant. A formidable addition to your front line.",
+      "power": 11,
+      "life": 1360,
+      "damage": 95,
+      "traits": [],
+      "resistances": [],
+      "vulnerabilities": [
+        "fire"
+      ],
+      "preference": {
+        "row": "front",
+        "basis": "Use the durability described here to screen the rear.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/azak-mauler/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_factionless_vaalsavagegiant"
+    },
+    "43": {
+      "id": 43,
+      "name": "Azak Shaman",
+      "ranks": [
+        "Veteran",
+        "Elite"
+      ],
+      "targetsRear": false,
+      "faction": "Factionless",
+      "tags": [
+        "Human",
+        "Ranged"
+      ],
+      "description": "Fiery support caster. Empowers adjacent melee allies with fire magic.",
+      "power": 7,
+      "life": 184,
+      "damage": 21,
+      "traits": [
+        {
+          "name": "Melee Fire Empowerment",
+          "text": "Empowers Adjacent Melee Troops with Fire Damage",
+          "effect": {
+            "adjacent": "melee",
+            "imbue": "fire",
+            "amount": null
+          }
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "fire"
+      ],
+      "preference": {
+        "row": "rear",
+        "basis": "Keep the support caster behind an ally and next to other recipients.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/azak-shaman/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_factionless_vaalsavageshaman"
+    },
+    "44": {
+      "id": 44,
+      "name": "Azak Spearfighter",
+      "ranks": [
+        "Veteran",
+        "Elite"
+      ],
+      "targetsRear": false,
+      "faction": "Factionless",
+      "tags": [
+        "Human",
+        "Melee"
+      ],
+      "description": "Savage melee fighter. Trained to take down large enemies.",
+      "power": 7,
+      "life": 611,
+      "damage": 57,
+      "traits": [
+        {
+          "name": "Effective against Gargantuan",
+          "text": "Deals 100% more Damage to Gargantuan",
+          "effect": {
+            "against": "Gargantuan",
+            "moreDamage": 1
+          }
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "fire"
+      ],
+      "preference": {
+        "row": "front",
+        "basis": "Place this melee group near the first enemy contact.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/azak-spearfighter/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_factionless_vaalsavagespearthrower"
+    },
+    "45": {
+      "id": 45,
+      "name": "Azak Throatcutter",
+      "ranks": [
+        "Veteran",
+        "Elite"
+      ],
+      "targetsRear": false,
+      "faction": "Factionless",
+      "tags": [
+        "Human",
+        "Melee"
+      ],
+      "description": "Basic warrior. Effective in melee combat.",
+      "power": 3,
+      "life": 336,
+      "damage": 27,
+      "traits": [],
+      "resistances": [],
+      "vulnerabilities": [
+        "fire"
+      ],
+      "preference": {
+        "row": "front",
+        "basis": "Place this melee group near the first enemy contact.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/azak-throatcutter/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_factionless_vaalsavagedagger"
+    },
+    "47": {
+      "id": 47,
+      "name": "Drudge Osseodon",
+      "ranks": [
+        "Veteran",
+        "Elite"
+      ],
+      "targetsRear": false,
+      "faction": "Factionless",
+      "tags": [
+        "Beast",
+        "Gargantuan",
+        "Melee"
+      ],
+      "description": "Colossal Beast. Resilient and strong.",
+      "power": 12,
+      "life": 2368,
+      "damage": 76,
+      "traits": [],
+      "resistances": [],
+      "vulnerabilities": [
+        "lightning"
+      ],
+      "preference": {
+        "row": "front",
+        "basis": "Use the durability described here to screen the rear.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/drudge-osseodon/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_factionless_bonecultistbeast"
+    },
+    "48": {
+      "id": 48,
+      "name": "Elephant Tortoise",
+      "ranks": [
+        "Veteran",
+        "Elite"
+      ],
+      "targetsRear": false,
+      "faction": "Factionless",
+      "tags": [
+        "Beast",
+        "Gargantuan",
+        "Melee"
+      ],
+      "description": "Immense creature. Difficult to fell and effective against small enemies.",
+      "power": 32,
+      "life": 3392,
+      "damage": 120,
+      "traits": [
+        {
+          "name": "Effective against Lightweight",
+          "text": "Deals 100% more Damage to Lightweight",
+          "effect": {
+            "against": "Lightweight",
+            "moreDamage": 1
+          }
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "lightning"
+      ],
+      "preference": {
+        "row": "front",
+        "basis": "Use the durability described here to screen the rear.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/elephant-tortoise/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_factionless_elephantrhino"
+    },
+    "49": {
+      "id": 49,
+      "name": "Faithful Archer",
+      "ranks": [],
+      "targetsRear": false,
+      "faction": "Factionless",
+      "tags": [
+        "Human",
+        "Ranged"
+      ],
+      "description": "Basic ranged soldier. Fires volleys of flaming arrows.",
+      "power": 9,
+      "life": 144,
+      "damage": 24,
+      "traits": [
+        {
+          "name": "Fire Damage",
+          "text": "Deals 100% more Damage to Troops Vulnerable to Fire. Deals 50% less Damage to Troops Resistant to Fire",
+          "effect": {
+            "element": "fire",
+            "vulnerable": 2,
+            "resistant": 0.5
+          }
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "fire"
+      ],
+      "preference": {
+        "row": "rear",
+        "basis": "Use its ranged attacks from behind a screen.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/faithful-archer/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_factionless_stigmataarcher"
+    },
+    "50": {
+      "id": 50,
+      "name": "Feral Kin",
+      "ranks": [
+        "Veteran",
+        "Elite"
+      ],
+      "targetsRear": false,
+      "faction": "Factionless",
+      "tags": [
+        "Lightweight",
+        "Melee"
+      ],
+      "description": "Small, nimble melee warrior. Makes up for its size in attack speed.",
+      "power": 2,
+      "life": 288,
+      "damage": 8,
+      "traits": [
+        {
+          "name": "Hits Twice",
+          "text": "Deals Damage twice",
+          "effect": {
+            "hits": 2
+          }
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [],
+      "preference": {
+        "row": "front",
+        "basis": "Place this melee group near the first enemy contact.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/feral-kin/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_factionless_goblinstabbernoskullrider"
+    },
+    "51": {
+      "id": 51,
+      "name": "Gargoyle Demon",
+      "ranks": [
+        "Veteran",
+        "Elite"
+      ],
+      "targetsRear": false,
+      "faction": "Factionless",
+      "tags": [
+        "Melee"
+      ],
+      "description": "Resilient melee monster. Withstands most physical attacks but is weak against elemental forces.",
+      "power": 8,
+      "life": 825,
+      "damage": 42,
+      "traits": [
+        {
+          "name": "Sturdy",
+          "text": "50% less Physical Damage Taken",
+          "effect": {
+            "lessFromPhysical": 0.5
+          }
+        },
+        {
+          "name": "Blocks Ranged Attacks",
+          "text": "75% less Damage taken from Enemy Ranged Damage",
+          "effect": {
+            "lessFromRanged": 0.75
+          }
+        }
+      ],
+      "resistances": [
+        "physical"
+      ],
+      "vulnerabilities": [],
+      "preference": {
+        "row": "front",
+        "basis": "Use the durability described here to screen the rear.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/gargoyle-demon/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_factionless_gargoylegolem"
+    },
+    "52": {
+      "id": 52,
+      "name": "Gemling Shieldbearer",
+      "ranks": [
+        "Veteran",
+        "Elite"
+      ],
+      "targetsRear": false,
+      "faction": "Factionless",
+      "tags": [
+        "Human",
+        "Melee"
+      ],
+      "description": "Highly resilient soldier. Their shields repel most ranged attacks.",
+      "power": 11,
+      "life": 2038,
+      "damage": 42,
+      "traits": [
+        {
+          "name": "Blocks Ranged Attacks",
+          "text": "75% less Damage taken from Enemy Ranged Damage",
+          "effect": {
+            "lessFromRanged": 0.75
+          }
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "fire"
+      ],
+      "preference": {
+        "row": "front",
+        "basis": "Use the durability described here to screen the rear.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/gemling-shieldbearer/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_factionless_gemlingshieldbearer"
+    },
+    "53": {
+      "id": 53,
+      "name": "Gemling Sniper",
+      "ranks": [
+        "Veteran",
+        "Elite"
+      ],
+      "targetsRear": true,
+      "faction": "Factionless",
+      "tags": [
+        "Human",
+        "Ranged"
+      ],
+      "description": "Long-ranged soldier. Targets enemy back lines.",
+      "power": 9,
+      "life": 144,
+      "damage": 18,
+      "traits": [],
+      "resistances": [],
+      "vulnerabilities": [
+        "fire"
+      ],
+      "preference": {
+        "row": "rear",
+        "basis": "Use its ranged attacks from behind a screen.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/gemling-sniper/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_factionless_gemlingsniper"
+    },
+    "54": {
+      "id": 54,
+      "name": "Lost Men Brute",
+      "ranks": [
+        "Veteran",
+        "Elite"
+      ],
+      "targetsRear": false,
+      "faction": "Factionless",
+      "tags": [
+        "Human",
+        "Melee"
+      ],
+      "description": "Tough warrior. Their large shields are effective at resisting ranged attacks.",
+      "power": 6,
+      "life": 789,
+      "damage": 38,
+      "traits": [
+        {
+          "name": "Blocks Ranged Attacks",
+          "text": "75% less Damage taken from Enemy Ranged Damage",
+          "effect": {
+            "lessFromRanged": 0.75
+          }
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "fire"
+      ],
+      "preference": {
+        "row": "front",
+        "basis": "Place this melee group near the first enemy contact.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/lost-men-brute/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_factionless_bonecultistshield"
+    },
+    "55": {
+      "id": 55,
+      "name": "Lost Men Zealot",
+      "ranks": [
+        "Veteran",
+        "Elite"
+      ],
+      "targetsRear": false,
+      "faction": "Factionless",
+      "tags": [
+        "Human",
+        "Ranged"
+      ],
+      "description": "Unholy, lightning-imbued caster. Infuses adjacent melee allies with lightning.",
+      "power": 7,
+      "life": 184,
+      "damage": 14,
+      "traits": [
+        {
+          "name": "Unholy Magic",
+          "text": "Uses Unholy Magic",
+          "effect": null
+        },
+        {
+          "name": "Melee Lightning Empowerment",
+          "text": "Empowers Adjacent Melee Troops with Lightning Damage",
+          "effect": {
+            "adjacent": "melee",
+            "imbue": "lightning",
+            "amount": null
+          }
+        },
+        {
+          "name": "Lightning Damage",
+          "text": "Deals 100% more Damage to Troops Vulnerable to Lightning. Deals 50% less Damage to Troops Resistant to Lightning",
+          "effect": {
+            "element": "lightning",
+            "vulnerable": 2,
+            "resistant": 0.5
+          }
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "fire"
+      ],
+      "preference": {
+        "row": "rear",
+        "basis": "Keep the support caster behind an ally and next to other recipients.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/lost-men-zealot/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_factionless_bonecultistzealot"
+    },
+    "56": {
+      "id": 56,
+      "name": "Quadrilla",
+      "ranks": [
+        "Veteran",
+        "Elite"
+      ],
+      "targetsRear": false,
+      "faction": "Factionless",
+      "tags": [
+        "Beast",
+        "Melee"
+      ],
+      "description": "Deadly melee Beast. Its powerful attacks can break enemy shields.",
+      "power": 10,
+      "life": 816,
+      "damage": 87,
+      "traits": [
+        {
+          "name": "Breaks Shields",
+          "text": "Adjacent Enemy Troops cannot Block Damage",
+          "effect": {
+            "nearEnemy": "disableBlock"
+          }
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "lightning"
+      ],
+      "preference": {
+        "row": "front",
+        "basis": "Place this melee group near the first enemy contact.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/quadrilla/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_factionless_quadrilla"
+    },
+    "57": {
+      "id": 57,
+      "name": "Righteous Axewielder",
+      "ranks": [],
+      "targetsRear": false,
+      "faction": "Factionless",
+      "tags": [
+        "Human",
+        "Melee"
+      ],
+      "description": "Fire-imbued melee warrior. Can summon righteous fire to empower their attacks.",
+      "power": 9,
+      "life": 672,
+      "damage": 61,
+      "traits": [
+        {
+          "name": "Fire Damage",
+          "text": "Deals 100% more Damage to Troops Vulnerable to Fire. Deals 50% less Damage to Troops Resistant to Fire",
+          "effect": {
+            "element": "fire",
+            "vulnerable": 2,
+            "resistant": 0.5
+          }
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "fire"
+      ],
+      "preference": {
+        "row": "front",
+        "basis": "Place this melee group near the first enemy contact.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/righteous-axewielder/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_factionless_sitgmataaxe"
+    },
+    "58": {
+      "id": 58,
+      "name": "Shaman Kin",
+      "ranks": [
+        "Veteran",
+        "Elite"
+      ],
+      "targetsRear": false,
+      "faction": "Factionless",
+      "tags": [
+        "Lightweight",
+        "Ranged"
+      ],
+      "description": "Small, ranged caster. Hurls lightning bolts at enemies.",
+      "power": 5,
+      "life": 128,
+      "damage": 13,
+      "traits": [
+        {
+          "name": "Lightning Damage",
+          "text": "Deals 100% more Damage to Troops Vulnerable to Lightning. Deals 50% less Damage to Troops Resistant to Lightning",
+          "effect": {
+            "element": "lightning",
+            "vulnerable": 2,
+            "resistant": 0.5
+          }
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [],
+      "preference": {
+        "row": "rear",
+        "basis": "Use its ranged attacks from behind a screen.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/shaman-kin/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_factionless_goblinshaman"
+    },
+    "59": {
+      "id": 59,
+      "name": "Skulking Ghoul",
+      "ranks": [
+        "Veteran",
+        "Elite"
+      ],
+      "targetsRear": false,
+      "faction": "Factionless",
+      "tags": [
+        "Undead",
+        "Melee"
+      ],
+      "description": "Weak Undead monster. Easy to amass.",
+      "power": 1,
+      "life": 56,
+      "damage": 3,
+      "traits": [
+        {
+          "name": "Vampiric",
+          "text": "20% more Damage and Life for each other Vampiric army placement",
+          "effect": {
+            "morePerOtherVampiric": 0.2
+          }
+        },
+        {
+          "name": "Lifesteal",
+          "text": "Leeches Life from Enemy Troops",
+          "effect": null
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [],
+      "preference": {
+        "row": "front",
+        "basis": "Place this melee group near the first enemy contact.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/skulking-ghoul/"
+      },
+      "stackLimit": null,
+      "conflicts": [
+        "PoE2DB · Life = 144",
+        "PoE2DB · Damage = 8",
+        "PoE2DB · traits = 20% more Damage and Life for each other Vampiric army placement"
+      ],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_vampire_ghoul"
+    },
+    "60": {
+      "id": 60,
+      "name": "Spined Necromancer",
+      "ranks": [
+        "Veteran",
+        "Elite"
+      ],
+      "targetsRear": false,
+      "faction": "Factionless",
+      "tags": [
+        "Melee"
+      ],
+      "description": "Unholy caster. Resurrects enemy corpses as loyal minions.",
+      "power": 6,
+      "life": 544,
+      "damage": 33,
+      "traits": [
+        {
+          "name": "Unholy Magic",
+          "text": "Uses Unholy Magic",
+          "effect": null
+        },
+        {
+          "name": "Summons from Corpses",
+          "text": "Summons a minion from Enemy Corpses",
+          "effect": null
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [],
+      "preference": {
+        "row": "front",
+        "basis": "Place this melee group near the first enemy contact.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/spined-necromancer/"
+      },
+      "stackLimit": null,
+      "conflicts": [
+        "PoE2DB · Life = 672",
+        "PoE2DB · Damage = 54",
+        "PoE2DB · traits = Uses Unholy Magic"
+      ],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_factionless_spinednecromancer"
+    },
+    "61": {
+      "id": 61,
+      "name": "Subdued Behemoth",
+      "ranks": [
+        "Veteran",
+        "Elite"
+      ],
+      "targetsRear": false,
+      "faction": "Factionless",
+      "tags": [
+        "Beast",
+        "Gargantuan",
+        "Melee"
+      ],
+      "description": "Colossal tamed Beast. Steered by Kin Stabbers.",
+      "power": 18,
+      "life": 1216,
+      "damage": 37,
+      "traits": [],
+      "resistances": [],
+      "vulnerabilities": [
+        "lightning"
+      ],
+      "preference": {
+        "row": "front",
+        "basis": "Place this melee group near the first enemy contact.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/subdued-behemoth/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_factionless_goblintamedbeast"
+    },
+    "62": {
+      "id": 62,
+      "name": "Twilight Order Officer",
+      "ranks": [],
+      "targetsRear": false,
+      "faction": "Factionless",
+      "tags": [
+        "Human",
+        "Melee"
+      ],
+      "description": "Basic soldier. Effective in melee combat.",
+      "power": 8,
+      "life": 736,
+      "damage": 52,
+      "traits": [],
+      "resistances": [],
+      "vulnerabilities": [
+        "fire"
+      ],
+      "preference": {
+        "row": "front",
+        "basis": "Place this melee group near the first enemy contact.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/twilight-order-officer/"
+      },
+      "stackLimit": null,
+      "conflicts": [
+        "PoE2DB · traits = Adjacent Allied Troops have Endurance"
+      ],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_factionless_twilightorderofficer"
+    },
+    "63": {
+      "id": 63,
+      "name": "Twilight Order Priest",
+      "ranks": [],
+      "targetsRear": false,
+      "faction": "Factionless",
+      "tags": [
+        "Human",
+        "Ranged"
+      ],
+      "description": "Healing caster. Regenerates the life of adjacent allies.",
+      "power": 7,
+      "life": 352,
+      "damage": 17,
+      "traits": [
+        {
+          "name": "Rejuvenation",
+          "text": "Adjacent Allied Troops Regenerate Life",
+          "effect": {
+            "adjacent": "regeneration",
+            "amount": null
+          }
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "fire"
+      ],
+      "preference": {
+        "row": "rear",
+        "basis": "Keep the support caster behind an ally and next to other recipients.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/twilight-order-priest/"
+      },
+      "stackLimit": null,
+      "conflicts": [
+        "PoE2DB · Life = 1168",
+        "PoE2DB · traits = not listed"
+      ],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_factionless_twilightordercleric"
+    },
+    "64": {
+      "id": 64,
+      "name": "Twilight Order Soldier",
+      "ranks": [],
+      "targetsRear": false,
+      "faction": "Factionless",
+      "tags": [
+        "Human",
+        "Melee"
+      ],
+      "description": "Basic frontline soldier. Highly effective at handling ranged fire.",
+      "power": 6,
+      "life": 533,
+      "damage": 50,
+      "traits": [
+        {
+          "name": "Blocks Ranged Attacks",
+          "text": "75% less Damage taken from Enemy Ranged Damage",
+          "effect": {
+            "lessFromRanged": 0.75
+          }
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "fire"
+      ],
+      "preference": {
+        "row": "front",
+        "basis": "Use the durability described here to screen the rear.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/twilight-order-soldier/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_factionless_twilightorderzealot"
+    },
+    "65": {
+      "id": 65,
+      "name": "Wardrum Kin",
+      "ranks": [
+        "Veteran",
+        "Elite"
+      ],
+      "targetsRear": false,
+      "faction": "Factionless",
+      "tags": [
+        "Lightweight",
+        "Melee"
+      ],
+      "description": "Lightweight support troop. Boosts the damage of aligned allies.",
+      "power": 9,
+      "life": 144,
+      "damage": 2,
+      "traits": [
+        {
+          "name": "Motivating",
+          "text": "Aligned Allied Troops gain Damage equal to this Troop's Damage",
+          "effect": null
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [],
+      "preference": {
+        "row": "rear",
+        "basis": "Protect the lightweight support troop while keeping allies aligned.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/wardrum-kin/"
+      },
+      "stackLimit": null,
+      "conflicts": [
+        "PoE2DB · Damage = 8",
+        "PoE2DB · traits = Aligned Allied Troops are Inspired",
+        "TH.GL · Inspiring instead of Motivating"
+      ],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_factionless_goblindrummerconqueors"
+    },
+    "66": {
+      "id": 66,
+      "name": "Blood Army",
+      "ranks": [],
+      "targetsRear": false,
+      "faction": "Sanguar",
+      "tags": [
+        "Undead",
+        "Melee"
+      ],
+      "description": "Commanded by a Courtesan, their bloodlust is deadly when well directed.",
+      "power": 14,
+      "life": 1048,
+      "damage": 74,
+      "traits": [
+        {
+          "name": "Vampiric",
+          "text": "20% more Damage and Life for each other Vampiric army placement",
+          "effect": {
+            "morePerOtherVampiric": 0.2
+          }
+        },
+        {
+          "name": "Lifesteal",
+          "text": "Leeches Life from Enemy Troops",
+          "effect": null
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [],
+      "preference": {
+        "row": "front",
+        "basis": "Place this melee group near the first enemy contact.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/blood-army/"
+      },
+      "stackLimit": null,
+      "conflicts": [
+        "PoE2DB · Life = 2304",
+        "PoE2DB · Damage = 103",
+        "PoE2DB · traits = 20% more Damage and Life for each other Vampiric army placement"
+      ],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_vampire_bloodhordeupgraded"
+    },
+    "67": {
+      "id": 67,
+      "name": "Blood Horde",
+      "ranks": [],
+      "targetsRear": false,
+      "faction": "Sanguar",
+      "tags": [
+        "Undead",
+        "Melee"
+      ],
+      "description": "An unruly horde, thirsty for blood.",
+      "power": 7,
+      "life": 488,
+      "damage": 44,
+      "traits": [
+        {
+          "name": "Vampiric",
+          "text": "20% more Damage and Life for each other Vampiric army placement",
+          "effect": {
+            "morePerOtherVampiric": 0.2
+          }
+        },
+        {
+          "name": "Lifesteal",
+          "text": "Leeches Life from Enemy Troops",
+          "effect": null
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [],
+      "preference": {
+        "row": "front",
+        "basis": "Place this melee group near the first enemy contact.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/blood-horde/"
+      },
+      "stackLimit": null,
+      "conflicts": [
+        "PoE2DB · Life = 1392",
+        "PoE2DB · traits = 20% more Damage and Life for each other Vampiric army placement"
+      ],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_vampire_bloodhorde"
+    },
+    "68": {
+      "id": 68,
+      "name": "Bloodbound Archer",
+      "ranks": [
+        "Veteran",
+        "Elite"
+      ],
+      "targetsRear": false,
+      "faction": "Sanguar",
+      "tags": [
+        "Undead",
+        "Ranged"
+      ],
+      "description": "Deadly archer. Drains the life force of opposing foes, weakening them before the battle starts.",
+      "power": 13,
+      "life": 200,
+      "damage": 25,
+      "traits": [
+        {
+          "name": "Vampiric",
+          "text": "20% more Damage and Life for each other Vampiric army placement",
+          "effect": {
+            "morePerOtherVampiric": 0.2
+          }
+        },
+        {
+          "name": "Lifesteal",
+          "text": "Leeches Life from Enemy Troops",
+          "effect": null
+        },
+        {
+          "name": "Siphoning Shot",
+          "text": "Aligned Enemy Troops are Siphoned",
+          "effect": {
+            "alignedEnemyLifeLoss": 0.5
+          }
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [],
+      "preference": {
+        "row": "rear",
+        "basis": "Use its ranged attacks from behind a screen.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/bloodbound-archer/"
+      },
+      "stackLimit": null,
+      "conflicts": [
+        "PoE2DB · Life = 160",
+        "PoE2DB · Damage = 40",
+        "PoE2DB · traits = 20% more Damage and Life for each other Vampiric army placement, Aligned Enemy Troops are Siphoned"
+      ],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_vampire_stigmataarcher"
+    },
+    "69": {
+      "id": 69,
+      "name": "Bloodbound Axewielder",
+      "ranks": [
+        "Veteran",
+        "Elite"
+      ],
+      "targetsRear": false,
+      "faction": "Sanguar",
+      "tags": [
+        "Undead",
+        "Melee"
+      ],
+      "description": "Explosive warriors. Their very life force is consumed as they fight, leaving empty husks after the battle.",
+      "power": 13,
+      "life": 1640,
+      "damage": 35,
+      "traits": [
+        {
+          "name": "Vampiric",
+          "text": "20% more Damage and Life for each other Vampiric army placement",
+          "effect": {
+            "morePerOtherVampiric": 0.2
+          }
+        },
+        {
+          "name": "Lifesteal",
+          "text": "Leeches Life from Enemy Troops",
+          "effect": null
+        },
+        {
+          "name": "Martyr",
+          "text": "Dies at the end of battle",
+          "effect": null
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [],
+      "preference": {
+        "row": "front",
+        "basis": "Place this melee group near the first enemy contact.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/bloodbound-axewielder/"
+      },
+      "stackLimit": null,
+      "conflicts": [
+        "PoE2DB · Life = 1616",
+        "PoE2DB · Damage = 280",
+        "PoE2DB · traits = 20% more Damage and Life for each other Vampiric army placement, Dies at the end of battle"
+      ],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_vampire_stigmataaxe"
+    },
+    "70": {
+      "id": 70,
+      "name": "Bloodbound Officer",
+      "ranks": [],
+      "targetsRear": false,
+      "faction": "Sanguar",
+      "tags": [
+        "Undead",
+        "Melee"
+      ],
+      "description": "Inspiring leaders. Their words strengthen the flesh of their allies.",
+      "power": 10,
+      "life": 984,
+      "damage": 42,
+      "traits": [
+        {
+          "name": "Vampiric",
+          "text": "20% more Damage and Life for each other Vampiric army placement",
+          "effect": {
+            "morePerOtherVampiric": 0.2
+          }
+        },
+        {
+          "name": "Lifesteal",
+          "text": "Leeches Life from Enemy Troops",
+          "effect": null
+        },
+        {
+          "name": "Enduring",
+          "text": "Adjacent Allied Troops have Endurance",
+          "effect": {
+            "adjacentLife": 0.5
+          }
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [],
+      "preference": {
+        "row": "front",
+        "basis": "Place this melee group near the first enemy contact.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/bloodbound-officer/"
+      },
+      "stackLimit": null,
+      "conflicts": [
+        "PoE2DB · Life = 1664",
+        "PoE2DB · Damage = 48",
+        "PoE2DB · traits = 20% more Damage and Life for each other Vampiric army placement, Adjacent Allied Troops have Endurance"
+      ],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_vampire_officer"
+    },
+    "71": {
+      "id": 71,
+      "name": "Bloodbound Priest",
+      "ranks": [
+        "Veteran",
+        "Elite"
+      ],
+      "targetsRear": false,
+      "faction": "Sanguar",
+      "tags": [
+        "Undead",
+        "Ranged"
+      ],
+      "description": "Supportive caster.",
+      "power": 15,
+      "life": 272,
+      "damage": 12,
+      "traits": [
+        {
+          "name": "Vampiric",
+          "text": "20% more Damage and Life for each other Vampiric army placement",
+          "effect": {
+            "morePerOtherVampiric": 0.2
+          }
+        },
+        {
+          "name": "Lifesteal",
+          "text": "Leeches Life from Enemy Troops",
+          "effect": null
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [],
+      "preference": {
+        "row": "rear",
+        "basis": "Use its ranged attacks from behind a screen.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/bloodbound-priest/"
+      },
+      "stackLimit": null,
+      "conflicts": [
+        "PoE2DB · Life = 2160",
+        "PoE2DB · Damage = 40",
+        "PoE2DB · traits = 20% more Damage and Life for each other Vampiric army placement"
+      ],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_vampire_cleric"
+    },
+    "72": {
+      "id": 72,
+      "name": "Bloodbound Retinue",
+      "ranks": [],
+      "targetsRear": false,
+      "faction": "Sanguar",
+      "tags": [
+        "Undead",
+        "Melee"
+      ],
+      "description": "Led by a Blood Knight. Inspiring leaders become formidable combatants in their own right.",
+      "power": 15,
+      "life": 1000,
+      "damage": 50,
+      "traits": [
+        {
+          "name": "Vampiric",
+          "text": "20% more Damage and Life for each other Vampiric army placement",
+          "effect": {
+            "morePerOtherVampiric": 0.2
+          }
+        },
+        {
+          "name": "Lifesteal",
+          "text": "Leeches Life from Enemy Troops",
+          "effect": null
+        },
+        {
+          "name": "Enduring",
+          "text": "Adjacent Allied Troops have Endurance",
+          "effect": {
+            "adjacentLife": 0.5
+          }
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [],
+      "preference": {
+        "row": "front",
+        "basis": "Place this melee group near the first enemy contact.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/bloodbound-retinue/"
+      },
+      "stackLimit": null,
+      "conflicts": [
+        "PoE2DB · Life = 2800",
+        "PoE2DB · Damage = 100",
+        "PoE2DB · traits = 20% more Damage and Life for each other Vampiric army placement, Adjacent Allied Troops have Endurance"
+      ],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_vampire_officerupgraded"
+    },
+    "73": {
+      "id": 73,
+      "name": "Bloodbound Soldier",
+      "ranks": [
+        "Veteran",
+        "Elite"
+      ],
+      "targetsRear": false,
+      "faction": "Sanguar",
+      "tags": [
+        "Undead",
+        "Melee"
+      ],
+      "description": "A disposable front line. The weakest vampires are given shields and used to soak enemy fire.",
+      "power": 6,
+      "life": 443,
+      "damage": 32,
+      "traits": [
+        {
+          "name": "Vampiric",
+          "text": "20% more Damage and Life for each other Vampiric army placement",
+          "effect": {
+            "morePerOtherVampiric": 0.2
+          }
+        },
+        {
+          "name": "Lifesteal",
+          "text": "Leeches Life from Enemy Troops",
+          "effect": null
+        },
+        {
+          "name": "Blocks Ranged Attacks",
+          "text": "75% less Damage taken from Enemy Ranged Damage",
+          "effect": {
+            "lessFromRanged": 0.75
+          }
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [],
+      "preference": {
+        "row": "front",
+        "basis": "Use the durability described here to screen the rear.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/bloodbound-soldier/"
+      },
+      "stackLimit": null,
+      "conflicts": [
+        "PoE2DB · Life = 918",
+        "PoE2DB · traits = 20% more Damage and Life for each other Vampiric army placement, 75% less Damage taken from Enemy Ranged Damage"
+      ],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_vampire_zealot"
+    },
+    "74": {
+      "id": 74,
+      "name": "Execratus Poleaxe",
+      "ranks": [
+        "Veteran",
+        "Elite"
+      ],
+      "targetsRear": false,
+      "faction": "Sanguar",
+      "tags": [
+        "Undead",
+        "Melee"
+      ],
+      "description": "The true form of undead. You may remove their head and burn their bodies, but they always return.",
+      "power": 7,
+      "life": 296,
+      "damage": 23,
+      "traits": [
+        {
+          "name": "Vampiric",
+          "text": "20% more Damage and Life for each other Vampiric army placement",
+          "effect": {
+            "morePerOtherVampiric": 0.2
+          }
+        },
+        {
+          "name": "Lifesteal",
+          "text": "Leeches Life from Enemy Troops",
+          "effect": null
+        },
+        {
+          "name": "Undying",
+          "text": "Not removed from army on death",
+          "effect": null
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [],
+      "preference": {
+        "row": "front",
+        "basis": "Place this melee group near the first enemy contact.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/execratus-poleaxe/"
+      },
+      "stackLimit": null,
+      "conflicts": [
+        "PoE2DB · Life = 328",
+        "PoE2DB · Damage = 21",
+        "PoE2DB · traits = 20% more Damage and Life for each other Vampiric army placement, Not removed from army on death"
+      ],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_vampire_execratusspear"
+    },
+    "75": {
+      "id": 75,
+      "name": "Sanguar Chimera",
+      "ranks": [
+        "Veteran",
+        "Elite"
+      ],
+      "targetsRear": false,
+      "faction": "Sanguar",
+      "tags": [
+        "Undead",
+        "Melee"
+      ],
+      "description": "An undead monstrosity. When it has room to run rampant it shows no mercy.",
+      "power": 36,
+      "life": 2560,
+      "damage": 95,
+      "traits": [
+        {
+          "name": "Vampiric",
+          "text": "20% more Damage and Life for each other Vampiric army placement",
+          "effect": {
+            "morePerOtherVampiric": 0.2
+          }
+        },
+        {
+          "name": "Lifesteal",
+          "text": "Leeches Life from Enemy Troops",
+          "effect": null
+        },
+        {
+          "name": "Unleashed",
+          "text": "100% more Damage and Life if there are no Adjacent Allied Troops",
+          "effect": {
+            "isolatedBonus": 1
+          }
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [],
+      "preference": {
+        "row": "front",
+        "basis": "Place this melee group near the first enemy contact.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/sanguar-chimera/"
+      },
+      "stackLimit": null,
+      "conflicts": [
+        "PoE2DB · Life = 3600",
+        "PoE2DB · Damage = 125",
+        "PoE2DB · traits = 20% more Damage and Life for each other Vampiric army placement, 100% more Damage and Life if there are no Adjacent Allied Troops"
+      ],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_vampire_chimeraelite"
+    },
+    "76": {
+      "id": 76,
+      "name": "Winged Horror",
+      "ranks": [
+        "Veteran",
+        "Elite"
+      ],
+      "targetsRear": false,
+      "faction": "Sanguar",
+      "tags": [
+        "Undead",
+        "Ranged"
+      ],
+      "description": "Undead ranged creature. Inflicts lightning damage.",
+      "power": 4,
+      "life": 104,
+      "damage": 9,
+      "traits": [
+        {
+          "name": "Vampiric",
+          "text": "20% more Damage and Life for each other Vampiric army placement",
+          "effect": {
+            "morePerOtherVampiric": 0.2
+          }
+        },
+        {
+          "name": "Lifesteal",
+          "text": "Leeches Life from Enemy Troops",
+          "effect": null
+        },
+        {
+          "name": "Lightning Damage",
+          "text": "Deals 100% more Damage to Troops Vulnerable to Lightning. Deals 50% less Damage to Troops Resistant to Lightning",
+          "effect": {
+            "element": "lightning",
+            "vulnerable": 2,
+            "resistant": 0.5
+          }
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [],
+      "preference": {
+        "row": "rear",
+        "basis": "Use its ranged attacks from behind a screen.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/winged-horror/"
+      },
+      "stackLimit": null,
+      "conflicts": [
+        "PoE2DB · Life = 64",
+        "PoE2DB · Damage = 16",
+        "PoE2DB · traits = 20% more Damage and Life for each other Vampiric army placement, Deals 100% more Damage to Troops Vulnerable to Lightning. Deals 50% less Damage to Troops Resistant to Lightning"
+      ],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_vampire_wingedcreature"
+    },
+    "77": {
+      "id": 77,
+      "name": "Wyvern Bat",
+      "ranks": [
+        "Veteran",
+        "Elite"
+      ],
+      "targetsRear": false,
+      "faction": "Sanguar",
+      "tags": [
+        "Undead",
+        "Melee"
+      ],
+      "description": "Unnerving creatures. An overwhelming screech dazes enemies in front of them.",
+      "power": 25,
+      "life": 1560,
+      "damage": 80,
+      "traits": [
+        {
+          "name": "Vampiric",
+          "text": "20% more Damage and Life for each other Vampiric army placement",
+          "effect": {
+            "morePerOtherVampiric": 0.2
+          }
+        },
+        {
+          "name": "Lifesteal",
+          "text": "Leeches Life from Enemy Troops",
+          "effect": null
+        },
+        {
+          "name": "Noxious Poisons",
+          "text": "Dazes close Enemy Troops, preventing them from taking actions",
+          "effect": {
+            "daze": "near",
+            "duration": null
+          }
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [],
+      "preference": {
+        "row": "front",
+        "basis": "Place this melee group near the first enemy contact.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/wyvern-bat/"
+      },
+      "stackLimit": null,
+      "conflicts": [
+        "PoE2DB · Life = 2816",
+        "PoE2DB · Damage = 87",
+        "PoE2DB · traits = 20% more Damage and Life for each other Vampiric army placement, Dazes close Enemy Troops, preventing them from taking actions"
+      ],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_vampire_werewyvern"
+    },
+    "78": {
+      "id": 78,
+      "name": "Adventurer",
+      "ranks": [],
+      "targetsRear": false,
+      "faction": "Ezomyte",
+      "tags": [
+        "Human",
+        "Melee"
+      ],
+      "description": "Seasoned adventurer. Inspires allied troops in battle.",
+      "power": 9,
+      "life": 1208,
+      "damage": 56,
+      "traits": [
+        {
+          "name": "Enduring",
+          "text": "Adjacent Allied Troops have Endurance",
+          "effect": {
+            "adjacentLife": 0.5
+          }
+        }
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "fire"
+      ],
+      "preference": {
+        "row": "front",
+        "basis": "Place this melee group near the first enemy contact.",
+        "source": "https://vaal.tools/mechanics/conquerors-of-wraeclast/units/adventurer/"
+      },
+      "stackLimit": null,
+      "conflicts": [],
+      "guide": "https://pathofexile2.th.gl/db/troops/troop_ezomyte_livingmercenaryupgraded"
+    }
+  }
+}

@@ -1,0 +1,367 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {inflateSync} from 'node:zlib'
+import {readReserve,readEnemy,calibrate} from '../public/reader.mjs'
+import {total,plan,evaluate,adjacent,aligned,opponent} from '../public/planner.mjs'
+const db=JSON.parse(readFileSync(new URL('../public/data.json',import.meta.url)))
+const u=db.troops
+
+// Minimal decoder for the known, non-interlaced RGBA PNG fixtures.
+// Real imports use the browser decoder.
+function fixture(name){
+  const buf=readFileSync(new URL('../public/samples/'+name+'.png',import.meta.url))
+  assert.deepEqual([...buf.subarray(24,29)],[8,6,0,0,0])
+  const width=buf.readUInt32BE(16),height=buf.readUInt32BE(20),stride=width*4
+  const chunks=[]
+  for(let i=8;i<buf.length;){
+    const len=buf.readUInt32BE(i)
+    if(buf.toString('ascii',i+4,i+8)==='IDAT')chunks.push(buf.subarray(i+8,i+8+len))
+    i+=12+len
+  }
+  const raw=inflateSync(Buffer.concat(chunks)),data=Buffer.alloc(height*stride)
+  let k=0,o=0
+  for(let y=0;y<height;y++){
+    const filter=raw[k++]
+    for(let x=0;x<stride;x++,o++){
+      const a=x>=4?data[o-4]:0,b=y?data[o-stride]:0,c=x>=4&&y?data[o-stride-4]:0
+      const pa=Math.abs(b-c),pb=Math.abs(a-c),pc=Math.abs(a+b-2*c)
+      const pred=filter===0?0:filter===1?a:filter===2?b:filter===3?(a+b)>>1:pa<=pb&&pa<=pc?a:pb<=pc?b:c
+      data[o]=raw[k++]+pred
+    }
+  }
+  return {width,height,data}
+}
+const pics=['a47d0d15','986d8dcc','2fb9eac1','776f2327','watchtower'].map(fixture)
+const ref=calibrate(pics,db.sample)
+const battle=readEnemy(pics[2],ref)
+const reserves=pics.slice(0,2).flatMap(p=>readReserve(p,ref))
+const args={...battle,reserves}
+const c=(id,count)=>({id,count})
+test('Watchtower · Officers and Priests, counts and independent Power values',()=>{
+  const {board,required,enemyPower,review}=readEnemy(pics[4],ref)
+  assert.deepEqual(board.map(x=>x.count),[31,21,26,29,41,24,43,33])
+  assert.deepEqual(board.map(x=>x.id),[63,63,49,49,64,62,62,64])
+  assert.equal(required,932)
+  assert.equal(enemyPower,1839)
+  assert.equal(total(board,u),enemyPower)
+  assert.ok(!review&&board.every(x=>!x.review))
+})
+test('Quarry · row II then row I, gap and two independent power fields',()=>{
+  assert.deepEqual(battle.board.map(x=>x.count),[39,16,35,47,23,23,0,23])
+  assert.deepEqual(battle.board.map(x=>u[x.id]?.name??null),['Faithful Archer','Faithful Archer','Righteous Axewielder','Twilight Order Soldier','Righteous Axewielder','Twilight Order Soldier',null,'Faithful Archer'])
+  assert.equal(battle.required,789)
+  assert.equal(battle.enemyPower,1644)
+  assert.equal(total(battle.board,u),1644)
+  assert.equal(battle.review,false)
+  assert.ok(!battle.board.some(c=>c.review))
+})
+test('Officer and Axewielder in adjacent slots with identical counts',()=>{
+  const src=pics[2],data=Buffer.from(src.data)
+  for(let dy=0;dy<70;dy++){
+    const start=((488+dy)*pics[4].width+354)*4
+    pics[4].data.copy(data,((468+dy)*src.width+190)*4,start,start+122*4)
+  }
+  const {board}=readEnemy({...src,data},ref)
+  assert.deepEqual(board.slice(4,6).map(x=>[x.id,x.count,x.review]),[[57,23,false],[62,23,false]])
+})
+test('different crop and changed first card are read from pixels',()=>{
+  const src=pics[2],w=src.width
+  const data=Buffer.from(src.data.subarray(51*w*4))
+  for(let y=347;y<459;y++){
+    const offset=((y-51)*w+52)*4
+    data.copy(data,offset,offset+270*4,offset+397*4)
+  }
+  const changed=readEnemy({width:w,height:src.height-51,data},ref)
+  assert.equal(changed.board[0].id,57)
+  assert.equal(changed.board[0].count,35)
+  assert.equal(changed.required,789)
+})
+test('two scrolling pages · no clipped rows, no phantom enemy panels',()=>{
+  for(const pic of [pics[0],pics[1],pics[3]])assert.throws(()=>readEnemy(pic,ref))
+  assert.deepEqual(reserves.map(x=>x.count),[1,11,89,4,8,42,4,49,93,89,12,137,212,3,48,8,56,47,7,21,9,21,9,12,11,7,76,38,30,54,23])
+  assert.deepEqual(reserves.map(x=>x.id),[45,42,43,48,56,55,47,65,58,50,61,9,8,10,1,12,15,3,24,22,21,18,26,27,16,40,36,30,31,28,76])
+  assert.ok(!reserves.some(c=>c.review))
+  assert.match(plan({...args,reserves:[...reserves,reserves[1]]},u).error,/duplicate/)
+  assert.match(plan({...args,reserves:[{...reserves[0],review:true}]},u).error,/flagged/)
+})
+test('independent battlefield tray and lane order',()=>{
+  const tray=readReserve(pics[3],ref)
+  assert.deepEqual(tray.map(x=>x.id),[24,3,21,15,26,8,10,50])
+  assert.deepEqual(tray.map(x=>x.count),[7,47,9,56,9,212,3,89])
+  assert.equal(total(tray,u),1865)
+  assert.deepEqual(opponent(battle.board).map(x=>x.count),[23,23,0,23,39,16,35,47])
+  assert.equal(opponent(battle.board,true)[4].count,47)
+})
+test('every ranked placement is legal, explained, and within reserves',()=>{
+  for(const opts of [{},{limit:40,split:true},{limit:45,split:false}]){
+    const {results}=plan({...args,...opts},u)
+    assert.ok(results.length)
+    for(const r of results){
+      assert.equal(r.army.length,8)
+      assert.equal(total(r.army,u),r.power)
+      assert.ok(r.power>=789)
+      const used={}
+      r.army.forEach((s,i)=>{
+        if(!s)return
+        assert.ok(r.reasons[i])
+        assert.ok(s.count>0&&s.count<=(opts.limit??Infinity))
+        used[s.id]=(used[s.id]||0)+s.count
+        assert.ok(used[s.id]<=reserves.find(a=>a.id===s.id).count)
+      })
+    }
+  }
+})
+test('Required Power alone gates entry, including equality and impossibility',()=>{
+  const only={...args,reserves:[c(8,200)]}
+  assert.equal(plan(only,u).results[0].power,800)
+  assert.equal(plan({...only,required:800},u).results[0].power,800)
+  assert.match(plan({...only,required:801,enemyPower:10},u).error,/Short by 1 Power/)
+  assert.match(plan({...only,required:null},u).error,/Required Power/)
+  assert.equal(plan({...only,limit:60},u).max,240)
+  assert.equal(plan({...only,limit:60,split:true},u).max,800)
+  assert.match(plan({...only,board:battle.board.slice(1)},u).error,/two-row/)
+})
+test('only removing Blocks Ranged Attacks moves Ezomyte Soldier away from the archers',()=>{
+  const scenario={board:[null,null,null,null,c(49,22),c(57,30),null,null],reserves:[c(9,30),c(36,20)],required:1}
+  const off=structuredClone(u)
+  off[9].traits=[]
+  const on=plan(scenario,u).results[0]
+  assert.equal(on.army[0].id,9)
+  assert.match(on.reasons[0],/75%/)
+  assert.equal(plan(scenario,off).results[0].army[1].id,9)
+})
+test('aligned, adjacent and ranged block interactions are distinct',()=>{
+  assert.ok(aligned(0,3)&&!adjacent(0,3)&&adjacent(3,7)&&!adjacent(3,4)&&!aligned(3,4))
+  const ally=[c(31,5),c(30,5),null,c(36,5),c(8,20),c(43,4),null,null]
+  const r=evaluate(ally,battle.board,u)
+  assert.match(r.reasons[3],/Inspired/)
+  assert.match(r.reasons[5],/Empowers/)
+  assert.doesNotMatch(r.reasons[4],/Inspired/)
+  const block=[null,c(31,15),null,null,null,c(8,50),null,null]
+  assert.match(evaluate(block,battle.board,u).reasons[1],/Breaks block/)
+  block[1]=c(36,15)
+  assert.match(evaluate(block,battle.board,u).reasons[5],/75% ranged block/)
+})
+
+test('description duplicates do not stack, elemental modifiers apply exactly once',()=>{
+  const army=[c(8,30),null,null,null,null,null,null,null]
+  const board=[null,null,null,null,c(45,3),null,null,null]
+  const score=units=>evaluate(army,board,units).score
+  const expected=factor=>Math.round(10*(Math.log1p(300*factor/(3*336))+Math.log1p(4800/(3*27))))/10
+  assert.equal(score(u),expected(2))
+  const custom=structuredClone(u)
+  custom[8].description+=' Fires burning arrows. Deals 100% more damage.'
+  assert.equal(score(custom),score(u))
+  custom[45].vulnerabilities=[]
+  assert.equal(score(custom),expected(1))
+  custom[45].resistances=['fire']
+  assert.equal(score(custom),expected(.5))
+})
+test('changing the requirement image does not change Enemy Power',()=>{
+  const p=pics[2],data=Buffer.from(p.data)
+  for(let y=239;y<264;y++){
+    const start=(y*p.width+290)*4
+    p.data.copy(data,start+688,start,start+46*4)
+  }
+  const battle=readEnemy({...p,data},ref)
+  assert.equal(battle.required,500)
+  assert.equal(battle.enemyPower,1644)
+})
+test('unknown portrait is flagged even if its count is readable',()=>{
+  const p=pics[0],data=Buffer.from(p.data)
+  for(let y=55;y<129;y++)data.fill(238,(y*p.width+24)*4,(y*p.width+146)*4)
+  const first=readReserve({...p,data},ref)[0]
+  assert.equal(first.review,true)
+  assert.match(first.issue,/Portrait/)
+})
+
+
+import {counters} from '../public/matchups.mjs'
+
+test('enemy codex covers all 77 base troops plus 60 grouped rank listings',()=>{
+  const art=JSON.parse(readFileSync(new URL('../public/portraits.json',import.meta.url)))
+  const troops=Object.values(u)
+  assert.equal(new Set(troops.map(x=>x.name)).size,77)
+  assert.equal(troops.flatMap(t=>t.ranks).length,60)
+  assert.equal(Object.keys(art).length,43)
+  for(const unit of troops){
+    assert.ok(unit.id>0&&unit.power>0&&unit.damage>0&&unit.life>0)
+    assert.ok(unit.tags.includes('Ranged')||unit.tags.includes('Melee'))
+    assert.ok(ref.portraits[unit.id]||art[unit.id]?.src.startsWith('data:image/webp;base64,'))
+    assert.ok(unit.preference.source.startsWith('https://vaal.tools/'))
+    const rows=counters(unit.id,reserves,u)
+    assert.equal(rows.length,31)
+    assert.ok(rows.some(x=>x.kind==='direct'||x.kind==='tactical'),unit.name)
+    for(const row of rows){
+      assert.ok(row.count<=reserves.find(r=>r.id===row.id).count)
+      assert.ok(Number.isFinite(row.out)&&Number.isFinite(row.incoming))
+      if(row.kind==='direct'||row.kind==='tactical')assert.ok(row.out>=1&&row.incoming<=1)
+    }
+  }
+})
+test('Axewielder and Sharpshooter have reciprocal fire risk',()=>{
+  const rows=counters(57,reserves,u)
+  const sharpshooter=rows.find(r=>r.id===8)
+  assert.equal(sharpshooter.kind,'trade')
+  assert.equal(sharpshooter.out,2)
+  assert.equal(sharpshooter.incoming,2)
+  assert.match(sharpshooter.risks.join(' '),/fire/)
+  assert.deepEqual(rows.filter(r=>r.kind==='tactical').map(r=>r.id).sort(),[16,27])
+  const pyro=counters(57,[c(11,4)],u)[0]
+  assert.equal(pyro.kind,'direct')
+  assert.equal(pyro.incoming,.5)
+  assert.equal(pyro.out,2)
+})
+test('counters reflect active reserve changes, exclusions, duplicate and cap checks',()=>{
+  assert.deepEqual(counters(49,[],u),[])
+  const partial=[c(9,32),c(36,0),c(8,78),c(8,4),{...c(18,7),review:true}]
+  const rows=counters(49,partial,u,15)
+  assert.equal(rows.length,1)
+  assert.equal(rows[0].available,32)
+  assert.equal(rows[0].count,15)
+  assert.equal(rows[0].id,9)
+  assert.equal(rows[0].incoming,.5)
+  assert.equal(rows[0].kind,'direct')
+  assert.equal(counters(49,[c(9,0)],u).length,0)
+})
+test('specific counters include block, types, immunity and resistance',()=>{
+  const match=(enemy,ally)=>counters(enemy,[c(ally,2)],u)[0]
+  assert.equal(match(64,18).out,2)
+  assert.equal(match(64,8).out,.5)
+  assert.match(match(64,31).tactics[0],/Breaks block/)
+  assert.equal(match(76,10).out,2)
+  assert.equal(match(48,44).out,2)
+  assert.equal(match(48,1).incoming,2)
+  assert.equal(match(11,8).out,.5)
+  assert.equal(match(35,58).out,.5)
+  assert.equal(match(51,9).out,.5)
+  assert.equal(match(51,8).out,.25)
+  assert.equal(match(26,13).incoming,0)
+  assert.ok(!match(37,27).tactics.some(t=>t.includes('daze')))
+})
+test('same reserve with a back-line target changes the exposed group',()=>{
+  const army=[c(36,10),null,null,null,c(8,1),null,null,null]
+  const board=[null,null,null,null,c(53,20),null,null,null]
+  const normal=structuredClone(u)
+  const withSniper=evaluate(army,board,u)
+  // Substitute a ranged opponent with the same base stats but no rear targeting.
+  normal[49]={...normal[53],id:49,targetsRear:false}
+  board[4].id=49
+  assert.ok(withSniper.score<evaluate(army,board,normal).score)
+})
+
+
+test('Safe uses the Enemy Forces matchup against both rows and avoids risky alternatives',()=>{
+  const safe=plan(args,u)
+  assert.equal(safe.strategy,'safe')
+  assert.equal(safe.minRisks,0)
+  for(const r of safe.results){
+    assert.equal(r.covered,4)
+    assert.equal(r.risks,0)
+    assert.ok(r.direct>0&&r.countered>=r.direct)
+    const enemies=opponent(args.board)
+    const matched=new Set()
+    for(const [i,a] of r.army.entries()){
+      assert.ok(a)
+      for(const j of [i%4,i%4+4]){
+        const target=enemies[j]
+        if(!target?.id)continue
+        const pair=counters(target.id,[a],u)[0]
+        assert.ok(!['trade','weak'].includes(pair.kind))
+        const used=r.slots[i].pairs.find(p=>p.index===j)
+        assert.equal(used.kind,pair.kind)
+        if(used.counter)matched.add(j)
+      }
+    }
+    assert.equal(r.countered,matched.size)
+    assert.ok(!r.army.some(a=>a?.id===8))
+  }
+})
+test('Aggressive can trade safety for additional counters, with visible risks',()=>{
+  const safe=plan(args,u).results[0]
+  const result=plan({...args,strategy:'aggressive'},u)
+  const aggressive=result.results[0]
+  assert.equal(result.minRisks,safe.risks)
+  assert.ok(aggressive.countered>safe.countered)
+  assert.ok(aggressive.direct>=safe.direct)
+  assert.ok(aggressive.risks>0)
+  assert.equal(aggressive.risks,aggressive.slots.filter(s=>s?.risky).length)
+  assert.equal(aggressive.score,evaluate(aggressive.army,args.board,u,{strategy:'aggressive'}).score)
+  assert.ok(aggressive.power>=789)
+})
+test('Safe replaces the Sharpshooter with a fire-resistant counter, but never violates entry',()=>{
+  const scenario={board:Array.from({length:8},()=>c(57,10)),required:100,
+    reserves:[c(8,212),c(11,20),c(16,10),c(27,12),c(50,89),c(48,4),c(61,12),c(47,4),c(56,8)]}
+  const safe=plan(scenario,u)
+  assert.ok(safe.results[0].army.some(a=>a?.id===11))
+  assert.ok(!safe.results[0].army.some(a=>a?.id===8))
+  assert.equal(safe.results[0].risks,0)
+  const forced=plan({...scenario,required:safe.max},u)
+  assert.equal(forced.minRisks,1)
+  assert.ok(forced.results.every(r=>r.power===safe.max&&r.risks===1&&r.army.some(a=>a?.id===8)))
+})
+test('Siege occupies friendly II · 3 even with mirrored mapping, splits and alternative ranks',()=>{
+  for(const strategy of ['safe','aggressive'])for(const reverse of [false,true]){
+    const result=plan({...args,strategy,reverse,siege:true,limit:55,split:true},u)
+    assert.ok(result.results.length>0)
+    for(const r of result.results){
+      assert.equal(r.army.length,8)
+      assert.equal(r.army.filter(Boolean).length,7)
+      assert.equal(r.army[6],null)
+      assert.equal(r.slots[6],null)
+      assert.equal(r.power,total(r.army,u))
+      assert.ok(r.power>=789)
+      const used={}
+      for(const a of r.army.filter(Boolean)){
+        assert.ok(a.count<=55)
+        used[a.id]=(used[a.id]||0)+a.count
+        assert.ok(used[a.id]<=reserves.find(c=>c.id===a.id).count)
+      }
+    }
+  }
+})
+test('Siege recomputes maximum power using seven usable slots and reports the shortfall',()=>{
+  const normal=plan(args,u)
+  const siege=plan({...args,siege:true},u)
+  assert.equal(normal.max,4149)
+  assert.equal(siege.max,3813)
+  assert.equal(plan({...args,siege:true,required:3813},u).results[0].power,3813)
+  const impossible=plan({...args,siege:true,required:3814},u)
+  assert.match(impossible.error,/seven troop slots.*II · 3.*Short by 1 Power/)
+  assert.equal(impossible.results,undefined)
+  assert.ok(plan({...args,required:3814},u).results[0].power>=3814)
+  assert.throws(()=>evaluate(normal.results[0].army,args.board,u,{siege:true}),/Siege/)
+})
+
+
+test('Solo siege prioritizes survival in Safe and first kill speed in Aggressive',()=>{
+  const board=Array(8).fill(null)
+  board[6]=c(62,30)
+  board[2]=c(49,40)
+  const scenario={board,reserves:[c(9,100),c(10,56)],required:1,siege:true}
+  const safe=plan(scenario,u),fast=plan({...scenario,strategy:'aggressive'},u)
+  const a=safe.results[0],b=fast.results[0]
+  assert.equal(a.army[2].id,9)
+  assert.equal(b.army[2].id,10)
+  assert.ok(a.solo.holds&&b.solo.holds&&a.solo.loss<b.solo.loss&&a.solo.first>b.solo.first)
+  assert.equal(safe.soloWarning,'')
+  assert.equal(plan({...scenario,siege:false},u).results[0].solo,null)
+  assert.equal(plan({...scenario,reverse:true},u).results[0].solo,null)
+  const onlyFront=plan({...scenario,board:board.map((v,i)=>i===2?null:v)},u)
+  assert.ok(onlyFront.results[0].solo.loss<a.solo.loss)
+})
+test('Both modes warn on inadequate solo reserves and respect caps and mirrored lanes',()=>{
+  const board=Array(8).fill(null)
+  board[1]=c(49,80)
+  board[5]=c(62,40)
+  for(const strategy of ['safe','aggressive']){
+    const base={board,reserves:[c(9,150),c(10,2)],required:1,siege:true,reverse:true,strategy}
+    const weak=plan({...base,limit:3},u)
+    assert.match(weak.soloWarning,/No available stack/)
+    assert.ok(weak.results.every(r=>r.army[2]&&!r.solo.holds&&r.army[6]===null))
+    const strong=plan(base,u)
+    assert.equal(strong.soloWarning,'')
+    assert.ok(strong.results.every(r=>r.army[2].id===9&&r.solo.holds))
+  }
+})

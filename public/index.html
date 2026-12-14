@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>POE2 Battle Planner (POE2BP)</title>
+<link rel="icon" href="./mark.svg"><link rel="stylesheet" href="./ui.css"></head>
+<body>
+<header><div class="wrap bar"><a class="brand" href="#formation" aria-label="POE2 Battle Planner (POE2BP)"><img src="mark.svg" alt="">POE2BP</a><nav id="nav"></nav></div></header>
+<main class="wrap" id="main"><section class="hero"><h1>Reading troop cards…</h1></section></main>
+<aside class="wrap project-credits" aria-label="About POE2BP">
+  <h2>POE2 Battle Planner</h2>
+  <p>This is an unofficial, independently developed fan project. It is not affiliated with, endorsed by, or sponsored by the original game developer. All third-party trademarks and assets belong to their respective owners.</p>
+  <p>Formation recommendations are estimates. Review detected troops and counts before deploying. Imported screenshots are processed in your browser.</p>
+  <p>Data and portrait references from <a href="https://vaal.tools/mechanics/conquerors-of-wraeclast/">Vaal Tools</a>, <a href="https://poe2db.tw/us/Conquerors_of_Wraeclast_league">PoE2DB</a>, and <a href="https://pathofexile2.th.gl/guides/all-army-troops">TH.GL</a>. In-game screenshots provide the portrait and OCR calibration samples.</p>
+</aside>
+<dialog id="modal"></dialog><div id="toast" role="status" hidden></div>
+<input type="file" id="files" accept="image/*" multiple hidden>
+<script type="module" src="./app.mjs"></script></body></html>
