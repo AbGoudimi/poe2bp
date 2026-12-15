@@ -14,10 +14,11 @@ The workflow publishes only `public/`. The hosted app runs entirely in the brows
 
 ## Formation
 
-- Paste, drop, or choose one enemy screenshot. Include the full enemy panel with both Power values and the right-hand row labels.
+- Paste, drop, or choose an enemy screenshot. Include the full enemy panel with both Power values and the right-hand row labels.
 - Review each portrait and count before saving. Use **Edit lineup** to correct troop identities, swap positions, or enter either Power value manually.
-- Use **Clear battle** to remove the saved enemy lineup, Power readings and siege flag. **Restore sample** reloads Enslavement Quarry.
-- The app tracks the enemy lineup in browser storage. Imported screenshots are processed on your device.
+- Import troop screenshots or use **Edit battle troops** to enter quantities for the current battle. The planner ranks deployments using the supplied counts, Required Power, and siege constraints. **Safe** prioritizes lower-risk matchups. **Aggressive** prioritizes counters and offense.
+- **Clear battle** removes the enemy lineup, Power readings, siege flag and battle troops. **Restore sample** reloads the Enslavement Quarry enemy lineup.
+- The app saves the enemy lineup and planner preferences in browser storage. Troop quantities stay in memory and are cleared on reload or when a new enemy panel replaces the current battle. Imported screenshots are processed on your device.
 
 ## Enemy forces
 
