@@ -9,8 +9,7 @@ const u=db.troops
 
 // Minimal decoder for the known, non-interlaced RGBA PNG fixtures.
 // Real imports use the browser decoder.
-function fixture(name){
-  const buf=readFileSync(new URL('../public/samples/'+name+'.png',import.meta.url))
+function decodePng(buf){
   assert.deepEqual([...buf.subarray(24,29)],[8,6,0,0,0])
   const width=buf.readUInt32BE(16),height=buf.readUInt32BE(20),stride=width*4
   const chunks=[]
@@ -32,18 +31,20 @@ function fixture(name){
   }
   return {width,height,data}
 }
-const pics=['a47d0d15','986d8dcc','2fb9eac1','776f2327','watchtower'].map(fixture)
+const pics=['a47d0d15','986d8dcc','2fb9eac1','776f2327','watchtower']
+  .map(name=>decodePng(readFileSync(new URL('../public/samples/'+name+'.png',import.meta.url))))
 const ref=calibrate(pics,db.sample)
 const battle=readEnemy(pics[2],ref)
 const reserves=pics.slice(0,2).flatMap(p=>readReserve(p,ref))
 const args={...battle,reserves}
 const c=(id,count)=>({id,count})
 test('Watchtower · Officers and Priests, counts and independent Power values',()=>{
-  const {board,required,enemyPower,review}=readEnemy(pics[4],ref)
+  const {board,required,enemyPower,siege,review}=readEnemy(pics[4],ref)
   assert.deepEqual(board.map(x=>x.count),[31,21,26,29,41,24,43,33])
   assert.deepEqual(board.map(x=>x.id),[63,63,49,49,64,62,62,64])
   assert.equal(required,932)
   assert.equal(enemyPower,1839)
+  assert.equal(siege,false)
   assert.equal(total(board,u),enemyPower)
   assert.ok(!review&&board.every(x=>!x.review))
 })
@@ -52,9 +53,19 @@ test('Quarry · row II then row I, gap and two independent power fields',()=>{
   assert.deepEqual(battle.board.map(x=>u[x.id]?.name??null),['Faithful Archer','Faithful Archer','Righteous Axewielder','Twilight Order Soldier','Righteous Axewielder','Twilight Order Soldier',null,'Faithful Archer'])
   assert.equal(battle.required,789)
   assert.equal(battle.enemyPower,1644)
+  assert.equal(battle.siege,false)
   assert.equal(total(battle.board,u),1644)
   assert.equal(battle.review,false)
   assert.ok(!battle.board.some(c=>c.review))
+})
+test('Estate · Siege Weapon and Required Power below the grid',()=>{
+  const pic=decodePng(readFileSync(new URL('fixtures/garrisoned-estate.png',import.meta.url)))
+  const {board,required,enemyPower,siege,review}=readEnemy(pic,ref)
+  assert.deepEqual(board.map(c=>c.count),[39,16,21,0,0,33,23,33])
+  assert.equal(required,873)
+  assert.equal(enemyPower,1663)
+  assert.equal(siege,true)
+  assert.equal(review,false)
 })
 test('Officer and Axewielder in adjacent slots with identical counts',()=>{
   const src=pics[2],data=Buffer.from(src.data)
@@ -82,8 +93,11 @@ test('two scrolling pages · no clipped rows, no phantom enemy panels',()=>{
   assert.deepEqual(reserves.map(x=>x.count),[1,11,89,4,8,42,4,49,93,89,12,137,212,3,48,8,56,47,7,21,9,21,9,12,11,7,76,38,30,54,23])
   assert.deepEqual(reserves.map(x=>x.id),[45,42,43,48,56,55,47,65,58,50,61,9,8,10,1,12,15,3,24,22,21,18,26,27,16,40,36,30,31,28,76])
   assert.ok(!reserves.some(c=>c.review))
-  assert.match(plan({...args,reserves:[...reserves,reserves[1]]},u).error,/duplicate/)
   assert.match(plan({...args,reserves:[{...reserves[0],review:true}]},u).error,/flagged/)
+})
+test('overlapping reserve screenshots keep the earliest count for each troop type',()=>{
+  const overlap=readReserve(pics[3],ref).map(c=>({...c,count:c.count+100,review:true}))
+  assert.deepEqual(plan({...args,reserves:[...reserves,...overlap]},u),plan(args,u))
 })
 test('independent battlefield tray and lane order',()=>{
   const tray=readReserve(pics[3],ref)
@@ -213,17 +227,17 @@ test('Axewielder and Sharpshooter have reciprocal fire risk',()=>{
   assert.equal(pyro.incoming,.5)
   assert.equal(pyro.out,2)
 })
-test('counters reflect active reserve changes, exclusions, duplicate and cap checks',()=>{
+test('counters keep the first reserve total and respect exclusions and caps',()=>{
   assert.deepEqual(counters(49,[],u),[])
   const partial=[c(9,32),c(36,0),c(8,78),c(8,4),{...c(18,7),review:true}]
-  const rows=counters(49,partial,u,15)
-  assert.equal(rows.length,1)
-  assert.equal(rows[0].available,32)
-  assert.equal(rows[0].count,15)
-  assert.equal(rows[0].id,9)
-  assert.equal(rows[0].incoming,.5)
-  assert.equal(rows[0].kind,'direct')
-  assert.equal(counters(49,[c(9,0)],u).length,0)
+  const rows=new Map(counters(49,partial,u,15).map(row=>[row.id,row]))
+  assert.deepEqual([...rows.keys()].sort((a,b)=>a-b),[8,9])
+  assert.equal(rows.get(8).available,78)
+  assert.equal(rows.get(9).available,32)
+  assert.equal(rows.get(9).count,15)
+  assert.equal(rows.get(9).incoming,.5)
+  assert.equal(rows.get(9).kind,'direct')
+  assert.equal(counters(49,[c(9,0),c(9,10)],u).length,0)
 })
 test('specific counters include block, types, immunity and resistance',()=>{
   const match=(enemy,ally)=>counters(enemy,[c(ally,2)],u)[0]

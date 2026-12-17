@@ -1,21 +1,12 @@
 export const total=(army,units)=>army.reduce((p,c)=>p+(c?.id?units[c.id].power*c.count:0),0)
 export const adjacent=(i,j)=>Math.abs(i%4-j%4)+Math.abs((i>>2)-(j>>2))===1
 export const aligned=(i,j)=>i!==j&&(i%4===j%4||i>>2===j>>2)
-export function conflicts(rows){
-  const seen=new Map(),duplicates=new Set()
-  for(const r of rows)if(r.id&&r.count>0){
-    if(seen.has(r.id))duplicates.add(r.id)
-    seen.set(r.id,r)
-  }
-  return duplicates
-}
-
 // Internal positions on both sides are front 0..3, rear 4..7,
 // indexed by physical lane, independent of the order of UI rows.
 export function opponent(board,reverse=false) {
   return Array.from({length:8},(_,i)=>board[(i^4)^(reverse?3:0)])
 }
-import {prepare,hit,combatLog} from './matchups.mjs'
+import {prepare,hit,combatLog,uniqueReserves} from './matchups.mjs'
 import {legalSlots,coverage,safestSeed,prepareLanes,comparePlans,compareSolo,SIEGE_SLOT,SOLO_SLOT} from './strategy.mjs'
 function formation(army,opposing,details){
   const notes=army.map(()=>[])
@@ -158,7 +149,8 @@ export function evaluate(friendly,board,units,{reverse=false,traits=true,strateg
   if(siege&&friendly[SIEGE_SLOT]?.id)throw Error('Siege occupies friendly II · 3.')
   return score(friendly.map(c=>prepare(c,units,traits)),opponent(board,reverse).map(c=>prepare(c,units,traits)),true,strategy==='aggressive')
 }
-export function plan({board,reserves,required,reverse=false,limit=null,split=false,traits=true,strategy='safe',siege=false},units){
+export function plan({board,reserves:rows,required,reverse=false,limit=null,split=false,traits=true,strategy='safe',siege=false},units){
+  const reserves=uniqueReserves(rows)
   const slots=legalSlots(siege),aggressive=strategy==='aggressive'
   if(!Number.isSafeInteger(required)||required<0)return {error:'Enter a non-negative Required Power.'}
   if(limit!==null&&(!Number.isSafeInteger(limit)||limit<1))return {error:'Enter a positive stack limit, or leave it blank.'}
@@ -166,10 +158,9 @@ export function plan({board,reserves,required,reverse=false,limit=null,split=fal
   if([...board,...reserves].some(c=>c?.review||c?.id&&(!units[c.id]||!Number.isSafeInteger(c.count)||c.count<0)))
     return {error:'Resolve flagged portraits and counts before ranking.'}
   if(board.some(c=>c?.id&&!c.count))return {error:'Enter a positive count or mark the enemy slot empty.'}
-  if(conflicts(reserves).size)return {error:'Resolve duplicate reserves. Keep one confirmed total per troop.'}
   const choices=[]
   for(const c of reserves){
-    if(!c.id||!c.count)continue
+    if(!c?.id||!c.count)continue
     const cap=Math.min(limit??Infinity,units[c.id].stackLimit??Infinity,c.cap??Infinity)
     if(!(cap>0&&Number.isInteger(cap))&&cap!==Infinity)return {error:'Check stack limits.'}
     let left=c.count

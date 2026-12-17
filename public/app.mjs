@@ -1,7 +1,7 @@
 import {SIEGE_SLOT,SOLO_SLOT} from './strategy.mjs'
-import {counters} from './matchups.mjs'
+import {counters,uniqueReserves} from './matchups.mjs'
 import {calibrate,readEnemy,readReserve,registerPortrait} from './reader.mjs'
-import {plan,conflicts,total} from './planner.mjs'
+import {plan,total} from './planner.mjs'
 const $=s=>document.querySelector(s)
 const icons={
   grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
@@ -54,7 +54,7 @@ function clearBattle(){
   return {...state,board:Array.from({length:8},()=>({id:null,count:0})),reserves:[],name:'New battle',required:null,enemyPower:null,review:false,siege:false}
 }
 function sample(){
-  return {...read(pics[2],true),reserves:[],name:'Enslavement Quarry',prefs:{},strategy:'safe',siege:false,limit:null,split:false,reverse:false,verified:false}
+  return {...read(pics[2],true),reserves:[],name:'Enslavement Quarry',prefs:{},strategy:'safe',limit:null,split:false,reverse:false,verified:false}
 }
 function save(){
   const {reserves,...battle}=state
@@ -189,11 +189,10 @@ function codex(){
 
 function fields(enemy){
   const cards=enemy?draft.board:draft.reserves
-  const duplicates=enemy?new Set():conflicts(cards)
   const items=sorted().map(u=>[u.id,u.name])
   if(enemy)items.unshift([0,'Empty'])
   return `<div class="editor">${cards.map((c,i)=>{
-    const warning=duplicates.has(c.id)&&c.count?'Duplicate · keep one total':c.review?(c.issue||'Review match'):''
+    const warning=c.review?(c.issue||'Review match'):''
     return `<div class="entry ${warning?'flag':''}">
       ${enemy?select('slot-'+i,cards.map((_,j)=>[j,pos(j)]),i):''}
       ${c.scan?'<img class="scan" src="'+c.scan+'" alt="Original screenshot card">':portrait(c.id)}
@@ -203,16 +202,15 @@ function fields(enemy){
   }).join('')}</div>`
 }
 function editor(enemy){
-  const duplicates=conflicts(draft.reserves)
   const mismatch=draft.enemyPower!=null&&draft.enemyPower!==total(draft.board,units)
   return (enemy?`<div class="fields"><label>Battle name<input name="name" maxlength="60" value="${esc(draft.name)}"></label>
     <label>Required Power${num('required',draft.required)}</label><label>Enemy Power${num('enemyPower',draft.enemyPower)}</label></div>
     <label class="siegeReview"><input type="checkbox" name="siege" ${draft.siege?'checked':''}> Siege required · reserve friendly II · 3</label>
     <p>Change a position to swap cards. Row II is on top. Check each crop against the selected troop.</p>
-    ${draft.review||mismatch?'<p class="warning">Check both power readings. The board totals '+fmt(total(draft.board,units))+' Power. Only Required Power gates entry.</p>':''}`:
-    `<p>Enter one total per troop type for this battle. These counts are cleared on reload. Zero excludes a troop.</p>
-    <div class="actions">${btn('append','Add screenshots','plus')}${btn('add','Add troop','plus')}${btn('clear','Clear draft',null,'plain')}</div>
-    ${duplicates.size?'<p class="warning">Duplicates are never summed. Resolve '+duplicates.size+' repeated troop type(s).</p>':''}`)+fields(enemy)
+    ${draft.review?'<p class="warning">Check the Power readings and siege setting.</p>':''}
+    ${mismatch?'<p class="warning">The lineup totals '+fmt(total(draft.board,units))+' Power. Check the troops and Enemy Power reading.</p>':''}`:
+    `<p>The first total for each troop type is kept for this battle. These counts are cleared on reload. Zero excludes a troop.</p>
+    <div class="actions">${btn('browse','Add screenshots','plus')}${btn('add','Add troop','plus')}${btn('clear','Clear draft',null,'plain')}</div>`)+fields(enemy)
 }
 function model(){
   return `<h3>Entry and siege</h3><p>Only Required Power gates entry. Each troop contributes its count × Power. Siege locks friendly row II, column 3. Its Power is unknown, so the planner checks the requirement using the seven troop slots alone.</p>
@@ -256,6 +254,7 @@ function commit(){
   const validate=plan({...draft,board:draft.board.map(c=>({...c,review:false})),reserves:draft.reserves.map(c=>({...c,review:false}))},units)
   if(validate.error&&validate.max===undefined&&
     !(!draft.board.some(c=>c.id)&&mode==='reserves'))return alertDraft(validate.error)
+  draft.reserves=uniqueReserves(draft.reserves)
   for(const c of [...draft.board,...draft.reserves])c.review=false
   draft.review=false
   state=draft
@@ -269,13 +268,12 @@ function finishBattleEdit(){
   location.hash='formation'
   render()
 }
-let append=false,importVersion=0
+let importVersion=0
 async function importImages(files){
   if(!files.length)return
   const version=++importVersion
   const continuing=modal.open&&['reserves','both','enemy'].includes(mode)
-  const adding=append||continuing&&mode!=='enemy'
-  append=false
+  const reviewingReserves=continuing&&mode==='reserves'
   const tmp=structuredClone(continuing?draft:state)
   const hasPreviousEnemy=tmp.board.some(c=>c.id)
   let hasEnemy=false,hasReserve=false
@@ -288,18 +286,18 @@ async function importImages(files){
       try{enemy=read(src,true)}catch{}
       if(enemy){
         if(hasEnemy)throw Error('Import just one enemy panel at a time.')
-        Object.assign(tmp,enemy,{name:'New battle',siege:false})
+        Object.assign(tmp,enemy,{name:'New battle'})
         hasEnemy=true
       }else{
         const rows=read(src,false)
         newTroops.push(...rows);hasReserve=true
       }
     }
-    if(hasEnemy)tmp.reserves=hasPreviousEnemy?newTroops:[...tmp.reserves,...newTroops]
-    else if(hasReserve)tmp.reserves=adding?[...tmp.reserves,...newTroops]:newTroops
+    if(hasEnemy&&hasPreviousEnemy&&!reviewingReserves)tmp.reserves=[]
+    tmp.reserves=uniqueReserves([...tmp.reserves,...newTroops])
     draft=tmp;notice=''
     const showBoard=hasEnemy||continuing&&mode!=='reserves'
-    const showReserves=hasReserve||!hasEnemy&&continuing&&mode!=='enemy'
+    const showReserves=hasReserve||reviewingReserves||!hasEnemy&&continuing&&mode==='both'
     open(showBoard&&showReserves?'both':showBoard?'enemy':'reserves',true)
   }catch(err){if(version===importVersion)alertDraft('Could not read the panel. '+err.message)}
 }
@@ -309,7 +307,6 @@ document.addEventListener('paste',e=>{
 document.addEventListener('dragover',e=>e.preventDefault())
 document.addEventListener('drop',e=>{e.preventDefault();importImages([...e.dataTransfer.files])})
 $('#files').onchange=e=>{importImages([...e.target.files]);e.target.value=''}
-$('#files').oncancel=()=>{append=false}
 document.addEventListener('input',e=>{
   const t=e.target
   if(t.id==='enemySearch'){enemyQuery=t.value;refreshEnemyList();return}
@@ -372,7 +369,7 @@ document.addEventListener('click',e=>{
     choice=+n
     if(page==='codex'){render();$('#list').scrollTop=scroll}
     else{query='';location.hash='codex'}
-  }else if(a==='browse'||a==='append'){append=a==='append';$('#files').click()}
+  }else if(a==='browse')$('#files').click()
   else if(['delete','clear','add'].includes(a)){
     if(a==='delete')draft.reserves.splice(+n,1)
     if(a==='clear')draft.reserves=[]

@@ -14,9 +14,9 @@ The workflow publishes only `public/`. The hosted app runs entirely in the brows
 
 ## Formation
 
-- Paste, drop, or choose an enemy screenshot. Include the full enemy panel with both Power values and the right-hand row labels.
+- Paste, drop, or choose an enemy screenshot. Include the right-hand row labels and the full requirements section so the planner can read Enemy Power, Required Power, and the siege requirement.
 - Review each portrait and count before saving. Use **Edit lineup** to correct troop identities, swap positions, or enter either Power value manually.
-- Import troop screenshots or use **Edit battle troops** to enter quantities for the current battle. The planner ranks deployments using the supplied counts, Required Power, and siege constraints. **Safe** prioritizes lower-risk matchups. **Aggressive** prioritizes counters and offense.
+- Import troop screenshots or use **Edit battle troops** to enter quantities for the current battle. Overlapping screenshots keep the first total for each troop type. The planner ranks deployments using the supplied counts, Required Power, and siege constraints. **Safe** prioritizes lower-risk matchups. **Aggressive** prioritizes counters and offense.
 - **Clear battle** removes the enemy lineup, Power readings, siege flag and battle troops. **Restore sample** reloads the Enslavement Quarry enemy lineup.
 - The app saves the enemy lineup and planner preferences in browser storage. Troop quantities stay in memory and are cleared on reload or when a new enemy panel replaces the current battle. Imported screenshots are processed on your device.
 
@@ -36,4 +36,4 @@ The codex flags 27 entries for source discrepancies, omitted traits or a tag tha
 
 ## Verification
 
-Run `node --test`. The suite decodes the five PNGs including Twilight Watchtower and Enslavement Quarry, checks identities and counts, tests changed pixels and crops, validates the 1,865 Power tray, legal placements, duplicate rejection, stack limits, impossible requirements and isolated trait effects. It also checks every enemy matchup against the sample roster, reciprocal fire damage, reserve substitutions, strategy changes, mirrored siege layouts and seven-slot Power limits.
+Run `node --test`. The suite decodes the PNG fixtures, checks identities and counts, tests changed pixels and crops, and verifies siege and Power readings from Garrisoned Estate. It also checks the 1,865 Power tray, overlapping reserve imports, legal placements, stack limits, impossible requirements, isolated trait effects, enemy matchups, reserve substitutions, strategy changes, mirrored siege layouts and seven-slot Power limits.

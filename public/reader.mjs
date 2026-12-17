@@ -89,7 +89,8 @@ export function calibrate(pics,sample) {
   teach(power,glyphs(p,290,239,46,25),'500')
   teach(power,glyphs(pics[3],904,211,38,23),'23')
   digits.push(...power.filter(t=>t.label==='0'))
-  return {portraits,digits,power,labels:patch(p,589,384,22,154,1,2),fist:patch(p,386,296,32,32,1,2)}
+  return {portraits,digits,power,labels:patch(p,589,384,22,154,1,2),fist:patch(p,386,296,32,32,1,2),
+    requiredTitle:patch(p,295,193,110,29,1,2),requiredFist:patch(p,370,235,32,32,1,2)}
 }
 
 // Find long bright top edges followed by the dark interior of a count plaque.
@@ -145,6 +146,27 @@ export function readReserve(pic,ref) {
   if(!cards.length)throw Error('No complete reserve cards found.')
   return cards
 }
+function readRequirements(pic,ref,x,y,s) {
+  let best
+  // The Required section can be above or below the grid. A Siege Weapon
+  // row adds 71 pixels between its heading and the currency boxes.
+  for(const top of [-315,-244,173])for(let dy=top-5;dy<=top+5;dy++){
+    const titleY=y+dy*s
+    if(titleY<0||titleY+29*s>pic.height)continue
+    const titleCost=distance(ref.requiredTitle,patch(pic,x+179*s,titleY,110,29,s,2))
+    if(titleCost>24)continue
+    for(const gap of [42,113]){
+      const powerY=titleY+gap*s
+      if(powerY+32*s>pic.height)continue
+      const fistCost=distance(ref.requiredFist,patch(pic,x+254*s,powerY,32,32,s,2))
+      const cost=titleCost+fistCost
+      if(fistCost<=24&&(!best||cost<best.cost))best={powerY,cost,siege:gap===113}
+    }
+  }
+  if(!best)return {value:null,siege:false,uncertain:true}
+  const power=number(glyphs(pic,x+295*s,best.powerY+3*s,98,25,s),ref.power)
+  return {...power,siege:best.siege,uncertain:power.uncertain||best.cost>24}
+}
 export function readEnemy(pic,ref) {
   const {points,s}=centers(pic)
   let best
@@ -169,7 +191,7 @@ export function readEnemy(pic,ref) {
   }
   // Required is right-justified in its own currency box. Enemy Power follows
   // a fist icon which moves as the length of the centred line changes.
-  const req=number(glyphs(pic,x+295*s,y-199*s,98,25,s),ref.power)
+  const req=readRequirements(pic,ref,x,y,s)
   let icon={cost:Infinity}
   for(let dx=240;dx<=295;dx++)for(let dy=-144;dy<=-140;dy++){
     const cost=distance(ref.fist,patch(pic,x+dx*s,y+dy*s,32,32,s,2))
@@ -177,5 +199,5 @@ export function readEnemy(pic,ref) {
   }
   if(icon.cost>41)throw Error('Include the Enemy Power icon and the complete grid.')
   const enemy=number(glyphs(pic,x+(icon.dx+34)*s,y+(icon.dy+3)*s,110,25,s),ref.power)
-  return {board,required:req.value,enemyPower:enemy.value,review:req.uncertain||enemy.uncertain||icon.cost>26}
+  return {board,required:req.value,enemyPower:enemy.value,siege:req.siege,review:req.uncertain||enemy.uncertain||icon.cost>26}
 }

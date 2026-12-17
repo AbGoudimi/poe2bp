@@ -71,16 +71,21 @@ function tactical(a,b) {
   return options
 }
 
+export function uniqueReserves(reserves){
+  const seen=new Set()
+  return reserves.filter(c=>{
+    if(!c?.id)return true
+    if(seen.has(c.id))return false
+    seen.add(c.id)
+    return true
+  })
+}
+
 export function counters(enemyId,reserves,units,limit=null){
   const enemy=prepare({id:enemyId,count:1},units)
-  const seen=new Set(),dupes=new Set()
-  for(const c of reserves)if(c.count>0){
-    if(seen.has(c.id))dupes.add(c.id)
-    seen.add(c.id)
-  }
   const rows=[]
-  for(const c of reserves){
-    if(c.review||dupes.has(c.id)||!units[c.id]||!Number.isSafeInteger(c.count)||c.count<=0)continue
+  for(const c of uniqueReserves(reserves)){
+    if(!c||c.review||!units[c.id]||!Number.isSafeInteger(c.count)||c.count<=0)continue
     const ally=prepare(c,units),attack=combatLog(),defend=combatLog()
     const out=hit(ally,enemy,false,0,attack)
     const incoming=hit(enemy,ally,false,0,defend)
