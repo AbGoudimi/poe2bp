@@ -16,9 +16,9 @@ The workflow publishes only `public/`. The hosted app runs entirely in the brows
 
 - Paste, drop, or choose an enemy screenshot. Include the right-hand row labels and the full requirements section so the planner can read Enemy Power, Required Power, and the siege requirement.
 - Review each portrait and count before saving. Use **Edit lineup** to correct troop identities, swap positions, or enter either Power value manually.
-- Import troop screenshots or use **Edit battle troops** to enter quantities for the current battle. Overlapping screenshots keep the first total for each troop type. The planner ranks deployments using the supplied counts, Required Power, and siege constraints. **Safe** prioritizes lower-risk matchups. **Aggressive** prioritizes counters and offense.
-- **Clear battle** removes the enemy lineup, Power readings, siege flag and battle troops. **Restore sample** reloads the Enslavement Quarry enemy lineup.
-- The app saves the enemy lineup and planner preferences in browser storage. Troop quantities stay in memory and are cleared on reload or when a new enemy panel replaces the current battle. Imported screenshots are processed on your device.
+- Import troop roster screenshots or use **Edit troop roster** to enter your total owned troops. Overlapping screenshots keep the first total for each troop type. The planner ranks deployments using the saved counts, Required Power, and siege constraints. **Safe** prioritizes lower-risk matchups. **Aggressive** prioritizes counters and offense.
+- Once you pick a formation, select **Track this deployment** before the fight and deploy the displayed stacks. After the fight, select **Update after fight** and paste a screenshot of the full army tray. Review the survivors in each slot, then select **Apply losses**. If you own 100 troops, deploy 40, and 25 survive, 85 remain in your roster.
+- Your roster and any tracked deployment are saved in this browser. For the next fight, import the new enemy panel. **Clear battle** clears the enemy lineup, Power readings, and siege setting. **Restore sample** reloads the Enslavement Quarry enemy lineup. Imported screenshots are processed on your device.
 
 ## Enemy forces
 

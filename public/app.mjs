@@ -1,7 +1,8 @@
 import {SIEGE_SLOT,SOLO_SLOT} from './strategy.mjs'
 import {counters,uniqueReserves} from './matchups.mjs'
-import {calibrate,readEnemy,readReserve,registerPortrait} from './reader.mjs'
+import {calibrate,readArmy,readEnemy,readReserve,registerPortrait} from './reader.mjs'
 import {plan,total} from './planner.mjs'
+import {applyLosses} from './roster.mjs'
 const $=s=>document.querySelector(s)
 const icons={
   grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
@@ -41,7 +42,7 @@ async function pixels(source){
 }
 function crop(source,{x,y,s=1},full=false) {
   const c=document.createElement('canvas')
-  c.width=122;c.height=full?104:70
+  c.width=122;c.height=full?104:75
   c.getContext('2d').drawImage(source.canvas,x-61*s,y-87*s,c.width*s,c.height*s,0,0,c.width,c.height)
   return c.toDataURL(full?'image/jpeg':'image/png',.89)
 }
@@ -51,14 +52,17 @@ function read(src,enemy){
   return result
 }
 function clearBattle(){
-  return {...state,board:Array.from({length:8},()=>({id:null,count:0})),reserves:[],name:'New battle',required:null,enemyPower:null,review:false,siege:false}
+  return {...state,board:Array.from({length:8},()=>({id:null,count:0})),name:'New battle',required:null,enemyPower:null,review:false,siege:false}
 }
 function sample(){
   return {...read(pics[2],true),reserves:[],name:'Enslavement Quarry',prefs:{},strategy:'safe',limit:null,split:false,reverse:false,verified:false}
 }
 function save(){
-  const {reserves,...battle}=state
-  try{localStorage.setItem(key,JSON.stringify(battle))}catch{tell('Storage unavailable. Changes will last until you reload.')}
+  const reserves=state.reserves.map(({id,count,cap})=>({id,count,cap}))
+  try{
+    localStorage.setItem(key,JSON.stringify({...state,reserves}))
+    return true
+  }catch{tell('Storage unavailable. Changes will last until you reload.');return false}
 }
 function compute(){
   state.strategy??='safe'
@@ -74,12 +78,13 @@ function render(){
   $('#main').innerHTML=(page==='enemies'?enemyCodex():page==='codex'?codex():formation())+
     `<footer>Path of Exile 2 · v${db.version}<span>Runs in your browser · ${db.date}</span>${btn('reset','Restore sample',null,'plain')}</footer>`
 }
-function portrait(id){
+function portrait(id,count=null){
   const u=units[id],ranged=u.tags.includes('Ranged')
   const type=ranged?'Ranged':'Melee'
   const family=u.tags.find(t=>['Human','Beast','Undead'].includes(t))||u.tags.find(t=>t==='Lightweight')
+  const chip=`<span class="type-chip ${ranged?'ranged':'melee'}">${icon(ranged?'bow':'swords')}<small class="${family==='Lightweight'?'longTag':''}">${family?family+' · ':''}</small>${type}</span>`
   return `<span class="thumb" title="${u.tags.join(' · ')}"><img class="portrait" src="${ref.portraits[id].src}" alt="">
-  <span class="type-chip ${ranged?'ranged':'melee'}">${icon(ranged?'bow':'swords')}<small class="${family==='Lightweight'?'longTag':''}">${family?family+' · ':''}</small>${type}</span></span>`
+  ${count===null?chip:`<span class="artMeta">${chip}<strong>${fmt(count)}</strong></span>`}</span>`
 }
 function hero(title,actions){
   return `<section class="hero"><div><div class="league"><i></i>Conquerors of Wraeclast</div><h1>${esc(title)}</h1></div><div class="actions">${actions}</div></section>`
@@ -121,7 +126,7 @@ function formation(){
   const enemy=state.board
   const actual=total(enemy,units)
   const mismatch=state.enemyPower!=null&&state.enemyPower!==actual
-  const hasBattle=state.board.some(c=>c.id)||state.reserves.length||state.required!=null||state.enemyPower!=null||state.siege||state.name!=='New battle'
+  const hasBattle=state.board.some(c=>c.id)||state.required!=null||state.enemyPower!=null||state.siege||state.name!=='New battle'
   const clear=hasBattle?btn('clearBattle','Clear battle',null,'plain'):''
   return hero(state.name,clear+btn('import','Import screenshots','upload','primary'))+
   strategyControls(r)+soloReport(r)+`<div class="boards">
@@ -129,22 +134,27 @@ function formation(){
     ${panel(r?.army,true,r?.power,'Your deployment',r?'Meets required power':'Check requirements',r?.reasons,r?.slots)}
   </div>
   <div class="strip"><span>${icon('map')} <b>${state.verified?'Mapping confirmed':'Provisional mapping'}</b> · I front, II rear · ${state.reverse?'Reversed columns':'Matching columns'}</span></div>
+  ${state.tracked||r?`<div class="tracking">
+    ${state.tracked?`<span>Tracking deployment for <b>${esc(state.tracked.name)}</b></span>${btn('survivors','Update after fight','upload','primary')}`:
+    `<span>Record the displayed formation before you fight.</span>${btn('track','Track this deployment','check','primary')}`}
+  </div>`:''}
   ${r?`<div class="ranking"><div><b>Ranked formations</b><span>${fmt(output.checked)} formations scored</span></div><div class="ranks">${output.results.slice(0,3).map((a,i)=>btn('rank-'+i,'#'+(i+1)+' &nbsp; '+a.score.toFixed(1)+' pts · '+a.risks+' at risk',null,i===rank?'selected':'')).join('')}</div>${btn('model','How scoring works','info','plain')}</div>`:''}`
 }
 function panel(cards,friendly,power,title,msg,reasons,matchups){
   const count=cards?.reduce((s,c)=>s+(c?.count||0),0)??0
   const n=cards?.filter(c=>c?.id).length??0
+  const hasTroops=state.reserves.some(c=>c.count>0)
   return `<section class="panel ${friendly?'friendly':'enemy'}">
     <div class="heading"><div class="crest">${icon(friendly?'shield':'swords')}</div>
     <div><h2>${title}</h2><div class="small">${n} groups · ${fmt(count)} troops</div></div>
     <div class="metric"><strong>${icon('power')}${fmt(power)}</strong>${friendly?'Total':'Enemy'} Power</div></div>
     ${cards?`<div class="board"><div></div>${[1,2,3,4].map(c=>'<div class="col">'+c+'</div>').join('')}
       ${cards.map((c,i)=>`${i%4===0?'<div class="row">'+((i<4)===friendly?'I':'II')+'</div>':''}${slot(c,i,friendly,reasons?.[i],matchups?.[i])}`).join('')}
-    </div>`:`<div class="fail">${icon('info')}<h2>${state.reserves.length?'No valid formation':'Add troops for this battle'}</h2><p>${esc(state.reserves.length?output.error:'Import troop screenshots or enter counts below. Troops are kept only for this battle and are cleared when you reload.')}</p></div>`}
+    </div>`:`<div class="fail">${icon('info')}<h2>${hasTroops?'No valid formation':'Add troops to your roster'}</h2><p>${esc(hasTroops?output.error:'Import troop screenshots or enter counts below. Your roster is saved in this browser.')}</p></div>`}
     <div class="end"><span class="${msg.startsWith('Calculated')?'warn':''}">${friendly?
       `<b>Required Power</b> ${fmt(state.required)} ${cards?'<em>'+icon('check')+'Met</em>':''}`:
       (msg.startsWith('Calculated')?icon('info'):icon('check'))+msg}</span>
-    ${btn(friendly?'reserves':'enemy',friendly?'Edit battle troops':'Edit lineup','edit','plain')}</div>
+    ${btn(friendly?'reserves':'enemy',friendly?'Edit troop roster':'Edit lineup','edit','plain')}</div>
   </section>`
 }
 function slot(c,i,friendly,reason,matchup){
@@ -164,7 +174,7 @@ function slot(c,i,friendly,reason,matchup){
   const riskNotes=danger.map(p=>p.incoming>1?'Takes ×'+p.incoming+' '+(p.element||'damage')+' if hit':'Deals ×'+(+p.out.toFixed(2))+' damage')
   const risk=danger.length?`<span class="exposed" title="${danger.map(t=>t.enemy).join(' · ')}">${[...new Set(riskNotes)].join(' · ')}</span>`:''
   return `<button class="slot" data-action="${friendly?'unit-'+c.id:'foe-'+c.id}" title="${u.name} × ${c.count} · ${esc(reason||u.description)}">
-    <div class="art">${portrait(c.id)}<strong>${fmt(c.count)}</strong></div>
+    <div class="art">${portrait(c.id,c.count)}</div>
     <div class="caption"><b class="${u.name.includes('Sharpshooter')?'wide':''}">${u.name}</b>${friendly?`${tag}<span>${reason.replace('Inspired · +50% damage · ','').replace(' · Inspired · +50% damage','')}</span>${risk}`:`<span class="role">Counters ${icon('arrow')}</span>`}</div></button>`
 }
 const sorted=()=>Object.values(units).sort((a,b)=>a.name.localeCompare(b.name))
@@ -209,8 +219,26 @@ function editor(enemy){
     <p>Change a position to swap cards. Row II is on top. Check each crop against the selected troop.</p>
     ${draft.review?'<p class="warning">Check the Power readings and siege setting.</p>':''}
     ${mismatch?'<p class="warning">The lineup totals '+fmt(total(draft.board,units))+' Power. Check the troops and Enemy Power reading.</p>':''}`:
-    `<p>The first total for each troop type is kept for this battle. These counts are cleared on reload. Zero excludes a troop.</p>
+    `<p>Enter your total owned troops. Overlapping screenshots keep the first count for each troop type. Your roster carries over to the next battle.</p>
     <div class="actions">${btn('browse','Add screenshots','plus')}${btn('add','Add troop','plus')}${btn('clear','Clear draft',null,'plain')}</div>`)+fields(enemy)
+}
+function survivorsEditor(){
+  const tools=`<div class="actions">${btn('browse',draft.survivors?'Choose another screenshot':'Choose army screenshot','upload','primary')}
+    ${draft.survivors?'':btn('manualSurvivors','Enter counts manually','edit','plain')}
+    ${btn('discard','Discard tracking',null,'plain')}</div>`
+  if(!draft.survivors)return `<p>Paste, drop, or choose the full army tray after the fight. Include rows I and II and their labels on the right.</p>${tools}`
+  return `<p>Check the survivors against the tracked deployment. Enter 0 for a stack that was wiped out.</p>${tools}
+    <div class="editor">${draft.tracked.army.map((stack,i)=>{
+      const row=draft.survivors[i]
+      const position=(i<4?'I':'II')+' · '+(i%4+1)
+      return `<div class="entry survivorEntry ${row.issue?'flag':''}">
+        ${row.scan?`<img class="scan" src="${row.scan}" alt="Army screenshot, ${position}">`:(stack?portrait(stack.id):'')}
+        <div><b>${position} · ${stack?esc(units[stack.id].name):'No troop deployed'}</b>
+          ${stack?`<small>${fmt(stack.count)} deployed</small>`:''}
+          ${row.issue?`<small class="warn">${esc(row.issue)}</small>`:''}</div>
+        <label>Survived <input name="survivor-${i}" type="number" min="0" max="${stack?.count??0}" value="${row.count??''}" aria-label="Survivors in ${position}"></label>
+      </div>`
+    }).join('')}</div>`
 }
 function model(){
   return `<h3>Entry and siege</h3><p>Only Required Power gates entry. Each troop contributes its count × Power. Siege locks friendly row II, column 3. Its Power is unknown, so the planner checks the requirement using the seven troop slots alone.</p>
@@ -229,44 +257,68 @@ function model(){
   <p>At equal scores rounded to a tenth, preferred rows, adjacent healing, melee empowerment and plausible daze targets break ties. Higher Power breaks remaining ties. No numerical bonus for corpses, disputed Wardrum effects, regeneration, leech, or unverified interactions. Review source differences in the troop codex.</p>`
 }
 function open(next,keep=false){
-  if(!keep){draft=structuredClone(state);notice=''}
+  if(!keep){importVersion++;draft=structuredClone(state);notice=''}
   mode=next
   const scroll=keep&&modal.open?modal.querySelector('.body')?.scrollTop:0
   const body=next==='import'?`<div class="drop">${icon('upload')}<h2>Paste or drop screenshots</h2><p>Use Ctrl + V anywhere, or browse for images. Include the full panel at native resolution.</p>${btn('browse','Choose screenshots','upload','primary')}</div>
-  <p>Import an enemy panel, troop screenshots or both. Troop counts are used for this battle and cleared on reload. Use cropped panels with visible counts and both Power values.</p>`:
-  next==='model'?model():next==='clearBattle'?'<p>Clear the enemy lineup, Power readings, siege flag and current battle troops?</p>':next==='reset'?'<p>Replace your battle with the supplied example?</p>':
-  (next==='both'?'<h3>Enemy lineup</h3>'+editor(true)+'<h3>Battle troops</h3>'+editor(false):editor(next==='enemy'))
-  const title={import:'Import screenshots',enemy:'Review enemy lineup',reserves:'Review battle troops',clearBattle:'Clear battle',both:'Review screenshots',model:'How scoring works',reset:'Restore sample'}[next]
+  <p>Import an enemy panel, troop roster screenshots, or both. Your saved roster will be used for new enemy panels.</p>`:
+  next==='survivors'?survivorsEditor():
+  next==='discard'?'<p>Discard the record of your deployed stacks? Your saved roster will be kept.</p>':
+  next==='model'?model():next==='clearBattle'?'<p>Clear the enemy lineup, Power readings, and siege setting?</p>':next==='reset'?'<p>Replace the enemy lineup with the supplied example?</p>':
+  (next==='both'?'<h3>Enemy lineup</h3>'+editor(true)+'<h3>Troop roster</h3>'+editor(false):editor(next==='enemy'))
+  const title={import:'Import screenshots',enemy:'Review enemy lineup',reserves:'Review troop roster',clearBattle:'Clear battle',
+    both:'Review screenshots',model:'How scoring works',reset:'Restore sample',survivors:'Update after fight',discard:'Discard tracking'}[next]
+  const saveLabel={clearBattle:'Clear battle',reset:'Restore sample',survivors:'Apply losses',discard:'Discard tracking'}[next]??'Confirm & plan'
+  const canSave=!['model','import'].includes(next)&&(next!=='survivors'||draft.survivors)
   modal.innerHTML=`<div class="top"><h2>${title}</h2>${btn('cancel','','close','plain')}</div><div class="body">${body}</div>
-  <div class="bottom"><span id="notice" class="warn">${esc(notice)}</span>${btn('cancel',['model','import'].includes(next)?'Close':'Cancel',null,'plain')}${['model','import'].includes(next)?'':btn('save',next==='clearBattle'?'Clear battle':next==='reset'?'Restore sample':'Confirm & plan','check','primary')}</div>`
+  <div class="bottom"><span id="notice" class="warn">${esc(notice)}</span>${btn('cancel',canSave?'Cancel':'Close',null,'plain')}${canSave?btn('save',saveLabel,'check','primary'):''}</div>`
   if(!modal.open)modal.showModal()
   modal.querySelector('.body').scrollTop=scroll||0
 }
 function alertDraft(t){notice=t;if(modal.open)$('#notice').textContent=t;else tell(t)}
 function commit(){
   if(mode==='clearBattle'||mode==='reset'){
-    state=mode==='clearBattle'?clearBattle():sample()
+    state=mode==='clearBattle'?clearBattle():{...sample(),reserves:state.reserves,tracked:state.tracked}
     finishBattleEdit()
     return
   }
-  if(draft.enemyPower!==null&&(!Number.isSafeInteger(draft.enemyPower)||draft.enemyPower<0))return alertDraft('Enter a valid Enemy Power or leave it blank.')
-  if(draft.board.some(c=>!c.id&&c.count))return alertDraft('Choose a troop for the nonzero count in the empty slot.')
-  const validate=plan({...draft,board:draft.board.map(c=>({...c,review:false})),reserves:draft.reserves.map(c=>({...c,review:false}))},units)
-  if(validate.error&&validate.max===undefined&&
-    !(!draft.board.some(c=>c.id)&&mode==='reserves'))return alertDraft(validate.error)
+  if(mode==='discard'){
+    delete state.tracked
+    finishBattleEdit()
+    return
+  }
+  if(mode==='survivors'){
+    const result=applyLosses(state.reserves,state.tracked.army,draft.survivors)
+    if(result.error)return alertDraft(result.error)
+    state.reserves=result.reserves
+    delete state.tracked
+    finishBattleEdit(result.lost?`Roster updated · ${fmt(result.lost)} troops lost`:'Roster updated · no troops lost')
+    return
+  }
   draft.reserves=uniqueReserves(draft.reserves)
-  for(const c of [...draft.board,...draft.reserves])c.review=false
-  draft.review=false
+  if(draft.reserves.some(c=>!units[c.id]||!Number.isSafeInteger(c.count)||c.count<0))
+    return alertDraft('Enter a valid owned troop count for each roster entry.')
+  if(mode!=='reserves'){
+    if(draft.enemyPower!==null&&(!Number.isSafeInteger(draft.enemyPower)||draft.enemyPower<0))return alertDraft('Enter a valid Enemy Power or leave it blank.')
+    if(draft.board.some(c=>!c.id&&c.count))return alertDraft('Choose a troop for the nonzero count in the empty slot.')
+    const validate=plan({...draft,board:draft.board.map(c=>({...c,review:false})),reserves:draft.reserves.map(c=>({...c,review:false}))},units)
+    if(validate.error&&validate.max===undefined)return alertDraft(validate.error)
+    for(const c of draft.board)c.review=false
+    draft.review=false
+  }
+  for(const c of draft.reserves)c.review=false
   state=draft
   finishBattleEdit()
 }
-function finishBattleEdit(){
+function finishBattleEdit(message){
   importVersion++
   draft=null
   enemyChoice=null
-  save();compute();modal.close()
+  const saved=save()
+  compute();modal.close()
   location.hash='formation'
   render()
+  if(saved&&message)tell(message)
 }
 let importVersion=0
 async function importImages(files){
@@ -274,11 +326,24 @@ async function importImages(files){
   const version=++importVersion
   const continuing=modal.open&&['reserves','both','enemy'].includes(mode)
   const reviewingReserves=continuing&&mode==='reserves'
-  const tmp=structuredClone(continuing?draft:state)
-  const hasPreviousEnemy=tmp.board.some(c=>c.id)
-  let hasEnemy=false,hasReserve=false
-  const newTroops=[]
   try{
+    if(modal.open&&mode==='survivors'){
+      if(files.length!==1)throw Error('Choose one post-fight army screenshot.')
+      const src=await pixels(files[0])
+      if(version!==importVersion||!modal.open)return
+      draft.survivors=readArmy(src.pic,ref).map((card,i)=>{
+        const stack=draft.tracked.army[i]
+        const mismatch=card.id&&card.id!==stack?.id
+        const issue=mismatch?'Check troop against the tracked slot':card.review?'Check the screenshot and count':''
+        return {count:mismatch&&!card.review&&stack?null:card.count,issue,scan:crop(src,card,true)}
+      })
+      notice=''
+      open('survivors',true)
+      return
+    }
+    const tmp=structuredClone(continuing?draft:state)
+    let hasEnemy=false,hasReserve=false
+    const newTroops=[]
     for(const f of files){
       const src=await pixels(f)
       if(version!==importVersion)return
@@ -293,7 +358,6 @@ async function importImages(files){
         newTroops.push(...rows);hasReserve=true
       }
     }
-    if(hasEnemy&&hasPreviousEnemy&&!reviewingReserves)tmp.reserves=[]
     tmp.reserves=uniqueReserves([...tmp.reserves,...newTroops])
     draft=tmp;notice=''
     const showBoard=hasEnemy||continuing&&mode!=='reserves'
@@ -307,6 +371,7 @@ document.addEventListener('paste',e=>{
 document.addEventListener('dragover',e=>e.preventDefault())
 document.addEventListener('drop',e=>{e.preventDefault();importImages([...e.dataTransfer.files])})
 $('#files').onchange=e=>{importImages([...e.target.files]);e.target.value=''}
+modal.addEventListener('cancel',()=>{importVersion++})
 document.addEventListener('input',e=>{
   const t=e.target
   if(t.id==='enemySearch'){enemyQuery=t.value;refreshEnemyList();return}
@@ -315,7 +380,9 @@ document.addEventListener('input',e=>{
   if(t.name==='name')draft.name=t.value.trim()||'New battle'
   if(t.type==='number'){
     const value=t.value===''?null:Number(t.value)
-    if(t.name.startsWith('count-')){
+    if(t.name.startsWith('survivor-')){
+      draft.survivors[+t.name.split('-')[1]].count=value
+    }else if(t.name.startsWith('count-')){
       const [_,which,i]=t.name.split('-')
       draft[which][i].count=value
     }else draft[t.name]=value
@@ -344,8 +411,20 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button[data-action]')
   if(!b)return
   const [a,n]=b.dataset.action.split('-')
-  if(a==='cancel')modal.close()
+  if(a==='cancel'){importVersion++;modal.close()}
   else if(a==='save')commit()
+  else if(a==='track'){
+    const army=output.results?.[rank]?.army
+    if(!army||state.tracked)return
+    state.tracked={name:state.name,army}
+    save();render()
+    document.querySelector('[data-action="survivors"]')?.focus()
+  }
+  else if(a==='manualSurvivors'){
+    importVersion++
+    draft.survivors=draft.tracked.army.map(stack=>({count:stack?null:0}))
+    open('survivors',true)
+  }
   else if(a==='strategy'||a==='siege'){
     if(a==='strategy')state.strategy=n
     else state.siege=!state.siege
@@ -397,12 +476,7 @@ try{
     registerPortrait(ref,id,ctx.getImageData(0,0,133,173),src)
   }))
   try{state=JSON.parse(localStorage.getItem(key))}catch{}
-  if(state){
-    const hadSavedTroops=Object.hasOwn(state,'reserves')
-    state={prefs:{},...state,reserves:[]}
-    delete state.sample
-    if(hadSavedTroops)save()
-  }else state=sample()
+  state=state?{prefs:{},...state,reserves:uniqueReserves(state.reserves??[])}:sample()
   compute();render()
 }catch(error){$('#main').textContent='Could not load local samples. '+error.message}
 

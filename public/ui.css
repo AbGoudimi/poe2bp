@@ -50,10 +50,9 @@ h2{font-size:clamp(21px,1.7vw,27px);letter-spacing:-.4px}
 .col{font-weight:500}
 .slot{background:#212329;border:1px solid #3b3c42;display:flex;flex-direction:column;justify-content:start;gap:0;padding:0;overflow:hidden;align-items:stretch;position:relative;text-align:left;border-radius:7px;transition:border-color .16s,background .16s}
 .slot:hover{background:#2c2e34;border-color:var(--accent)}
-.art{position:relative;height:clamp(88px,7.8vw,122px);background:#17181b;overflow:hidden;flex:none}
-.art:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 58%,#0e101545),radial-gradient(ellipse,#0000 48%,#100d193d)}
+.art{background:#17181b;flex:none}
 .portrait{display:block;width:100%;height:100%;object-fit:cover;object-position:center 30%}
-.art strong{position:absolute;bottom:6px;right:6px;min-width:34px;line-height:1;padding:4px 7px;border:1px solid #bfa77b9c;background:#0f0e11ee;color:#fff3d8;z-index:1;text-align:center;font:600 17px/1.1 "Segoe UI",sans-serif;border-radius:4px}
+.art strong{margin-left:auto;min-width:34px;padding:4px 7px;border:1px solid #bfa77b9c;background:#0f0e11ee;color:#fff3d8;text-align:center;font:600 17px/1.1 "Segoe UI",sans-serif;border-radius:4px}
 .caption{padding:10px clamp(7px,.75vw,12px) 12px}
 .caption b{font-size:clamp(13px,.97vw,15px);font-weight:600;line-height:1.25;display:block;text-wrap:balance}
 .caption span{font-size:clamp(11.5px,.82vw,13px);color:#b8b8bb;display:block;margin-top:6px;line-height:1.35;font-weight:400}
@@ -134,10 +133,10 @@ input[type=number]{width:108px}
  .wrap{width:96%}.boards{gap:13px}.board{padding:12px 12px 14px 6px;gap:6px}.hero:before{inset:0 -2% -40px}.heading{padding:15px;gap:10px}.caption{padding:8px}.end{padding:9px 12px}.ranking{gap:10px}.ranks{gap:5px}
 }
 @media(max-width:980px){
- .wrap{width:94%}.boards{grid-template-columns:1fr}.hero:before{inset:0 -3% -40px}.art{height:clamp(96px,13vw,128px)}.board{gap:10px;padding:12px 20px 18px 10px}.caption b{font-size:15px}.caption span{font-size:13px}.bar{gap:24px}.ranking,.strip{flex-wrap:wrap}.bar{height:65px}.codex{grid-template-columns:1fr}#list{max-height:200px}
+ .wrap{width:94%}.boards{grid-template-columns:1fr}.hero:before{inset:0 -3% -40px}.board{gap:10px;padding:12px 20px 18px 10px}.caption b{font-size:15px}.caption span{font-size:13px}.bar{gap:24px}.ranking,.strip{flex-wrap:wrap}.bar{height:65px}.codex{grid-template-columns:1fr}#list{max-height:200px}
 }
 @media(max-width:740px){
- .bar{flex-wrap:wrap;height:auto;gap:3px;padding-top:10px}.brand{font-size:21px}.brand img{width:33px}nav{order:3;width:100%;height:48px;justify-content:space-between;gap:5px}nav a{font-size:13px;gap:4px}nav a svg{display:none}.hero{flex-wrap:wrap;padding:22px 0}.hero .primary{padding:10px 14px}.board{gap:4px;grid-template-columns:14px repeat(4,minmax(0,1fr));padding:10px 6px 12px 3px}.art{height:19vw}.row{font-size:13px}.caption{padding:7px 4px}.caption b,.end span{font-size:12px}.caption span{font-size:11px;overflow-wrap:anywhere}.role svg{display:none}.art strong{font-size:14px;min-width:25px;padding:3px}.heading{padding:14px 10px}.crest{width:33px;height:36px}.metric strong{font-size:20px}.small,.metric{font-size:11px}.strip span{display:block}.strip{gap:4px}.ranking{padding:12px}.ranks button{padding:7px}.end{padding:6px}.end span{gap:4px}.plain{padding:6px}.end em{padding:2px}.inset,.body,.top,.bottom{padding:12px}.entry{gap:4px}.entry .scan,.entry img{width:44px;height:39px}.entry input[type=number]{width:54px}.fields{grid-template-columns:1fr 1fr}.fields label:first-child{grid-column:span 2}input,select{font-size:12px;padding:8px 3px}.bottom{flex-wrap:wrap}.stats div{padding:8px}footer span{display:none}.stats{gap:4px}.profile .identity img{width:78px}
+ .bar{flex-wrap:wrap;height:auto;gap:3px;padding-top:10px}.brand{font-size:21px}.brand img{width:33px}nav{order:3;width:100%;height:48px;justify-content:space-between;gap:5px}nav a{font-size:13px;gap:4px}nav a svg{display:none}.hero{flex-wrap:wrap;padding:22px 0}.hero .primary{padding:10px 14px}.board{gap:4px;grid-template-columns:14px repeat(4,minmax(0,1fr));padding:10px 6px 12px 3px}.row{font-size:13px}.caption{padding:7px 4px}.caption b,.end span{font-size:12px}.caption span{font-size:11px;overflow-wrap:anywhere}.role svg{display:none}.art strong{font-size:14px;min-width:25px;padding:3px}.heading{padding:14px 10px}.crest{width:33px;height:36px}.metric strong{font-size:20px}.small,.metric{font-size:11px}.strip span{display:block}.strip{gap:4px}.ranking{padding:12px}.ranks button{padding:7px}.end{padding:6px}.end span{gap:4px}.plain{padding:6px}.end em{padding:2px}.inset,.body,.top,.bottom{padding:12px}.entry{gap:4px}.entry .scan,.entry img{width:44px;height:39px}.entry input[type=number]{width:54px}.fields{grid-template-columns:1fr 1fr}.fields label:first-child{grid-column:span 2}input,select{font-size:12px;padding:8px 3px}.bottom{flex-wrap:wrap}.stats div{padding:8px}footer span{display:none}.stats{gap:4px}.profile .identity img{width:78px}
 }
 
 .fieldpic{position:relative}
@@ -149,7 +148,6 @@ input[type=number]{width:108px}
  .hero{min-height:118px}
  .hero:before{inset:0 -1.5% -50px}
  .board{padding:10px 8px 12px 4px;grid-template-columns:14px repeat(4,minmax(0,1fr));gap:5px}
- .art{height:9vw}
  .art strong{padding:2px 5px;font-size:15px;min-width:25px}
  .heading{padding:14px 10px;gap:9px}
  .crest{width:34px;height:37px}
@@ -173,12 +171,15 @@ input[type=number]{width:108px}
 
 /* Each card keeps its combat type visible above the count. */
 .thumb{display:block;position:relative;flex:none;overflow:hidden;border-radius:5px;isolation:isolate}
-.art .thumb{width:100%;height:100%;border-radius:0}
+.art .thumb{border-radius:0}
 .thumb img.portrait{width:100%;height:100%;display:block;object-fit:cover;object-position:50% 30%;border-radius:0}
 .thumb img[src^="data:image/webp"]{object-position:center 29%}
 .thumb .type-chip{display:inline-flex;align-items:center;gap:3px;position:absolute;top:4px;left:4px;margin:0;z-index:2;background:#101417ec;border:1px solid #ffffff26;color:#ffdaa6;border-radius:4px;font:600 10px/1.2 "Segoe UI",sans-serif;padding:3px 5px;white-space:nowrap;letter-spacing:.08px;box-shadow:0 1px 4px #0006}
 .thumb .type-chip.ranged{color:#b6e3ff}
 .thumb .type-chip svg{width:12px;height:12px;stroke-width:2}
+.art .thumb img.portrait{height:auto;aspect-ratio:1;object-fit:contain;object-position:center}
+.artMeta{display:flex;align-items:center;flex-wrap:wrap;gap:3px;padding:4px}
+.artMeta .type-chip{position:static}
 .type-chip small{font-size:inherit}
 .inventory .thumb,#list .thumb,.entry .thumb,.enemyPick .thumb{width:63px;height:55px;margin:0}
 :is(.inventory,#list,.entry,.enemyPick,.counterRow) .thumb .type-chip{font-size:9px;top:0;left:0;gap:2px;padding:2px 3px;border:0;border-radius:0 0 4px 0}
@@ -189,7 +190,7 @@ input[type=number]{width:108px}
 #list .type-chip{margin-left:0;padding-right:4px}
 @media(max-width:1250px){.art .type-chip small{display:none}.bar{gap:28px}nav{gap:18px}}
 @media(max-width:1000px){.bar{gap:16px}nav{gap:12px}nav a{font-size:14px;gap:5px}nav a svg{display:none}.brand{font-size:21px}.brand img{width:35px}}
-@media(max-width:850px){.bar{gap:9px}.brand{font-size:18px;gap:4px}nav a{font-size:13px}.art .type-chip{font-size:9px;padding:2px 3px;top:2px;left:2px}}
+@media(max-width:850px){.bar{gap:9px}.brand{font-size:18px;gap:4px}nav a{font-size:13px}.art .type-chip{font-size:9px;padding:2px 3px}}
 @media(max-width:740px){.bar{gap:4px}.brand{font-size:21px}.bar nav{gap:4px}.bar nav a{font-size:clamp(10px,3vw,14px)}nav small{display:none}.identity .thumb{width:90px;height:74px}.identity .type-chip small{display:none}}
 @media(max-width:460px){.art .type-chip svg{display:none}.entry .thumb{width:43px}.entry .type-chip svg{display:none}}
 
@@ -285,6 +286,10 @@ input[type=number]{width:108px}
 .reserved svg{width:34px;height:34px;stroke-width:1.35}
 .reserved span{font-size:12px;color:#cebb9e}
 .ranking{flex-wrap:wrap}
+.tracking{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;color:var(--muted);font-size:13px}
+.tracking button{margin-left:auto}
+.survivorEntry small{display:block;color:var(--muted)}
+.survivorEntry label{font-size:13px}
 @media(max-width:980px){
  .tactics{padding:9px 10px;gap:11px}.approach button{padding:8px 10px;gap:5px;font-size:13px}.tradeSummary{font-size:12px}.tradeSummary>div{gap:6px}.siegeSwitch{gap:8px;padding:4px;font-size:13px}.siegeSwitch small{font-size:11px}
 }

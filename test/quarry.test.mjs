@@ -2,8 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {inflateSync} from 'node:zlib'
-import {readReserve,readEnemy,calibrate} from '../public/reader.mjs'
+import {readReserve,readEnemy,readArmy,calibrate} from '../public/reader.mjs'
 import {total,plan,evaluate,adjacent,aligned,opponent} from '../public/planner.mjs'
+import {applyLosses} from '../public/roster.mjs'
 const db=JSON.parse(readFileSync(new URL('../public/data.json',import.meta.url)))
 const u=db.troops
 
@@ -106,6 +107,29 @@ test('independent battlefield tray and lane order',()=>{
   assert.equal(total(tray,u),1865)
   assert.deepEqual(opponent(battle.board).map(x=>x.count),[23,23,0,23,39,16,35,47])
   assert.equal(opponent(battle.board,true)[4].count,47)
+})
+test('post-fight tray reads the full scaled deployment in row I then row II order',()=>{
+  const tray=decodePng(readFileSync(new URL('fixtures/post-fight-army.png',import.meta.url)))
+  const counts=pic=>readArmy(pic,ref).map(card=>card.count)
+  assert.deepEqual(counts(tray),[96,11,90,601,11,22,293,11])
+  assert.deepEqual(counts(pics[3]),[7,47,9,56,9,212,3,89])
+  assert.throws(()=>readArmy(pics[2],ref),/whole army tray/)
+  const data=Buffer.from(tray.data)
+  for(let y=66;y<147;y++)data.fill(0,(y*tray.width+100)*4,(y*tray.width+494)*4)
+  assert.deepEqual(counts({...tray,data}),[0,0,0,0,11,22,293,11])
+  for(let y=154;y<235;y++)data.fill(0,(y*tray.width+100)*4,(y*tray.width+494)*4)
+  assert.deepEqual(counts({...tray,data}),Array(8).fill(0))
+})
+test('losses debit only the tracked stacks, combining split stacks of the same troop',()=>{
+  const reserves=[c(8,100),c(9,60),c(10,10)]
+  const army=[c(8,30),c(9,20),null,null,c(8,10),null,null,null]
+  const survivors=[20,0,0,0,5,0,0,0].map(count=>({count}))
+  assert.deepEqual(applyLosses(reserves,army,survivors),{reserves:[c(8,85),c(9,40),c(10,10)],lost:35})
+  assert.equal(reserves[0].count,100)
+  assert.match(applyLosses(reserves,army,[{count:31},...survivors.slice(1)]).error,/exceed/)
+  assert.match(applyLosses(reserves,army,[{count:null},...survivors.slice(1)]).error,/Enter/)
+  assert.match(applyLosses(reserves,army,survivors.map((row,i)=>i===2?{count:1}:row)).error,/No troop/)
+  assert.match(applyLosses([c(8,39),c(9,60)],army,survivors).error,/fewer troops/)
 })
 test('every ranked placement is legal, explained, and within reserves',()=>{
   for(const opts of [{},{limit:40,split:true},{limit:45,split:false}]){

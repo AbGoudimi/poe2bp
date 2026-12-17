@@ -24,12 +24,12 @@ export function registerPortrait(ref,id,pic,src){
   if(ref.portraits[id])return
   ref.portraits[id]={src,feature:patch(pic,11,35,112,66,1,3),reference:true}
 }
-function glyphs(pic,x,y,w,h,s=1) {
+function glyphs(pic,x,y,w,h,s=1,threshold=130) {
   const runs=[]
   let run
   for(let i=0;i<Math.round(w*s);i++){
     const ys=[]
-    for(let j=0;j<Math.round(h*s);j++) if(red(pic,x+i,y+j)>130) ys.push(j)
+    for(let j=0;j<Math.round(h*s);j++) if(red(pic,x+i,y+j)>threshold) ys.push(j)
     if(!ys.length){run=null;continue}
     if(!run) {run={x:i,y:Infinity,b:0,cols:[]};runs.push(run)}
     run.cols.push(ys)
@@ -46,7 +46,7 @@ function glyphs(pic,x,y,w,h,s=1) {
     return {mask,ratio:g.cols.length/height,x:g.x,width:g.cols.length,height}
   })
 }
-const digitsAt=(p,x,y,s)=>glyphs(p,x-21*s,y-9*s,42,18,s)
+const digitsAt=(p,x,y,s,threshold)=>glyphs(p,x-21*s,y-9*s,42,18,s,threshold)
 function number(list,templates){
   if(!list.length)return {value:null,uncertain:true}
   let str='',uncertain=false
@@ -90,7 +90,8 @@ export function calibrate(pics,sample) {
   teach(power,glyphs(pics[3],904,211,38,23),'23')
   digits.push(...power.filter(t=>t.label==='0'))
   return {portraits,digits,power,labels:patch(p,589,384,22,154,1,2),fist:patch(p,386,296,32,32,1,2),
-    requiredTitle:patch(p,295,193,110,29,1,2),requiredFist:patch(p,370,235,32,32,1,2)}
+    requiredTitle:patch(p,295,193,110,29,1,2),requiredFist:patch(p,370,235,32,32,1,2),
+    trayLabels:patch(pics[3],617,1211,29,229,1,4)}
 }
 
 // Find long bright top edges followed by the dark interior of a count plaque.
@@ -129,10 +130,16 @@ function centers(pic) {
   const points=edges.filter(a=>Math.abs(a.len/scale-46)<6).map(a=>({x:a.x,y:a.top+Math.round(12*scale)}))
   return {s:scale,points}
 }
-function readCard(p,ref,x,y,s) {
+function readCard(p,ref,x,y,s,army=false) {
   const f=portrait(p,x,y,s)
   const matches=Object.entries(ref.portraits).map(([id,t])=>[+id,distance(f,t.feature)]).sort((a,b)=>a[1]-b[1])
-  const n=number(digitsAt(p,x,y,s),ref.digits)
+  let countGlyphs=digitsAt(p,x,y,s)
+  // A resized plaque can merge neighboring digits at their anti-aliased edges.
+  if(army&&countGlyphs.some(g=>g.ratio>.95)){
+    const separated=digitsAt(p,x,y,s,175)
+    if(separated.length>countGlyphs.length)countGlyphs=separated
+  }
+  const n=number(countGlyphs,ref.digits)
   const unsure=!!ref.portraits[matches[0][0]].reference||matches[0][1]>24||matches[1][1]-matches[0][1]<6
   return {id:matches[0][0],count:n.value,review:unsure||n.uncertain||!n.value,
     issue:[unsure?'Portrait':'',n.uncertain||!n.value?'Count':''].filter(Boolean).join(' & '),x,y,s}
@@ -145,6 +152,36 @@ export function readReserve(pic,ref) {
   })).map(a=>readCard(pic,ref,a.x,a.y,s))
   if(!cards.length)throw Error('No complete reserve cards found.')
   return cards
+}
+const trayScales=Array.from({length:21},(_,i)=>(12+i)/20)
+function armyGrid(pic,ref){
+  let best
+  // Find the I/II rail so a whole empty row still has known slot positions.
+  // The bright stem of I and the two stems of II narrow the template search.
+  for(let y=31;y<pic.height-103;y++)for(let x=329;x<pic.width-8;x++){
+    if(red(pic,x,y)<175||red(pic,x,y+2)<165)continue
+    for(const s of trayScales){
+      if(x<548*s||x+15*s>=pic.width||y<51*s||y+178*s>=pic.height)continue
+      const lower=y+117*s
+      if(red(pic,x-3*s,lower)<132||red(pic,x+4*s,lower)<132)continue
+      const cost=distance(ref.trayLabels,patch(pic,x-15*s,y-51*s,29,229,s,4))
+      if(!best||cost<best.cost)best={x:x-483*s,y:y+37*s,s,cost}
+    }
+  }
+  if(!best||best.cost>19)throw Error('Include the whole army tray with rows I and II on the right.')
+  return best
+}
+export function readArmy(pic,ref){
+  const {x,y,s}=armyGrid(pic,ref)
+  const edges=badges(pic)
+  return Array.from({length:8},(_,i)=>{
+    const cx=x+i%4*135*s,cy=y+Math.floor(i/4)*117*s
+    const badge=edges.find(a=>Math.abs(a.len/s-46)<6&&Math.hypot(cx-a.x,cy-a.top-12*s)<5*s)
+    if(badge)return readCard(pic,ref,badge.x,badge.top+Math.round(12*s),s,true)
+    const art=portrait(pic,cx,cy,s)
+    const review=art.reduce((sum,value)=>sum+value,0)/art.length>36
+    return {id:null,count:review?null:0,review,issue:review?'Check slot':'',x:cx,y:cy,s}
+  })
 }
 function readRequirements(pic,ref,x,y,s) {
   let best
