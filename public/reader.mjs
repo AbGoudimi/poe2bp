@@ -22,7 +22,10 @@ const portrait=(p,x,y,s)=>patch(p,x-56*s,y-82*s,112,66,s,3)
 // These templates are approximate. Require review even on a close match.
 export function registerPortrait(ref,id,pic,src){
   if(ref.portraits[id])return
-  ref.portraits[id]={src,feature:patch(pic,11,35,112,66,1,3),reference:true}
+  const referenceFeatures=[6,11].flatMap(x=>[6,16,22,35].map(y=>patch(pic,x,y,112,66,1,3)))
+  // Some cards use a tighter crop of the artwork, aligned to the left edge.
+  referenceFeatures.push(patch(pic,0,22,112,66,1.15,3))
+  ref.portraits[id]={src,referenceFeatures}
 }
 function glyphs(pic,x,y,w,h,s=1,threshold=130) {
   const runs=[]
@@ -57,6 +60,18 @@ function number(list,templates){
   }
   return {value:Number(str),uncertain}
 }
+function readNumber(glyphs,templates,scan){
+  const initial=number(glyphs,templates)
+  if(!initial.uncertain)return initial
+  // A brighter cutoff can separate digits joined by anti-aliased pixels.
+  for(const threshold of [145,160,175]){
+    const clearer=scan(threshold)
+    if(clearer.length<glyphs.length)continue
+    const result=number(clearer,templates)
+    if(!result.uncertain)return result
+  }
+  return initial
+}
 export const layouts=[[85,142],[79,150],[116,438]]
 export function calibrate(pics,sample) {
   const portraits={},digits=[],power=[]
@@ -76,12 +91,9 @@ export function calibrate(pics,sample) {
       if(i!==2)teach(digits,digitsAt(pics[i],x,y,1),text[i][j])
     })
   })
-  // Use one native card per new type. The other copies and their
-  // count plaques are independent checks of the portrait matcher.
-  if(pics[4]){
-    for(const [id,x,y] of [[63,145,458],[62,280,575]]){
-      portraits[id]={feature:portrait(pics[4],x,y,1),i:4,x,y}
-    }
+  // Calibrate additional types using the in-game artwork above the count plaques.
+  for(const [id,i,x,y,s] of [[63,4,145,458,1],[62,4,280,575,1],[54,5,43,63,.7]]){
+    if(pics[i])portraits[id]={feature:portrait(pics[i],x,y,s),i,x,y,s}
   }
   const p=pics[2]
   teach(power,glyphs(p,462,239,46,25),'789')
@@ -91,16 +103,55 @@ export function calibrate(pics,sample) {
   digits.push(...power.filter(t=>t.label==='0'))
   return {portraits,digits,power,labels:patch(p,589,384,22,154,1,2),fist:patch(p,386,296,32,32,1,2),
     requiredTitle:patch(p,295,193,110,29,1,2),requiredFist:patch(p,370,235,32,32,1,2),
-    trayLabels:patch(pics[3],617,1211,29,229,1,4)}
+    trayLabels:patch(pics[3],617,1211,29,229,1,4),
+    titleFrame:pics[4]?[patch(pics[4],166,24,35,17,1,2),patch(pics[4],548,24,38,17,1,2)]:null}
+}
+
+export function enemyTitleImage(pic,ref,board){
+  if(!ref.titleFrame)return null
+  const {x,y,s}=board[0]
+  let frame
+  // Match both fixed ends of the banner. The title can move vertically
+  // relative to the grid as the description and requirements change.
+  for(let top=Math.max(0,Math.round(y-550*s));top<=y-215*s;top++){
+    for(let dx=-2;dx<=2;dx++){
+      const left=x+dx*s
+      const leftCost=distance(ref.titleFrame[0],patch(pic,left+21*s,top,35,17,s,2))
+      const rightCost=distance(ref.titleFrame[1],patch(pic,left+403*s,top,38,17,s,2))
+      const cost=(leftCost+rightCost)/2
+      if(!frame||cost<frame.cost)frame={left,top,cost}
+    }
+  }
+  if(!frame||frame.cost>18)return null
+  const x0=Math.max(0,Math.round(frame.left+44*s))
+  const x1=Math.min(pic.width,Math.round(frame.left+423*s))
+  const y0=Math.max(0,Math.round(frame.top-11*s))
+  const y1=Math.min(pic.height,Math.round(frame.top+18*s))
+  const zoom=2,pad=16,threshold=s<.85?118:140
+  const width=(x1-x0)*zoom+2*pad,height=(y1-y0)*zoom+2*pad
+  const data=new Uint8ClampedArray(width*height*4).fill(255)
+  let ink=0
+  for(let row=y0;row<y1;row++)for(let col=x0;col<x1;col++){
+    const p=4*(row*pic.width+col)
+    const [r,g,b]=pic.data.subarray(p,p+3)
+    if(r<threshold||r-g<10||g-b<16)continue
+    ink++
+    const start=4*((pad+(row-y0)*zoom)*width+pad+(col-x0)*zoom)
+    for(let j=0;j<zoom;j++)for(let i=0;i<zoom;i++){
+      const pixel=start+4*(j*width+i)
+      data.fill(0,pixel,pixel+3)
+    }
+  }
+  return ink?{width,height,data}:null
 }
 
 // Find long bright top edges followed by the dark interior of a count plaque.
-export function badges(pic) {
+export function badges(pic,depth=2) {
   const hits=[], {width:w,height:h,data}=pic
   for(let y=0;y<h-14;y++){
     let start=0
     for(let x=0,p=y*w*4;x<w;x++,p+=4){
-      if(data[p]>88 && data[p+8*w]<50)continue
+      if(data[p]>88 && data[p+4*w*depth]<50)continue
       const len=x-start
       if(len>=28 && len<=84){
         const cx=Math.round((start+x-1)/2)
@@ -112,8 +163,9 @@ export function badges(pic) {
   }
   return hits
 }
-function centers(pic) {
-  const edges=badges(pic)
+const plaqueCenters=(edges,s)=>edges.filter(a=>Math.abs(a.len/s-46)<6)
+  .map(a=>({x:a.x,y:a.top+Math.round(12*s)}))
+function plaqueScale(edges) {
   // Recurring spacings distinguish count plaques from decorative borders.
   const votes=[]
   for(const a of edges)for(const b of edges)if(b.x>a.x&&Math.abs(b.top-a.top)<4){
@@ -123,29 +175,47 @@ function centers(pic) {
     }
   }
   if(!votes.length&&edges.some(e=>e.len===46))votes.push(1)
-  if(!votes.length)throw Error('No grid found. Include a full row of cards with visible count boxes.')
+  if(!votes.length)return null
   votes.sort((a,b)=>a-b)
   const s=votes[Math.floor(votes.length/2)]
-  const scale=Math.abs(s-1)<.012?1:s
-  const points=edges.filter(a=>Math.abs(a.len/scale-46)<6).map(a=>({x:a.x,y:a.top+Math.round(12*scale)}))
-  return {s:scale,points}
+  return Math.abs(s-1)<.012?1:s
 }
-function readCard(p,ref,x,y,s,army=false) {
+function centers(pic,allowCompact=false) {
+  let edges=badges(pic),s=plaqueScale(edges)
+  if(allowCompact&&(s===null||s<.75)){
+    // At compact scales the second pixel below the edge can already
+    // contain text. The first pixel still samples the dark plaque.
+    const shallow=badges(pic,1)
+    const shallowScale=plaqueScale(shallow)
+    if(s===null&&shallowScale!==null&&shallowScale<.75)s=shallowScale
+    if(s!==null&&s<.75){
+      edges=edges.concat(shallow.filter(a=>!edges.some(b=>Math.abs(a.x-b.x)<4&&Math.abs(a.top-b.top)<4)))
+      edges.sort((a,b)=>a.top-b.top||a.x-b.x)
+    }
+  }
+  if(s===null)throw Error('No grid found. Include a full row of cards with visible count boxes.')
+  return {s,points:plaqueCenters(edges,s)}
+}
+function readCard(p,ref,x,y,s,kind='reserve') {
   const f=portrait(p,x,y,s)
-  const matches=Object.entries(ref.portraits).map(([id,t])=>[+id,distance(f,t.feature)]).sort((a,b)=>a[1]-b[1])
-  let countGlyphs=digitsAt(p,x,y,s)
+  const matches=Object.entries(ref.portraits).map(([id,t])=>{
+    const cost=t.referenceFeatures?Math.min(...t.referenceFeatures.map(feature=>distance(f,feature))):distance(f,t.feature)
+    return [+id,cost]
+  }).sort((a,b)=>a[1]-b[1])
+  const scan=t=>digitsAt(p,x,y,s,t)
+  let countGlyphs=scan(130)
   // A resized plaque can merge neighboring digits at their anti-aliased edges.
-  if(army&&countGlyphs.some(g=>g.ratio>.95)){
-    const separated=digitsAt(p,x,y,s,175)
+  if(kind==='army'&&countGlyphs.some(g=>g.ratio>.95)){
+    const separated=scan(175)
     if(separated.length>countGlyphs.length)countGlyphs=separated
   }
-  const n=number(countGlyphs,ref.digits)
-  const unsure=!!ref.portraits[matches[0][0]].reference||matches[0][1]>24||matches[1][1]-matches[0][1]<6
+  const n=kind==='army'?number(countGlyphs,ref.digits):readNumber(countGlyphs,ref.digits,scan)
+  const unsure=!!ref.portraits[matches[0][0]].referenceFeatures||matches[0][1]>24||matches[1][1]-matches[0][1]<6
   return {id:matches[0][0],count:n.value,review:unsure||n.uncertain||!n.value,
     issue:[unsure?'Portrait':'',n.uncertain||!n.value?'Count':''].filter(Boolean).join(' & '),x,y,s}
 }
 export function readReserve(pic,ref) {
-  const {points,s}=centers(pic)
+  const {points,s}=centers(pic,true)
   const cards=points.filter(a=>a.y>82*s&&a.y+9*s<pic.height&&points.some(b=>{
     const dx=Math.abs(a.x-b.x)/s/135,dy=Math.abs(a.y-b.y)/s/117
     return a!==b&&dx+dy>.9&&dx<3.1&&Math.abs(dx-Math.round(dx))<.03&&Math.abs(dy-Math.round(dy))<.03
@@ -177,7 +247,7 @@ export function readArmy(pic,ref){
   return Array.from({length:8},(_,i)=>{
     const cx=x+i%4*135*s,cy=y+Math.floor(i/4)*117*s
     const badge=edges.find(a=>Math.abs(a.len/s-46)<6&&Math.hypot(cx-a.x,cy-a.top-12*s)<5*s)
-    if(badge)return readCard(pic,ref,badge.x,badge.top+Math.round(12*s),s,true)
+    if(badge)return readCard(pic,ref,badge.x,badge.top+Math.round(12*s),s,'army')
     const art=portrait(pic,cx,cy,s)
     const review=art.reduce((sum,value)=>sum+value,0)/art.length>36
     return {id:null,count:review?null:0,review,issue:review?'Check slot':'',x:cx,y:cy,s}
@@ -216,10 +286,15 @@ export function readEnemy(pic,ref) {
   }
   if(!best||best.cost>38)throw Error('Cannot locate rows II and I. Include the right edge and both power fields.')
   const {x,y}=best,board=[]
+  // Once the row labels anchor the grid, check for plaques whose dark
+  // interior is closer to the bright edge at this scale.
+  const depth=Math.max(1,Math.round(2*s))
+  const scaledPoints=depth===2?[]:plaqueCenters(badges(pic,depth),s)
   for(let i=0;i<8;i++){
     const cx=x+i%4*135*s,cy=y+Math.floor(i/4)*117*s
-    const hit=points.find(a=>Math.hypot(cx-a.x,cy-a.y)<5*s)
-    if(hit)board.push(readCard(pic,ref,hit.x,hit.y,s))
+    const inSlot=a=>Math.hypot(cx-a.x,cy-a.y)<5*s
+    const hit=points.find(inSlot)??scaledPoints.find(inSlot)
+    if(hit)board.push(readCard(pic,ref,hit.x,hit.y,s,'enemy'))
     else {
       const f=portrait(pic,cx,cy,s)
       const review=f.reduce((sum,v)=>sum+v,0)/f.length>36
@@ -235,6 +310,7 @@ export function readEnemy(pic,ref) {
     if(cost<icon.cost)icon={cost,dx,dy}
   }
   if(icon.cost>41)throw Error('Include the Enemy Power icon and the complete grid.')
-  const enemy=number(glyphs(pic,x+(icon.dx+34)*s,y+(icon.dy+3)*s,110,25,s),ref.power)
+  const scan=t=>glyphs(pic,x+(icon.dx+34)*s,y+(icon.dy+3)*s,110,25,s,t)
+  const enemy=readNumber(scan(130),ref.power,scan)
   return {board,required:req.value,enemyPower:enemy.value,siege:req.siege,review:req.uncertain||enemy.uncertain||icon.cost>26}
 }

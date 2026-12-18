@@ -1,6 +1,6 @@
 import {SIEGE_SLOT,SOLO_SLOT} from './strategy.mjs'
 import {counters,uniqueReserves} from './matchups.mjs'
-import {calibrate,readArmy,readEnemy,readReserve,registerPortrait} from './reader.mjs'
+import {calibrate,enemyTitleImage,readArmy,readEnemy,readReserve,registerPortrait} from './reader.mjs'
 import {plan,total} from './planner.mjs'
 import {applyLosses} from './roster.mjs'
 const $=s=>document.querySelector(s)
@@ -127,8 +127,9 @@ function formation(){
   const actual=total(enemy,units)
   const mismatch=state.enemyPower!=null&&state.enemyPower!==actual
   const hasBattle=state.board.some(c=>c.id)||state.required!=null||state.enemyPower!=null||state.siege||state.name!=='New battle'
-  const clear=hasBattle?btn('clearBattle','Clear battle',null,'plain'):''
-  return hero(state.name,clear+btn('import','Import screenshots','upload','primary'))+
+  const clearBattleButton=hasBattle?btn('clearBattle','Clear battle',null,'plain'):''
+  const clearRosterButton=state.reserves.length||state.tracked?btn('clearRoster','Clear saved troops',null,'plain'):''
+  return hero(state.name,clearBattleButton+clearRosterButton+btn('import','Import screenshots','upload','primary'))+
   strategyControls(r)+soloReport(r)+`<div class="boards">
     ${panel(enemy,false,state.enemyPower,'Enemy lineup',mismatch?'Calculated '+fmt(actual)+' · check counts':(state.enemyPower==null?'Calculated '+fmt(actual):'Power matches the lineup'))}
     ${panel(r?.army,true,r?.power,'Your deployment',r?'Meets required power':'Check requirements',r?.reasons,r?.slots)}
@@ -263,12 +264,13 @@ function open(next,keep=false){
   const body=next==='import'?`<div class="drop">${icon('upload')}<h2>Paste or drop screenshots</h2><p>Use Ctrl + V anywhere, or browse for images. Include the full panel at native resolution.</p>${btn('browse','Choose screenshots','upload','primary')}</div>
   <p>Import an enemy panel, troop roster screenshots, or both. Your saved roster will be used for new enemy panels.</p>`:
   next==='survivors'?survivorsEditor():
+  next==='clearRoster'?`<p>Remove all saved troop counts from this browser?${draft.tracked?' This also discards your tracked deployment.':''}</p>`:
   next==='discard'?'<p>Discard the record of your deployed stacks? Your saved roster will be kept.</p>':
   next==='model'?model():next==='clearBattle'?'<p>Clear the enemy lineup, Power readings, and siege setting?</p>':next==='reset'?'<p>Replace the enemy lineup with the supplied example?</p>':
   (next==='both'?'<h3>Enemy lineup</h3>'+editor(true)+'<h3>Troop roster</h3>'+editor(false):editor(next==='enemy'))
-  const title={import:'Import screenshots',enemy:'Review enemy lineup',reserves:'Review troop roster',clearBattle:'Clear battle',
+  const title={import:'Import screenshots',enemy:'Review enemy lineup',reserves:'Review troop roster',clearBattle:'Clear battle',clearRoster:'Clear saved troops',
     both:'Review screenshots',model:'How scoring works',reset:'Restore sample',survivors:'Update after fight',discard:'Discard tracking'}[next]
-  const saveLabel={clearBattle:'Clear battle',reset:'Restore sample',survivors:'Apply losses',discard:'Discard tracking'}[next]??'Confirm & plan'
+  const saveLabel={clearBattle:'Clear battle',clearRoster:'Clear saved troops',reset:'Restore sample',survivors:'Apply losses',discard:'Discard tracking'}[next]??'Confirm & plan'
   const canSave=!['model','import'].includes(next)&&(next!=='survivors'||draft.survivors)
   modal.innerHTML=`<div class="top"><h2>${title}</h2>${btn('cancel','','close','plain')}</div><div class="body">${body}</div>
   <div class="bottom"><span id="notice" class="warn">${esc(notice)}</span>${btn('cancel',canSave?'Cancel':'Close',null,'plain')}${canSave?btn('save',saveLabel,'check','primary'):''}</div>`
@@ -280,6 +282,12 @@ function commit(){
   if(mode==='clearBattle'||mode==='reset'){
     state=mode==='clearBattle'?clearBattle():{...sample(),reserves:state.reserves,tracked:state.tracked}
     finishBattleEdit()
+    return
+  }
+  if(mode==='clearRoster'){
+    state.reserves=[]
+    delete state.tracked
+    finishBattleEdit('Saved troops cleared.')
     return
   }
   if(mode==='discard'){
@@ -351,7 +359,11 @@ async function importImages(files){
       try{enemy=read(src,true)}catch{}
       if(enemy){
         if(hasEnemy)throw Error('Import just one enemy panel at a time.')
-        Object.assign(tmp,enemy,{name:'New battle'})
+        const titleImage=enemyTitleImage(src.pic,ref,enemy.board)
+        const name=titleImage?await import('./title-ocr.mjs')
+          .then(({readBattleTitle})=>readBattleTitle(titleImage)).catch(()=>null):null
+        if(version!==importVersion)return
+        Object.assign(tmp,enemy,{name:name??'New battle'})
         hasEnemy=true
       }else{
         const rows=read(src,false)
@@ -461,7 +473,7 @@ window.onhashchange=()=>{render();window.scrollTo(0,0)}
 try{
   db=await (await fetch('data.json')).json()
   units=structuredClone(db.troops)
-  pics=await Promise.all(['a47d0d15','986d8dcc','2fb9eac1','776f2327','watchtower'].map(f=>pixels('samples/'+f+'.png')))
+  pics=await Promise.all(['a47d0d15','986d8dcc','2fb9eac1','776f2327','watchtower','lost-men-brute'].map(f=>pixels('samples/'+f+'.png')))
   ref=calibrate(pics.map(p=>p.pic),db.sample)
   for(const t of Object.values(ref.portraits))t.src=crop(pics[t.i],t)
   const art=await (await fetch('portraits.json')).json()

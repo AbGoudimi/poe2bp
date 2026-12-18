@@ -2,17 +2,21 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {inflateSync} from 'node:zlib'
-import {readReserve,readEnemy,readArmy,calibrate} from '../public/reader.mjs'
+import {readReserve,readEnemy,readArmy,calibrate,enemyTitleImage,registerPortrait} from '../public/reader.mjs'
+import {createBattleTitleReader} from '../public/title-ocr.mjs'
 import {total,plan,evaluate,adjacent,aligned,opponent} from '../public/planner.mjs'
 import {applyLosses} from '../public/roster.mjs'
+import {counters,uniqueReserves} from '../public/matchups.mjs'
 const db=JSON.parse(readFileSync(new URL('../public/data.json',import.meta.url)))
 const u=db.troops
 
-// Minimal decoder for the known, non-interlaced RGBA PNG fixtures.
+// Minimal decoder for the known, non-interlaced RGB and RGBA PNG fixtures.
 // Real imports use the browser decoder.
 function decodePng(buf){
-  assert.deepEqual([...buf.subarray(24,29)],[8,6,0,0,0])
-  const width=buf.readUInt32BE(16),height=buf.readUInt32BE(20),stride=width*4
+  assert.ok(buf[25]===2||buf[25]===6)
+  assert.deepEqual([...buf.subarray(24,29)],[8,buf[25],0,0,0])
+  const channels=buf[25]===2?3:4
+  const width=buf.readUInt32BE(16),height=buf.readUInt32BE(20),stride=width*channels
   const chunks=[]
   for(let i=8;i<buf.length;){
     const len=buf.readUInt32BE(i)
@@ -24,17 +28,21 @@ function decodePng(buf){
   for(let y=0;y<height;y++){
     const filter=raw[k++]
     for(let x=0;x<stride;x++,o++){
-      const a=x>=4?data[o-4]:0,b=y?data[o-stride]:0,c=x>=4&&y?data[o-stride-4]:0
+      const a=x>=channels?data[o-channels]:0,b=y?data[o-stride]:0,c=x>=channels&&y?data[o-stride-channels]:0
       const pa=Math.abs(b-c),pb=Math.abs(a-c),pc=Math.abs(a+b-2*c)
       const pred=filter===0?0:filter===1?a:filter===2?b:filter===3?(a+b)>>1:pa<=pb&&pa<=pc?a:pb<=pc?b:c
       data[o]=raw[k++]+pred
     }
   }
-  return {width,height,data}
+  if(channels===4)return {width,height,data}
+  const rgba=Buffer.alloc(width*height*4,255)
+  for(let src=0,dst=0;src<data.length;src+=3,dst+=4)data.copy(rgba,dst,src,src+3)
+  return {width,height,data:rgba}
 }
-const pics=['a47d0d15','986d8dcc','2fb9eac1','776f2327','watchtower']
+const pics=['a47d0d15','986d8dcc','2fb9eac1','776f2327','watchtower','lost-men-brute']
   .map(name=>decodePng(readFileSync(new URL('../public/samples/'+name+'.png',import.meta.url))))
 const ref=calibrate(pics,db.sample)
+const compact=decodePng(readFileSync(new URL('fixtures/imperilled-encampment.png',import.meta.url)))
 const battle=readEnemy(pics[2],ref)
 const reserves=pics.slice(0,2).flatMap(p=>readReserve(p,ref))
 const args={...battle,reserves}
@@ -68,6 +76,35 @@ test('Estate · Siege Weapon and Required Power below the grid',()=>{
   assert.equal(siege,true)
   assert.equal(review,false)
 })
+test('Imperilled Encampment · compact plaques and touching digits',()=>{
+  const {board,required,enemyPower,siege}=readEnemy(compact,ref)
+  assert.deepEqual(board.map(({id,count})=>c(id,count)),[
+    c(null,0),c(55,21),c(43,18),c(43,14),
+    c(45,34),c(45,18),c(45,10),c(55,23)
+  ])
+  assert.equal(required,340)
+  assert.equal(enemyPower,718)
+  assert.equal(siege,false)
+  assert.equal(total(board,u),enemyPower)
+})
+test('reads the title from complete and scaled banners and skips a missing banner',async()=>{
+  const asset=file=>readFileSync(new URL('../public/vendor/ocr/'+file,import.meta.url))
+  const readTitle=await createBattleTitleReader(asset('tesseract-core-fallback.wasm'),asset('eng.traineddata'))
+  const estate=decodePng(readFileSync(new URL('fixtures/garrisoned-estate.png',import.meta.url)))
+  const fixtures=[
+    [compact,'Imperilled Encampment'],
+    [pics[2],'Enslavement Quarry'],
+    [pics[4],'Twilight Watchtower'],
+    [estate,'Garrisoned Estate']
+  ]
+  for(const [pic,expected] of fixtures){
+    const {board}=readEnemy(pic,ref)
+    assert.equal(readTitle(enemyTitleImage(pic,ref,board)),expected)
+  }
+  const cropped={...compact,height:compact.height-40,data:compact.data.subarray(40*compact.width*4)}
+  const {board}=readEnemy(cropped,ref)
+  assert.equal(enemyTitleImage(cropped,ref,board),null)
+})
 test('Officer and Axewielder in adjacent slots with identical counts',()=>{
   const src=pics[2],data=Buffer.from(src.data)
   for(let dy=0;dy<70;dy++){
@@ -95,6 +132,44 @@ test('two scrolling pages · no clipped rows, no phantom enemy panels',()=>{
   assert.deepEqual(reserves.map(x=>x.id),[45,42,43,48,56,55,47,65,58,50,61,9,8,10,1,12,15,3,24,22,21,18,26,27,16,40,36,30,31,28,76])
   assert.ok(!reserves.some(c=>c.review))
   assert.match(plan({...args,reserves:[{...reserves[0],review:true}]},u).error,/flagged/)
+})
+test('reads every reserve stack and separates touching counts in a compact grid',()=>{
+  const pic=decodePng(readFileSync(new URL('fixtures/compact-reserves.png',import.meta.url)))
+  const cards=readReserve(pic,ref)
+  assert.deepEqual(cards.map(c=>c.count),[
+    33,33,62,8,
+    23,30,38,31,
+    9,14,26,21,
+    7,13,33,17
+  ])
+})
+test('keeps the Brute and Zealot as distinct stacks in a compact reserve import',()=>{
+  const pic=decodePng(readFileSync(new URL('fixtures/compact-reserves-brute.png',import.meta.url)))
+  // PNG copies of the bundled WebP references, resized to the browser's matching dimensions.
+  const atlas=decodePng(readFileSync(new URL('fixtures/compact-reserve-reference-portraits.png',import.meta.url)))
+  const ids=[6,51,54]
+  const width=atlas.width,height=atlas.height/ids.length,bytes=width*height*4
+  const matchingRef={...ref,portraits:{...ref.portraits}}
+  for(const [i,id] of ids.entries()){
+    registerPortrait(matchingRef,id,{width,height,data:atlas.data.subarray(i*bytes,(i+1)*bytes)},'')
+  }
+  const cards=uniqueReserves(readReserve(pic,matchingRef))
+  assert.deepEqual(cards.map(({id,count})=>c(id,count)),[
+    c(43,19),c(56,13),c(54,17),c(55,16),
+    c(47,8),c(51,14),c(9,6),c(8,43),
+    c(10,33),c(1,33),c(6,62),c(12,8),
+    c(15,23),c(3,30),c(24,38),c(22,31)
+  ])
+  assert.equal(cards[2].review,false)
+  assert.equal(cards[3].review,false)
+  assert.equal(cards[5].issue,'Portrait')
+
+  // The reference-only match still asks for review when the in-game sample is unavailable.
+  const referenceOnly=calibrate(pics.slice(0,5),db.sample)
+  registerPortrait(referenceOnly,54,{width,height,data:atlas.data.subarray(2*bytes)},'')
+  const brute=readReserve(pic,referenceOnly)[2]
+  assert.equal(brute.id,54)
+  assert.equal(brute.issue,'Portrait')
 })
 test('overlapping reserve screenshots keep the earliest count for each troop type',()=>{
   const overlap=readReserve(pics[3],ref).map(c=>({...c,count:c.count+100,review:true}))
@@ -214,8 +289,6 @@ test('unknown portrait is flagged even if its count is readable',()=>{
   assert.match(first.issue,/Portrait/)
 })
 
-
-import {counters} from '../public/matchups.mjs'
 
 test('enemy codex covers all 77 base troops plus 60 grouped rank listings',()=>{
   const art=JSON.parse(readFileSync(new URL('../public/portraits.json',import.meta.url)))

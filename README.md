@@ -14,11 +14,12 @@ The workflow publishes only `public/`. The hosted app runs entirely in the brows
 
 ## Formation
 
-- Paste, drop, or choose an enemy screenshot. Include the right-hand row labels and the full requirements section so the planner can read Enemy Power, Required Power, and the siege requirement.
+- Paste, drop, or choose an enemy screenshot. Include the title banner, right-hand row labels and full requirements section to import the battle name, Power values and siege requirement.
 - Review each portrait and count before saving. Use **Edit lineup** to correct troop identities, swap positions, or enter either Power value manually.
 - Import troop roster screenshots or use **Edit troop roster** to enter your total owned troops. Overlapping screenshots keep the first total for each troop type. The planner ranks deployments using the saved counts, Required Power, and siege constraints. **Safe** prioritizes lower-risk matchups. **Aggressive** prioritizes counters and offense.
 - Once you pick a formation, select **Track this deployment** before the fight and deploy the displayed stacks. After the fight, select **Update after fight** and paste a screenshot of the full army tray. Review the survivors in each slot, then select **Apply losses**. If you own 100 troops, deploy 40, and 25 survive, 85 remain in your roster.
 - Your roster and any tracked deployment are saved in this browser. For the next fight, import the new enemy panel. **Clear battle** clears the enemy lineup, Power readings, and siege setting. **Restore sample** reloads the Enslavement Quarry enemy lineup. Imported screenshots are processed on your device.
+- **Clear saved troops** removes the saved roster and any tracked deployment after you confirm.
 
 ## Enemy forces
 
@@ -26,7 +27,7 @@ Open **Enemy forces** or click a troop on the Formation board. The codex lists c
 
 ## Scope
 
-The 36 portraits in the supplied images are calibrated locally. The other 41 use reference images from Vaal Tools in `public/portraits.json` with a source URL per portrait. Reference-only guesses are always flagged for review. The 41 additional types have not been verified against real screenshots. The five PNG files in `public/samples` are calibration fixtures and must stay with the app. The reader finds count plaques, estimates spacing, locates the row labels and Power icon, compares portraits and classifies number glyphs. It is designed for the supplied English UI at native size. Changed UI scale, different fonts, compression, incomplete panels, veteran badges, short partial rows or unfamiliar portraits can cause errors or missed cards. Review every import. Battle names are editable and are not OCR fields.
+The reader uses the in-game samples in `public/samples` to calibrate portraits. Other troops use reference images from Vaal Tools in `public/portraits.json` with a source URL per portrait. Reference-only matches are always flagged for review. The reader finds count plaques, estimates spacing, locates the row labels and Power icon, compares portraits and classifies number glyphs. It is designed for the supplied English UI at native size. Changed UI scale, different fonts, compression, incomplete panels, veteran badges, short partial rows or unfamiliar portraits can cause errors or missed cards. Review every import. The planner uses bundled English OCR for the title banner and defaults to **New battle** when the title is missing or unclear. You can edit the name in the review dialog.
 
 ## Data and scoring
 
