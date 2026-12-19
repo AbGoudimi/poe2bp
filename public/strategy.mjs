@@ -121,10 +121,13 @@ export function compareSolo(a,b,aggressive){
   const endurance=a.loss-b.loss,speed=a.first-b.first
   return aggressive&&a.holds?speed||endurance:endurance||speed
 }
-export function comparePlans(a,b,aggressive){
+export function comparePlans(a,b,aggressive,fit=false){
+  if(fit&&a.power!==b.power)return a.power-b.power
   if(a.covered!==b.covered)return b.covered-a.covered
   const safety=a.risks-b.risks||a.exposed-b.exposed
   const direct=b.direct-a.direct,all=b.countered-a.countered
+  if(fit)return direct||all||safety||b.score-a.score||b.fit-a.fit||
+    (a.solo&&b.solo?compareSolo(a.solo,b.solo,false):0)
   if(a.solo&&b.solo){
     const priority=(!aggressive&&safety)||compareSolo(a.solo,b.solo,aggressive)
     if(priority)return priority

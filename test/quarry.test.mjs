@@ -401,6 +401,68 @@ test('Aggressive can trade safety for additional counters, with visible risks',(
   assert.equal(aggressive.score,evaluate(aggressive.army,args.board,u,{strategy:'aggressive'}).score)
   assert.ok(aggressive.power>=789)
 })
+test('Power Fit trims the Quarry roster to the entry threshold and still counters both rows',()=>{
+  const before=structuredClone(reserves)
+  const {results,strategy}=plan({...args,strategy:'fit'},u)
+  assert.equal(strategy,'fit')
+  assert.ok(results[0].countered>0)
+  assert.equal(results[0].covered,4)
+  for(const r of results){
+    assert.equal(r.power,789)
+    assert.equal(total(r.army,u),789)
+    assert.equal(r.score,evaluate(r.army,args.board,u,{strategy}).score)
+    assert.ok(r.army.every(a=>!a||a.count>0&&a.count<=reserves.find(c=>c.id===a.id).count))
+    assert.equal(new Set(r.army.filter(Boolean).map(c=>c.id)).size,r.army.filter(Boolean).length)
+  }
+  assert.deepEqual(reserves,before)
+})
+test('Power Fit minimizes surplus before counters and favors a direct counter at equal Power',()=>{
+  const board=Array(8).fill(null)
+  board[5]=c(49,22)
+  const base={board,strategy:'fit',required:6,reserves:[c(9,100),c(36,20)]}
+  const exact=plan(base,u).results[0]
+  assert.equal(exact.power,6)
+  assert.deepEqual(exact.army.filter(Boolean),[c(36,1)])
+  const tied=plan({...base,required:3,reserves:[c(8,200),c(9,100)]},u).results[0]
+  assert.equal(tied.power,4)
+  assert.equal(tied.direct,1)
+  assert.equal(tied.army.findIndex(Boolean)%4,1)
+  assert.deepEqual(tied.army.filter(Boolean),[c(9,1)])
+  assert.equal(plan({...base,required:0},u).results[0].power,4)
+})
+test('Power Fit matches exhaustive totals for bounded mixed stacks, including gaps',()=>{
+  const rows=[c(11,3),{...c(10,50),cap:2},c(36,3)]
+  const totals=[]
+  for(let a=0;a<=3;a++)for(let b=0;b<=2;b++)for(let d=0;d<=3;d++)
+    totals.push(a*13+b*8+d*6)
+  for(let required=1;required<=73;required++){
+    const result=plan({...args,reserves:rows,required,strategy:'fit'},u)
+    const want=Math.min(...totals.filter(p=>p>=required))
+    assert.equal(result.results[0].power,want)
+    assert.ok(result.results.every(r=>total(r.army,u)===want&&r.army.every(a=>a?.id!==10||a.count<=2)))
+  }
+  assert.match(plan({...args,reserves:rows,required:74,strategy:'fit'},u).error,/Short by 1 Power/)
+})
+test('Power Fit respects splits and recomputes solo survival for the displayed counts',()=>{
+  const board=Array(8).fill(null)
+  board[5]=c(49,22)
+  const base={board,strategy:'fit',siege:true,reverse:true,required:261,reserves:[c(9,100)],limit:60}
+  assert.equal(plan(base,u).max,240)
+  const fit=plan({...base,split:true},u)
+  for(const r of fit.results){
+    assert.equal(r.power,264)
+    assert.equal(r.army[6],null)
+    assert.ok(r.army[2]&&r.army.every(a=>!a||a.count<=60))
+    assert.equal(r.army.filter(Boolean).reduce((n,a)=>n+a.count,0),66)
+    const full=plan({...base,required:1,reserves:[r.army[2]],strategy:'safe'},u)
+    assert.equal(r.solo.loss,full.results[0].solo.loss)
+    assert.ok(r.solo.holds)
+  }
+  const weak=plan({...base,required:1},u)
+  assert.equal(weak.results[0].power,4)
+  assert.equal(weak.results[0].solo.holds,false)
+  assert.match(weak.soloWarning,/more Power/)
+})
 test('Safe replaces the Sharpshooter with a fire-resistant counter, but never violates entry',()=>{
   const scenario={board:Array.from({length:8},()=>c(57,10)),required:100,
     reserves:[c(8,212),c(11,20),c(16,10),c(27,12),c(50,89),c(48,4),c(61,12),c(47,4),c(56,8)]}

@@ -90,16 +90,18 @@ function hero(title,actions){
   return `<section class="hero"><div><div class="league"><i></i>Conquerors of Wraeclast</div><h1>${esc(title)}</h1></div><div class="actions">${actions}</div></section>`
 }
 function strategyControls(result){
-  const aggressive=state.strategy==='aggressive'
+  const aggressive=state.strategy==='aggressive',fit=state.strategy==='fit'
   const toggle=(value,title,k)=>`<button data-action="strategy-${value}" aria-pressed="${state.strategy===value}">${icon(k)}${title}</button>`
-  const blurb=aggressive?'Prioritizes counters and damage. Accepts risky trades.':'Avoids risky trades first, then prioritizes counters.'
+  const blurb=fit?'Minimizes excess Power, then favors counters.':
+    aggressive?'Prioritizes counters and damage. Accepts risky trades.':'Avoids risky trades first, then prioritizes counters.'
   return `<div class="tactics">
     <div class="approach" role="group" aria-label="Formation strategy">
-      ${toggle('safe','Safe','shield')}${toggle('aggressive','Aggressive','swords')}
+      ${toggle('safe','Safe','shield')}${toggle('aggressive','Aggressive','swords')}${toggle('fit','Power Fit','power')}
     </div>
     <div class="tradeSummary" aria-live="polite">
       <span>${blurb}</span>
       ${result?`<div><b>${result.countered} of ${state.board.filter(c=>c?.id).length} enemies countered</b>
+      ${fit?`<span class="gain">${result.power===state.required?'Exact Power match':'+'+fmt(result.power-state.required)+' Power over required'}</span>`:''}
       <span class="${result.risks?'warn':'gain'}">${result.risks} ${result.risks===1?'group':'groups'} at risk</span>
       ${aggressive&&result.risks>output.minRisks?`<small>Safe can reach ${output.minRisks}</small>`:''}</div>`:''}
     </div>
@@ -243,13 +245,14 @@ function survivorsEditor(){
 }
 function model(){
   return `<h3>Entry and siege</h3><p>Only Required Power gates entry. Each troop contributes its count × Power. Siege locks friendly row II, column 3. Its Power is unknown, so the planner checks the requirement using the seven troop slots alone.</p>
-  <h3>Solo defender · I · 3</h3><p>When siege leaves a stack alone against enemies, both modes require a projected hold if one fits. Safe minimizes matchup risks among those formations, then favors the largest survival margin. Aggressive favors the fastest first kill among stacks that can hold. If none can hold, the planner warns you and ranks fallback options.</p>
+  <h3>Solo defender · I · 3</h3><p>When siege leaves a stack alone against enemies, Safe and Aggressive require a projected hold if one fits. Safe minimizes matchup risks among those formations, then favors the largest survival margin. Aggressive favors the fastest first kill among stacks that can hold. Power Fit requires a hold if one fits at the closest qualifying Power. If none can hold, the planner warns you and ranks fallback options.</p>
   <p>For each target, divide its life by the defender’s damage per attack. Multiply by the combined damage of enemies still fighting and add the stages. A hold requires less than the defender’s full life. Rear-targeting units attack the rear first. This estimate keeps starting enemy buffs and assumes equal attack rates, constant stack damage and immediate retargeting. It excludes allied support, isolation bonuses and unquantified healing. A projected hold can still involve a risky matchup.</p>
-  <h3>Enemy Forces counters</h3><p>Both modes cover as many occupied enemy columns as possible. Each friendly group is checked against both enemies in its column, even if a front group could screen it. A risky trade or a disadvantage marks that friendly group at risk once. Each enemy group counts once toward counter coverage, even if two allies counter it.</p>
+  <h3>Enemy Forces counters</h3><p>All strategies favor covering occupied enemy columns. Each friendly group is checked against both enemies in its column, even if a front group could screen it. A risky trade or a disadvantage marks that friendly group at risk once. Each enemy group counts once toward counter coverage, even if two allies counter it.</p>
   <p><b>Safe</b> finds the fewest at-risk groups while filling available slots and meeting Required Power. It prefers to keep remaining risks out of the line of fire. It then favors direct counters, overall counter coverage and combat score.</p>
   <p><b>Aggressive</b> prioritizes direct counters, then total counter coverage, then the combat score with twice the weight on offense. Fewer risks break score ties. It can select risky trades even when Safe could avoid them.</p>
+  <p><b>Power Fit</b> adjusts stack counts and can leave slots empty to reach the lowest possible Power at or above the requirement with at least one troop. At that total it favors covering more enemy columns, direct counters, then total counters. Fewer risks and a higher combat score break ties. Small stacks may struggle to survive even with a favorable matchup.</p>
   <p>Counter coverage includes tactical options when positioning allows them. Shield breaking needs opposite front groups and a friendly ranged group behind the breaker. Close and distant dazes count against the enemy front and rear respectively. A counter in one matchup can be vulnerable to the other group in that column.</p>
-  <p>Search starts with a minimum-risk assignment and rotates high-power and high-damage stacks, then swaps and replaces them. The combat search is approximate. Scores are only comparable within one mode. Ranking priorities can place a lower raw score first.</p>
+  <p>Safe and Aggressive start with a minimum-risk assignment and rotations of high-power and high-damage stacks. Power Fit tries different group counts at the closest total. All strategies swap and replace groups. The combat search is approximate. Scores are only comparable within one mode. Ranking priorities can place a lower raw score first.</p>
   <h3>Lane assumptions</h3><p>Both ranks attack the first occupied opposing rank in their column, including rear melee. Ezomyte Longbowman and Gemling Sniper aim at the rear if present. Front life screens the rear. Empty lanes get no points. Movement, retargeting, player actions and casualties are unknown.</p>
   <p>Each contested lane scores log(1 + adjusted damage / opposing lane life) + log(1 + exposed stack life / incoming damage). Higher is better. The score compares formations. It does not predict win probability.</p>
   <h3>Effects</h3><p>Named traits apply once. Descriptions never add a multiplier. Verified elemental, tag, hit, ranged block, physical reduction and Vampiric bonuses apply on both sides. Untyped attacks count as physical unless marked unholy. Shield breaking assumes opposing front cards touch. A unit in front means the ally directly ahead. Siphoning affects the opposing column. Identical buffs apply once.</p>

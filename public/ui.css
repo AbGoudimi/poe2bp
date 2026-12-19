@@ -262,16 +262,17 @@ input[type=number]{width:108px}
 /* Planning constraints apply to every candidate, including alternatives. */
 .tactics,.approach,.tradeSummary>div{display:flex;align-items:center}
 .tactics{position:relative;margin-bottom:17px;padding:12px 18px;gap:22px;border:1px solid var(--line);border-radius:10px;background:#191b20}
-.approach{border:1px solid #37383d;background:#101216;border-radius:8px;padding:3px;gap:2px}
+.approach{border:1px solid #37383d;background:#101216;border-radius:8px;padding:3px;gap:2px;flex:none;white-space:nowrap}
 .approach button{border-color:transparent;background:transparent;color:#b6b6b9;padding:8px 15px}
 .approach button:hover{color:#fff}
 .approach button[aria-pressed=true]{color:#a8e7ce;border-color:#3c725e;background:#203b32}
-.approach button:last-child[aria-pressed=true]{color:#ffc2a8;border-color:#855240;background:#432b25}
+.approach [data-action="strategy-aggressive"][aria-pressed=true]{color:#ffc2a8;border-color:#855240;background:#432b25}
+.approach [data-action="strategy-fit"][aria-pressed=true]{color:var(--gold);border-color:#80623d;background:#392e20}
 .tradeSummary{font-size:13px;color:#bcbcc0}
 .tradeSummary>div{gap:12px;flex-wrap:wrap;row-gap:2px;margin-top:3px}
 .tradeSummary b{color:var(--text);font-weight:500}
 .tradeSummary small{font-size:12px}
-.siegeSwitch{margin-left:auto;gap:14px;text-align:left;padding:6px 10px;background:transparent;white-space:nowrap;border-color:transparent}
+.siegeSwitch{margin-left:auto;gap:14px;text-align:left;padding:6px 10px;background:transparent;white-space:nowrap;border-color:transparent;flex:none}
 .siegeSwitch b{font-weight:500}
 .siegeSwitch small{display:block;color:#b6b6bc}
 .siegeSwitch i{display:block;width:37px;height:21px;border-radius:14px;background:#45474c;padding:3px}
@@ -295,6 +296,9 @@ input[type=number]{width:108px}
 }
 @media(max-width:740px){
  .tactics{flex-wrap:wrap;gap:7px}.tradeSummary{order:3;width:100%;margin-top:3px}.approach button{padding:7px}.approach button svg{display:none}.siegeSwitch i{width:34px}.siegeSwitch[aria-checked=true] i:before{transform:translateX(13px)}.reserved svg{width:25px}.reserved b{font-size:15px}.reserved span{font-size:11px}.siegeSwitch{font-size:12px}
+}
+@media(max-width:460px){
+ .approach,.siegeSwitch{width:100%}.approach button{flex:1 0 auto}.siegeSwitch{justify-content:space-between}.siegeSwitch small{display:inline;margin-left:8px}
 }
 
 .soloReport{margin:-6px 0 17px;border-left:3px solid var(--mint);padding:11px 16px;background:#182522;color:#d9deda;font-size:13px;line-height:1.55}
