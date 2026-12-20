@@ -1,7 +1,7 @@
 import {SIEGE_SLOT,SOLO_SLOT} from './strategy.mjs'
 import {counters,uniqueReserves} from './matchups.mjs'
 import {calibrate,enemyTitleImage,readArmy,readEnemy,readReserve,registerPortrait} from './reader.mjs'
-import {plan,total} from './planner.mjs'
+import {plan,powerFitTarget,total} from './planner.mjs'
 import {applyLosses} from './roster.mjs'
 const $=s=>document.querySelector(s)
 const icons={
@@ -66,6 +66,7 @@ function save(){
 }
 function compute(){
   state.strategy??='safe'
+  state.extraPower??=0
   state.siege??=false
   for(const u of Object.values(units))u.preference.row=state.prefs[u.id]||db.troops[u.id].preference.row
   output=plan(state,units)
@@ -89,18 +90,25 @@ function portrait(id,count=null){
 function hero(title,actions){
   return `<section class="hero"><div><div class="league"><i></i>Conquerors of Wraeclast</div><h1>${esc(title)}</h1></div><div class="actions">${actions}</div></section>`
 }
+function fitSlider(){
+  const percent=state.extraPower
+  return `<div class="fitSlider">
+    <label for="extraPower">Extra Power <strong id="fitPercent" aria-hidden="true">+${percent}%</strong></label>
+    <input id="extraPower" type="range" min="0" max="100" step="1" value="${percent}" aria-valuetext="${percent}% above Required Power">
+    <span>Target <output for="extraPower" id="fitTarget">${fmt(powerFitTarget(state.required,percent))}</output></span>
+  </div>`
+}
 function strategyControls(result){
   const aggressive=state.strategy==='aggressive',fit=state.strategy==='fit'
   const toggle=(value,title,k)=>`<button data-action="strategy-${value}" aria-pressed="${state.strategy===value}">${icon(k)}${title}</button>`
-  const blurb=fit?'Minimizes excess Power, then favors counters.':
-    aggressive?'Prioritizes counters and damage. Accepts risky trades.':'Avoids risky trades first, then prioritizes counters.'
+  const blurb=aggressive?'Prioritizes counters and damage. Accepts risky trades.':'Avoids risky trades first, then prioritizes counters.'
   return `<div class="tactics">
     <div class="approach" role="group" aria-label="Formation strategy">
       ${toggle('safe','Safe','shield')}${toggle('aggressive','Aggressive','swords')}${toggle('fit','Power Fit','power')}
     </div>
-    <div class="tradeSummary" aria-live="polite">
-      <span>${blurb}</span>
-      ${result?`<div><b>${result.countered} of ${state.board.filter(c=>c?.id).length} enemies countered</b>
+    <div class="tradeSummary">
+      ${fit?fitSlider():`<span>${blurb}</span>`}
+      ${result?`<div class="tradeStats" aria-live="polite"><b>${result.countered} of ${state.board.filter(c=>c?.id).length} enemies countered</b>
       ${fit?`<span class="gain">${result.power===state.required?'Exact Power match':'+'+fmt(result.power-state.required)+' Power over required'}</span>`:''}
       <span class="${result.risks?'warn':'gain'}">${result.risks} ${result.risks===1?'group':'groups'} at risk</span>
       ${aggressive&&result.risks>output.minRisks?`<small>Safe can reach ${output.minRisks}</small>`:''}</div>`:''}
@@ -250,7 +258,7 @@ function model(){
   <h3>Enemy Forces counters</h3><p>All strategies favor covering occupied enemy columns. Each friendly group is checked against both enemies in its column, even if a front group could screen it. A risky trade or a disadvantage marks that friendly group at risk once. Each enemy group counts once toward counter coverage, even if two allies counter it.</p>
   <p><b>Safe</b> finds the fewest at-risk groups while filling available slots and meeting Required Power. It prefers to keep remaining risks out of the line of fire. It then favors direct counters, overall counter coverage and combat score.</p>
   <p><b>Aggressive</b> prioritizes direct counters, then total counter coverage, then the combat score with twice the weight on offense. Fewer risks break score ties. It can select risky trades even when Safe could avoid them.</p>
-  <p><b>Power Fit</b> adjusts stack counts and can leave slots empty to reach the lowest possible Power at or above the requirement with at least one troop. At that total it favors covering more enemy columns, direct counters, then total counters. Fewer risks and a higher combat score break ties. Small stacks may struggle to survive even with a favorable matchup.</p>
+  <p><b>Power Fit</b> targets Required Power plus the Extra Power percentage, rounded up. At +100% the target is double the requirement. The planner adjusts stack counts and can leave slots empty to reach the lowest possible Power at or above the target with at least one troop. At that total it favors covering more enemy columns, direct counters, then total counters. Fewer risks and a higher combat score break ties. Small stacks may struggle to survive even with a favorable matchup.</p>
   <p>Counter coverage includes tactical options when positioning allows them. Shield breaking needs opposite front groups and a friendly ranged group behind the breaker. Close and distant dazes count against the enemy front and rear respectively. A counter in one matchup can be vulnerable to the other group in that column.</p>
   <p>Safe and Aggressive start with a minimum-risk assignment and rotations of high-power and high-damage stacks. Power Fit tries different group counts at the closest total. All strategies swap and replace groups. The combat search is approximate. Scores are only comparable within one mode. Ranking priorities can place a lower raw score first.</p>
   <h3>Lane assumptions</h3><p>Both ranks attack the first occupied opposing rank in their column, including rear melee. Ezomyte Longbowman and Gemling Sniper aim at the rear if present. Front life screens the rear. Empty lanes get no points. Movement, retargeting, player actions and casualties are unknown.</p>
@@ -389,6 +397,12 @@ $('#files').onchange=e=>{importImages([...e.target.files]);e.target.value=''}
 modal.addEventListener('cancel',()=>{importVersion++})
 document.addEventListener('input',e=>{
   const t=e.target
+  if(t.id==='extraPower'){
+    $('#fitPercent').textContent='+'+t.value+'%'
+    $('#fitTarget').value=fmt(powerFitTarget(state.required,t.valueAsNumber))
+    t.setAttribute('aria-valuetext',t.value+'% above Required Power')
+    return
+  }
   if(t.id==='enemySearch'){enemyQuery=t.value;refreshEnemyList();return}
   if(t.id==='search'){query=t.value;$('#list').innerHTML=list();return}
   if(!modal.contains(t))return
@@ -405,6 +419,12 @@ document.addEventListener('input',e=>{
 })
 document.addEventListener('change',e=>{
   const t=e.target
+  if(t.id==='extraPower'){
+    state.extraPower=t.valueAsNumber
+    save();compute();render()
+    $('#extraPower').focus({preventScroll:true})
+    return
+  }
   if(t.name==='enemyFilter'){enemyFilter=t.value;refreshEnemyList();return}
   if(t.name==='preference'){state.prefs[choice]=t.value;save();compute();tell('Preference saved · formations recalculated');return}
   if(!modal.contains(t))return

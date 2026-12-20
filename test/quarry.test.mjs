@@ -434,6 +434,28 @@ test('Power Fit trims the Quarry roster to the entry threshold and still counter
   }
   assert.deepEqual(reserves,before)
 })
+test('Power Fit applies extra Power to the original requirement and rounds up before fitting troops',()=>{
+  const base={...args,strategy:'fit',required:101,reserves:[c(9,100)]}
+  for(const [extraPower,expected] of [[0,104],[3,108],[50,152],[100,204]]){
+    const {results}=plan({...base,extraPower},u)
+    assert.equal(results[0].power,expected)
+    assert.ok(results.every(r=>total(r.army,u)===expected))
+  }
+  for(const extraPower of [-1,101,1.5])assert.match(plan({...base,extraPower},u).error,/extra Power/)
+  assert.equal(base.required,101)
+})
+test('Extra Power respects siege and stack limits and only affects Power Fit',()=>{
+  const base={...args,required:200,reserves:[c(9,100)],siege:true,limit:60,extraPower:25}
+  const shortage=plan({...base,strategy:'fit'},u)
+  assert.equal(shortage.max,240)
+  assert.match(shortage.error,/Short by 10 Power.*Lower Extra Power to 20%/)
+  const split=plan({...base,strategy:'fit',split:true},u)
+  assert.equal(split.results[0].power,252)
+  assert.ok(split.results.every(r=>r.army[6]===null&&r.army.every(a=>!a||a.count<=60)))
+  for(const strategy of ['safe','aggressive']){
+    assert.equal(plan({...base,strategy},u).results[0].power,240)
+  }
+})
 test('Power Fit minimizes surplus before counters and favors a direct counter at equal Power',()=>{
   const board=Array(8).fill(null)
   board[5]=c(49,22)

@@ -260,7 +260,7 @@ input[type=number]{width:108px}
 
 
 /* Planning constraints apply to every candidate, including alternatives. */
-.tactics,.approach,.tradeSummary>div{display:flex;align-items:center}
+.tactics,.approach,.tradeStats{display:flex;align-items:center}
 .tactics{position:relative;margin-bottom:17px;padding:12px 18px;gap:22px;border:1px solid var(--line);border-radius:10px;background:#191b20}
 .approach{border:1px solid #37383d;background:#101216;border-radius:8px;padding:3px;gap:2px;flex:none;white-space:nowrap}
 .approach button{border-color:transparent;background:transparent;color:#b6b6b9;padding:8px 15px}
@@ -268,10 +268,22 @@ input[type=number]{width:108px}
 .approach button[aria-pressed=true]{color:#a8e7ce;border-color:#3c725e;background:#203b32}
 .approach [data-action="strategy-aggressive"][aria-pressed=true]{color:#ffc2a8;border-color:#855240;background:#432b25}
 .approach [data-action="strategy-fit"][aria-pressed=true]{color:var(--gold);border-color:#80623d;background:#392e20}
-.tradeSummary{font-size:13px;color:#bcbcc0}
-.tradeSummary>div{gap:12px;flex-wrap:wrap;row-gap:2px;margin-top:3px}
+.tradeSummary{flex:1;min-width:0;font-size:13px;color:#bcbcc0;container-type:inline-size}
+.tradeStats{gap:12px;flex-wrap:wrap;row-gap:2px;margin-top:3px}
 .tradeSummary b{color:var(--text);font-weight:500}
 .tradeSummary small{font-size:12px}
+.fitSlider{display:grid;grid-template-columns:auto 1fr auto;gap:0 14px;align-items:center;font-variant-numeric:tabular-nums}
+.fitSlider label{color:var(--text);font-weight:500}
+.fitSlider strong,.fitSlider output{display:inline-block;color:var(--gold);font-weight:600;margin-left:4px}
+.fitSlider strong{min-width:5.5ch}
+.fitSlider output{min-width:6ch}
+.fitSlider input{width:100%;margin:0;padding:0;height:26px;accent-color:var(--gold);cursor:pointer;background:none;border:0}
+.fitSlider input:focus:not(:focus-visible){outline:none}
+@container (max-width:410px){
+ .fitSlider{grid-template-columns:1fr auto;column-gap:4px}
+ .fitSlider input{grid-row:2;grid-column:1/-1}
+ .fitSlider output{min-width:0}
+}
 .siegeSwitch{margin-left:auto;gap:14px;text-align:left;padding:6px 10px;background:transparent;white-space:nowrap;border-color:transparent;flex:none}
 .siegeSwitch b{font-weight:500}
 .siegeSwitch small{display:block;color:#b6b6bc}
@@ -292,10 +304,10 @@ input[type=number]{width:108px}
 .survivorEntry small{display:block;color:var(--muted)}
 .survivorEntry label{font-size:13px}
 @media(max-width:980px){
- .tactics{padding:9px 10px;gap:11px}.approach button{padding:8px 10px;gap:5px;font-size:13px}.tradeSummary{font-size:12px}.tradeSummary>div{gap:6px}.siegeSwitch{gap:8px;padding:4px;font-size:13px}.siegeSwitch small{font-size:11px}
+ .tactics{padding:9px 10px;gap:11px}.approach button{padding:8px 10px;gap:5px;font-size:13px}.tradeSummary{font-size:12px}.tradeStats{gap:6px}.siegeSwitch{gap:8px;padding:4px;font-size:13px}.siegeSwitch small{font-size:11px}
 }
 @media(max-width:740px){
- .tactics{flex-wrap:wrap;gap:7px}.tradeSummary{order:3;width:100%;margin-top:3px}.approach button{padding:7px}.approach button svg{display:none}.siegeSwitch i{width:34px}.siegeSwitch[aria-checked=true] i:before{transform:translateX(13px)}.reserved svg{width:25px}.reserved b{font-size:15px}.reserved span{font-size:11px}.siegeSwitch{font-size:12px}
+ .tactics{flex-wrap:wrap;gap:7px}.tradeSummary{order:3;flex-basis:100%;margin-top:3px}.approach button{padding:7px}.approach button svg{display:none}.siegeSwitch i{width:34px}.siegeSwitch[aria-checked=true] i:before{transform:translateX(13px)}.reserved svg{width:25px}.reserved b{font-size:15px}.reserved span{font-size:11px}.siegeSwitch{font-size:12px}
 }
 @media(max-width:460px){
  .approach,.siegeSwitch{width:100%}.approach button{flex:1 0 auto}.siegeSwitch{justify-content:space-between}.siegeSwitch small{display:inline;margin-left:8px}

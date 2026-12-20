@@ -150,10 +150,15 @@ export function evaluate(friendly,board,units,{reverse=false,traits=true,strateg
   if(siege&&friendly[SIEGE_SLOT]?.id)throw Error('Siege occupies friendly II · 3.')
   return score(friendly.map(c=>prepare(c,units,traits)),opponent(board,reverse).map(c=>prepare(c,units,traits)),true,strategy==='aggressive')
 }
-export function plan({board,reserves:rows,required,reverse=false,limit=null,split=false,traits=true,strategy='safe',siege=false},units){
+export function powerFitTarget(required,extraPower=0){
+  return required==null?null:required+Math.ceil(required*extraPower/100)
+}
+export function plan({board,reserves:rows,required,reverse=false,limit=null,split=false,traits=true,strategy='safe',extraPower=0,siege=false},units){
   const reserves=uniqueReserves(rows)
   const slots=legalSlots(siege),aggressive=strategy==='aggressive',fit=strategy==='fit'
   if(!Number.isSafeInteger(required)||required<0)return {error:'Enter a non-negative Required Power.'}
+  if(fit&&(!Number.isInteger(extraPower)||extraPower<0||extraPower>100))return {error:'Choose 0% to 100% extra Power.'}
+  const target=fit?powerFitTarget(required,extraPower):required
   if(limit!==null&&(!Number.isSafeInteger(limit)||limit<1))return {error:'Enter a positive stack limit, or leave it blank.'}
   if(board.length!==8||!board.some(c=>c?.id))return {error:'Add an enemy to the two-row board.'}
   if([...board,...reserves].some(c=>c?.review||c?.id&&(!units[c.id]||!Number.isSafeInteger(c.count)||c.count<0)))
@@ -176,7 +181,11 @@ export function plan({board,reserves:rows,required,reverse=false,limit=null,spli
   choices.sort((a,b)=>power(b)-power(a))
   const max=total(choices.slice(0,slots.length),units)
   const room=siege?'seven troop slots. Siege occupies II · 3':'eight slots'
-  if(!max||max<required)return {error:'At most '+max.toLocaleString('en-US')+' Power fits in '+room+'. '+(max?'Short by '+(required-max).toLocaleString('en-US')+' Power.':'Add confirmed reserves.')+' Check availability and stack limits.',max}
+  if(!max||max<target){
+    const shortfall=max?'Short by '+(target-max).toLocaleString('en-US')+' Power.':'Add confirmed reserves.'
+    const advice=max&&max>=required?'Lower Extra Power to '+Math.floor((max-required)*100/required)+'% or less.':'Check availability and stack limits.'
+    return {error:'At most '+max.toLocaleString('en-US')+' Power fits in '+room+'. '+shortfall+' '+advice,max}
+  }
   const enemies=opponent(board,reverse).map(c=>prepare(c,units,traits))
   prepareLanes(choices,enemies,reserves,units,limit,traits)
   const solo=!!(siege&&(enemies[SOLO_SLOT]||enemies[SIEGE_SLOT]))
@@ -184,7 +193,7 @@ export function plan({board,reserves:rows,required,reverse=false,limit=null,spli
   if(solo){
     for(const unit of choices){
       const others=choices.filter(c=>c!==unit).slice(0,slots.length-1)
-      unit.solo={...soloTrial(unit,enemies),fits:power(unit)+total(others,units)>=required}
+      unit.solo={...soloTrial(unit,enemies),fits:power(unit)+total(others,units)>=target}
       if(fit&&unit.solo.holds){
         let lo=1,hi=unit.count
         while(lo<hi){
@@ -197,14 +206,14 @@ export function plan({board,reserves:rows,required,reverse=false,limit=null,spli
     }
     const viable=choices.some(c=>c.solo.fits&&c.solo.holds)
     if(!viable)soloWarning=choices.some(c=>c.solo.holds)?
-      'No solo defender fits a formation that meets Required Power.':
+      'No solo defender fits a formation that meets the Power target.':
       'No available stack is projected to hold I · 3 alone.'
     for(const {solo:s} of choices)s.eligible=s.fits&&(!viable||s.holds)
   }
-  const fitted=fit?powerSeeds(choices,slots,required,solo):null
+  const fitted=fit?powerSeeds(choices,slots,target,solo):null
   if(fit&&solo&&!fitted.hold&&!soloWarning)
     soloWarning='A projected solo hold requires more Power. Try Safe.'
-  const {seed:safe,min:minRisks}=fit?{}:safestSeed(choices,slots,enemies,required,solo)
+  const {seed:safe,min:minRisks}=fit?{}:safestSeed(choices,slots,enemies,target,solo)
   const ranked=new Map()
   let checked=0
   const compare=(a,b)=>comparePlans(a,b,aggressive,fit)
@@ -214,7 +223,7 @@ export function plan({board,reserves:rows,required,reverse=false,limit=null,spli
     const trial=solo?(fit?soloTrial(defender,enemies):defender.solo):null
     if(solo&&(fit?fitted.hold&&!trial.holds:!trial.eligible))return null
     const p=total(army,units)
-    if(p<required)return null
+    if(p<target)return null
     checked++
     return {army,power:p,solo:trial,...coverage(army,enemies),...score(army,enemies,false,aggressive)}
   }
@@ -234,7 +243,7 @@ export function plan({board,reserves:rows,required,reverse=false,limit=null,spli
     const seed=Array(8).fill(null)
     const order=start<4?choices:byDamage
     slots.forEach((slot,k)=>{seed[slot]=order[(k+start)%slots.length]??null})
-    if(total(seed,units)>=required)seeds.push(seed)
+    if(total(seed,units)>=target)seeds.push(seed)
   }
   for(const seed of seeds){
     let best=assess(seed)
