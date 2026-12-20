@@ -255,23 +255,27 @@ export function readArmy(pic,ref){
 }
 function readRequirements(pic,ref,x,y,s) {
   let best
+  // A single Power box is centered. With two currencies the heading
+  // shifts slightly and Power is in the right-hand box.
+  const layouts=[[167,154],[179,254]]
   // The Required section can be above or below the grid. A Siege Weapon
   // row adds 71 pixels between its heading and the currency boxes.
-  for(const top of [-315,-244,173])for(let dy=top-5;dy<=top+5;dy++){
+  for(const [heading,fist] of layouts)for(const top of [-315,-244,173])for(let dy=top-5;dy<=top+5;dy++){
     const titleY=y+dy*s
     if(titleY<0||titleY+29*s>pic.height)continue
-    const titleCost=distance(ref.requiredTitle,patch(pic,x+179*s,titleY,110,29,s,2))
+    const titleCost=distance(ref.requiredTitle,patch(pic,x+heading*s,titleY,110,29,s,2))
     if(titleCost>24)continue
     for(const gap of [42,113]){
-      const powerY=titleY+gap*s
+      const powerX=x+fist*s,powerY=titleY+gap*s
       if(powerY+32*s>pic.height)continue
-      const fistCost=distance(ref.requiredFist,patch(pic,x+254*s,powerY,32,32,s,2))
+      const fistCost=distance(ref.requiredFist,patch(pic,powerX,powerY,32,32,s,2))
       const cost=titleCost+fistCost
-      if(fistCost<=24&&(!best||cost<best.cost))best={powerY,cost,siege:gap===113}
+      if(fistCost<=24&&(!best||cost<best.cost))best={powerX,powerY,cost,siege:gap===113}
     }
   }
   if(!best)return {value:null,siege:false,uncertain:true}
-  const power=number(glyphs(pic,x+295*s,best.powerY+3*s,98,25,s),ref.power)
+  const scan=t=>glyphs(pic,best.powerX+41*s,best.powerY+3*s,98,25,s,t)
+  const power=readNumber(scan(130),ref.power,scan)
   return {...power,siege:best.siege,uncertain:power.uncertain||best.cost>24}
 }
 export function readEnemy(pic,ref) {
@@ -286,9 +290,9 @@ export function readEnemy(pic,ref) {
   }
   if(!best||best.cost>38)throw Error('Cannot locate rows II and I. Include the right edge and both power fields.')
   const {x,y}=best,board=[]
-  // Once the row labels anchor the grid, check for plaques whose dark
-  // interior is closer to the bright edge at this scale.
-  const depth=Math.max(1,Math.round(2*s))
+  // On downscaled cards a short edge above the plaque can mask its full
+  // border in the two-pixel scan. Retry missing slots one pixel below it.
+  const depth=s<1?1:Math.round(2*s)
   const scaledPoints=depth===2?[]:plaqueCenters(badges(pic,depth),s)
   for(let i=0;i<8;i++){
     const cx=x+i%4*135*s,cy=y+Math.floor(i/4)*117*s

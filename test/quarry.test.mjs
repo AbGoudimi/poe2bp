@@ -47,6 +47,17 @@ const battle=readEnemy(pics[2],ref)
 const reserves=pics.slice(0,2).flatMap(p=>readReserve(p,ref))
 const args={...battle,reserves}
 const c=(id,count)=>({id,count})
+// PNG copies of bundled WebP references at the browser's matching dimensions.
+function withReservePortraits(base=ref){
+  const atlas=decodePng(readFileSync(new URL('fixtures/compact-reserve-reference-portraits.png',import.meta.url)))
+  const ids=[6,51,54]
+  const width=atlas.width,height=atlas.height/ids.length,bytes=width*height*4
+  const matchingRef={...base,portraits:{...base.portraits}}
+  for(const [i,id] of ids.entries()){
+    registerPortrait(matchingRef,id,{width,height,data:atlas.data.subarray(i*bytes,(i+1)*bytes)},'')
+  }
+  return matchingRef
+}
 test('Watchtower · Officers and Priests, counts and independent Power values',()=>{
   const {board,required,enemyPower,siege,review}=readEnemy(pics[4],ref)
   assert.deepEqual(board.map(x=>x.count),[31,21,26,29,41,24,43,33])
@@ -84,6 +95,21 @@ test('Imperilled Encampment · compact plaques and touching digits',()=>{
   ])
   assert.equal(required,340)
   assert.equal(enemyPower,718)
+  assert.equal(siege,false)
+  assert.equal(total(board,u),enemyPower)
+})
+test('Noble Necropolis · compact bottom row and centered Required Power',()=>{
+  const pic=decodePng(readFileSync(new URL('fixtures/noble-necropolis.png',import.meta.url)))
+  const matchingRef=withReservePortraits()
+  const necromancer=decodePng(readFileSync(new URL('fixtures/spined-necromancer-reference.png',import.meta.url)))
+  registerPortrait(matchingRef,60,necromancer,'')
+  const {board,required,enemyPower,siege}=readEnemy(pic,matchingRef)
+  assert.deepEqual(board.map(({id,count})=>c(id,count)),[
+    c(51,76),c(51,74),c(60,189),c(22,173),
+    c(54,109),c(54,141),c(51,66),c(51,75)
+  ])
+  assert.equal(required,3884)
+  assert.equal(enemyPower,5827)
   assert.equal(siege,false)
   assert.equal(total(board,u),enemyPower)
 })
@@ -145,14 +171,7 @@ test('reads every reserve stack and separates touching counts in a compact grid'
 })
 test('keeps the Brute and Zealot as distinct stacks in a compact reserve import',()=>{
   const pic=decodePng(readFileSync(new URL('fixtures/compact-reserves-brute.png',import.meta.url)))
-  // PNG copies of the bundled WebP references, resized to the browser's matching dimensions.
-  const atlas=decodePng(readFileSync(new URL('fixtures/compact-reserve-reference-portraits.png',import.meta.url)))
-  const ids=[6,51,54]
-  const width=atlas.width,height=atlas.height/ids.length,bytes=width*height*4
-  const matchingRef={...ref,portraits:{...ref.portraits}}
-  for(const [i,id] of ids.entries()){
-    registerPortrait(matchingRef,id,{width,height,data:atlas.data.subarray(i*bytes,(i+1)*bytes)},'')
-  }
+  const matchingRef=withReservePortraits()
   const cards=uniqueReserves(readReserve(pic,matchingRef))
   assert.deepEqual(cards.map(({id,count})=>c(id,count)),[
     c(43,19),c(56,13),c(54,17),c(55,16),
@@ -165,8 +184,7 @@ test('keeps the Brute and Zealot as distinct stacks in a compact reserve import'
   assert.equal(cards[5].issue,'Portrait')
 
   // The reference-only match still asks for review when the in-game sample is unavailable.
-  const referenceOnly=calibrate(pics.slice(0,5),db.sample)
-  registerPortrait(referenceOnly,54,{width,height,data:atlas.data.subarray(2*bytes)},'')
+  const referenceOnly=withReservePortraits(calibrate(pics.slice(0,5),db.sample))
   const brute=readReserve(pic,referenceOnly)[2]
   assert.equal(brute.id,54)
   assert.equal(brute.issue,'Portrait')
