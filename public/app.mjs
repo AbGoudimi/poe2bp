@@ -91,11 +91,14 @@ function hero(title,actions){
   return `<section class="hero"><div><div class="league"><i></i>Conquerors of Wraeclast</div><h1>${esc(title)}</h1></div><div class="actions">${actions}</div></section>`
 }
 function fitSlider(){
-  const percent=state.extraPower
-  return `<div class="fitSlider">
+  const percent=Number(state.extraPower)
+  return `<div class="fitSlider" style="--fill:${percent}%">
     <label for="extraPower">Extra Power <strong id="fitPercent" aria-hidden="true">+${percent}%</strong></label>
-    <input id="extraPower" type="range" min="0" max="100" step="1" value="${percent}" aria-valuetext="${percent}% above Required Power">
-    <span>Target <output for="extraPower" id="fitTarget">${fmt(powerFitTarget(state.required,percent))}</output></span>
+    <span class="fitGoal">Target ${icon('power')}<output for="extraPower" id="fitTarget">${fmt(powerFitTarget(state.required,percent))}</output></span>
+    <div class="fitTrack">
+      <input id="extraPower" type="range" min="0" max="100" step="1" value="${percent}" aria-valuetext="${percent}% above Required Power">
+      <div class="fitScale" aria-hidden="true">${[0,25,50,75,100].map(n=>`<span>${n}%</span>`).join('')}</div>
+    </div>
   </div>`
 }
 function strategyControls(result){
@@ -398,6 +401,7 @@ modal.addEventListener('cancel',()=>{importVersion++})
 document.addEventListener('input',e=>{
   const t=e.target
   if(t.id==='extraPower'){
+    t.closest('.fitSlider').style.setProperty('--fill',t.value+'%')
     $('#fitPercent').textContent='+'+t.value+'%'
     $('#fitTarget').value=fmt(powerFitTarget(state.required,t.valueAsNumber))
     t.setAttribute('aria-valuetext',t.value+'% above Required Power')
