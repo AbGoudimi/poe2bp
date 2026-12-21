@@ -1,0 +1,480 @@
+{
+  "version": "1.0.0c HF5",
+  "date": "2026-12-21",
+  "source": "https://poe2db.tw/us/Conquerors_of_Wraeclast_league",
+  "stats": {
+    "Azak Spearfighter": {
+      "power": 7,
+      "Life": 611,
+      "Damage": 57,
+      "Atlas Cost": 175
+    },
+    "Azak Throatcutter": {
+      "power": 3,
+      "Life": 336,
+      "Damage": 27,
+      "Atlas Cost": 75
+    },
+    "Azak Mauler": {
+      "power": 11,
+      "Life": 1360,
+      "Damage": 95,
+      "Atlas Cost": 275
+    },
+    "Azak Shaman": {
+      "power": 7,
+      "Life": 184,
+      "Damage": 21,
+      "Atlas Cost": 175
+    },
+    "Elephant Tortoise": {
+      "power": 32,
+      "Life": 3392,
+      "Damage": 120,
+      "Atlas Cost": 800
+    },
+    "Quadrilla": {
+      "power": 10,
+      "Life": 816,
+      "Damage": 87,
+      "Atlas Cost": 250
+    },
+    "Lost Men Brute": {
+      "power": 6,
+      "Life": 789,
+      "Damage": 38,
+      "Atlas Cost": 150
+    },
+    "Lost Men Zealot": {
+      "power": 7,
+      "Life": 184,
+      "Damage": 14,
+      "Atlas Cost": 175
+    },
+    "Drudge Osseodon": {
+      "power": 12,
+      "Life": 2368,
+      "Damage": 76,
+      "Atlas Cost": 300
+    },
+    "Wardrum Kin": {
+      "power": 9,
+      "Life": 144,
+      "Damage": 8,
+      "Atlas Cost": 225
+    },
+    "Shaman Kin": {
+      "power": 5,
+      "Life": 128,
+      "Damage": 13,
+      "Atlas Cost": 125
+    },
+    "Feral Kin": {
+      "power": 2,
+      "Life": 288,
+      "Damage": 8,
+      "Atlas Cost": 50
+    },
+    "Subdued Behemoth": {
+      "power": 18,
+      "Life": 1216,
+      "Damage": 37,
+      "Atlas Cost": 450
+    },
+    "Gargoyle Demon": {
+      "power": 8,
+      "Life": 825,
+      "Damage": 42,
+      "Atlas Cost": 200
+    },
+    "Spined Necromancer": {
+      "power": 6,
+      "Life": 672,
+      "Damage": 54,
+      "Bastion Cost": 78,
+      "Atlas Cost": 150
+    },
+    "Gemling Sniper": {
+      "power": 9,
+      "Life": 144,
+      "Damage": 18,
+      "Atlas Cost": 225
+    },
+    "Gemling Shieldbearer": {
+      "power": 11,
+      "Life": 2038,
+      "Damage": 42,
+      "Atlas Cost": 275
+    },
+    "Faithful Archer": {
+      "power": 9,
+      "Life": 144,
+      "Damage": 24
+    },
+    "Righteous Axewielder": {
+      "power": 9,
+      "Life": 672,
+      "Damage": 61
+    },
+    "Twilight Order Priest": {
+      "power": 7,
+      "Life": 1168,
+      "Damage": 17
+    },
+    "Twilight Order Officer": {
+      "power": 8,
+      "Life": 736,
+      "Damage": 52
+    },
+    "Twilight Order Soldier": {
+      "power": 6,
+      "Life": 533,
+      "Damage": 50
+    },
+    "Ezomyte Soldier": {
+      "power": 4,
+      "Life": 512,
+      "Damage": 26,
+      "Bastion Cost": 38,
+      "Atlas Cost": 100
+    },
+    "Ezomyte Champion": {
+      "power": 8,
+      "Life": 1024,
+      "Damage": 52,
+      "Bastion Cost": 44
+    },
+    "Ezomyte Sharpshooter": {
+      "power": 4,
+      "Life": 160,
+      "Damage": 10,
+      "Bastion Cost": 41,
+      "Atlas Cost": 100
+    },
+    "Hedge Knight": {
+      "power": 8,
+      "Life": 608,
+      "Damage": 54,
+      "Bastion Cost": 78,
+      "Atlas Cost": 200
+    },
+    "Royal Knight": {
+      "power": 12,
+      "Life": 912,
+      "Damage": 73,
+      "Bastion Cost": 45
+    },
+    "Ezomyte Longbowman": {
+      "power": 9,
+      "Life": 144,
+      "Damage": 12,
+      "Bastion Cost": 50
+    },
+    "Cultist Archer": {
+      "power": 7,
+      "Life": 64,
+      "Damage": 19,
+      "Bastion Cost": 67,
+      "Atlas Cost": 175
+    },
+    "Ezomyte Cleaver": {
+      "power": 6,
+      "Life": 736,
+      "Damage": 52,
+      "Bastion Cost": 57,
+      "Atlas Cost": 150
+    },
+    "Adventurer": {
+      "power": 9,
+      "Life": 1208,
+      "Damage": 56,
+      "Bastion Cost": 34
+    },
+    "Iron Thaumaturgist": {
+      "power": 8,
+      "Life": 176,
+      "Damage": 21,
+      "Bastion Cost": 83,
+      "Atlas Cost": 200
+    },
+    "Iron Pyromancer": {
+      "power": 13,
+      "Life": 298,
+      "Damage": 33,
+      "Bastion Cost": 46
+    },
+    "Seraph of Blind Devotion": {
+      "power": 40,
+      "Life": 9000,
+      "Damage": 200,
+      "Bastion Cost": 389,
+      "Atlas Cost": 1000
+    },
+    "Skeleton Spriggan": {
+      "power": 6,
+      "Life": 192,
+      "Damage": 23,
+      "Bastion Cost": 62,
+      "Atlas Cost": 150
+    },
+    "Druidic Spriggans": {
+      "power": 9,
+      "Life": 192,
+      "Damage": 35,
+      "Bastion Cost": 29
+    },
+    "Cultist Witch": {
+      "power": 6,
+      "Life": 96,
+      "Damage": 24,
+      "Bastion Cost": 63,
+      "Atlas Cost": 150
+    },
+    "Cultist Soothsayer": {
+      "power": 10,
+      "Life": 128,
+      "Damage": 32,
+      "Bastion Cost": 37
+    },
+    "Faridun Spearwoman": {
+      "power": 5,
+      "Life": 464,
+      "Damage": 32,
+      "Bastion Cost": 49,
+      "Atlas Cost": 125
+    },
+    "Faridun Javelineer": {
+      "power": 5,
+      "Life": 464,
+      "Damage": 24,
+      "Bastion Cost": 54,
+      "Atlas Cost": 125
+    },
+    "Faridun Impaler": {
+      "power": 11,
+      "Life": 752,
+      "Damage": 76,
+      "Bastion Cost": 62
+    },
+    "Faridun Heavy Infantry": {
+      "power": 7,
+      "Life": 1163,
+      "Damage": 33,
+      "Bastion Cost": 22
+    },
+    "Faridun Swordsman": {
+      "power": 6,
+      "Life": 352,
+      "Damage": 32,
+      "Bastion Cost": 61,
+      "Atlas Cost": 150
+    },
+    "Faridun Butcher": {
+      "power": 13,
+      "Life": 400,
+      "Damage": 100,
+      "Bastion Cost": 69
+    },
+    "Faridun Corpse Strider": {
+      "power": 21,
+      "Life": 2448,
+      "Damage": 62,
+      "Bastion Cost": 167
+    },
+    "Faridun Tormentor": {
+      "power": 7,
+      "Life": 80,
+      "Damage": 10,
+      "Bastion Cost": 70,
+      "Atlas Cost": 175
+    },
+    "Faridun Plaguebringer": {
+      "power": 11,
+      "Life": 144,
+      "Damage": 18,
+      "Bastion Cost": 36
+    },
+    "Serpent Clan": {
+      "power": 6,
+      "Life": 704,
+      "Damage": 28,
+      "Bastion Cost": 57,
+      "Atlas Cost": 150
+    },
+    "Bewitching Serpent": {
+      "power": 11,
+      "Life": 1360,
+      "Damage": 70,
+      "Bastion Cost": 53
+    },
+    "Chained Chimera": {
+      "power": 31,
+      "Life": 4912,
+      "Damage": 78,
+      "Bastion Cost": 310,
+      "Atlas Cost": 775
+    },
+    "Tasalio Trawler": {
+      "power": 7,
+      "Life": 592,
+      "Damage": 46,
+      "Bastion Cost": 69,
+      "Atlas Cost": 175
+    },
+    "Honoured Warmaster": {
+      "power": 13,
+      "Life": 1568,
+      "Damage": 89
+    },
+    "Spearfisher": {
+      "power": 7,
+      "Life": 304,
+      "Damage": 26,
+      "Bastion Cost": 71,
+      "Atlas Cost": 175
+    },
+    "Jade Spearwoman": {
+      "power": 15,
+      "Life": 587,
+      "Damage": 80
+    },
+    "Karui Warrior": {
+      "power": 6,
+      "Life": 1376,
+      "Damage": 32,
+      "Bastion Cost": 60,
+      "Atlas Cost": 150
+    },
+    "Jade Warrior": {
+      "power": 11,
+      "Life": 1995,
+      "Damage": 44
+    },
+    "Ancestral Hornbearer": {
+      "power": 7,
+      "Life": 720,
+      "Damage": 40,
+      "Bastion Cost": 72,
+      "Atlas Cost": 175
+    },
+    "Ancestral Warrior": {
+      "power": 9,
+      "Life": 1760,
+      "Damage": 45,
+      "Bastion Cost": 91,
+      "Atlas Cost": 225
+    },
+    "Blackbark Demolisher": {
+      "power": 16,
+      "Life": 2928,
+      "Damage": 64
+    },
+    "Ancestral Channeler": {
+      "power": 8,
+      "Life": 224,
+      "Damage": 31,
+      "Bastion Cost": 82,
+      "Atlas Cost": 200
+    },
+    "Ancestral Guide": {
+      "power": 14,
+      "Life": 480,
+      "Damage": 45
+    },
+    "Primal Spirit": {
+      "power": 10,
+      "Life": 1560,
+      "Damage": 70,
+      "Bastion Cost": 99,
+      "Atlas Cost": 250
+    },
+    "Ngamahu Ravager": {
+      "power": 16,
+      "Life": 1880,
+      "Damage": 90
+    },
+    "Ngamahu Devastator": {
+      "power": 26,
+      "Life": 1936,
+      "Damage": 152
+    },
+    "Skulking Ghoul": {
+      "power": 1,
+      "Life": 144,
+      "Damage": 8,
+      "Atlas Cost": 25
+    },
+    "Winged Horror": {
+      "power": 4,
+      "Life": 64,
+      "Damage": 16,
+      "Atlas Cost": 100
+    },
+    "Blood Horde": {
+      "power": 7,
+      "Life": 1392,
+      "Damage": 44,
+      "Atlas Cost": 175
+    },
+    "Blood Army": {
+      "power": 14,
+      "Life": 2304,
+      "Damage": 103,
+      "Atlas Cost": 350
+    },
+    "Sanguar Chimera": {
+      "power": 36,
+      "Life": 3600,
+      "Damage": 125,
+      "Atlas Cost": 900
+    },
+    "Bloodbound Archer": {
+      "power": 13,
+      "Life": 160,
+      "Damage": 40,
+      "Atlas Cost": 325
+    },
+    "Execratus Poleaxe": {
+      "power": 7,
+      "Life": 328,
+      "Damage": 21,
+      "Atlas Cost": 175
+    },
+    "Bloodbound Axewielder": {
+      "power": 13,
+      "Life": 1616,
+      "Damage": 280,
+      "Atlas Cost": 325
+    },
+    "Bloodbound Priest": {
+      "power": 15,
+      "Life": 2160,
+      "Damage": 40,
+      "Atlas Cost": 375
+    },
+    "Bloodbound Officer": {
+      "power": 10,
+      "Life": 1664,
+      "Damage": 48,
+      "Atlas Cost": 250
+    },
+    "Bloodbound Retinue": {
+      "power": 15,
+      "Life": 2800,
+      "Damage": 100,
+      "Atlas Cost": 375
+    },
+    "Bloodbound Soldier": {
+      "power": 6,
+      "Life": 918,
+      "Damage": 32,
+      "Atlas Cost": 150
+    },
+    "Wyvern Bat": {
+      "power": 25,
+      "Life": 2816,
+      "Damage": 87,
+      "Atlas Cost": 625
+    }
+  }
+}

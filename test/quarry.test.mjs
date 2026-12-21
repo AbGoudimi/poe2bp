@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {inflateSync} from 'node:zlib'
+import {decodePng} from '../research/png.mjs'
 import {readReserve,readEnemy,readArmy,calibrate,enemyTitleImage,registerPortrait} from '../public/reader.mjs'
 import {createBattleTitleReader} from '../public/title-ocr.mjs'
 import {total,plan,evaluate,adjacent,aligned,opponent} from '../public/planner.mjs'
@@ -10,35 +10,6 @@ import {counters,uniqueReserves} from '../public/matchups.mjs'
 const db=JSON.parse(readFileSync(new URL('../public/data.json',import.meta.url)))
 const u=db.troops
 
-// Minimal decoder for the known, non-interlaced RGB and RGBA PNG fixtures.
-// Real imports use the browser decoder.
-function decodePng(buf){
-  assert.ok(buf[25]===2||buf[25]===6)
-  assert.deepEqual([...buf.subarray(24,29)],[8,buf[25],0,0,0])
-  const channels=buf[25]===2?3:4
-  const width=buf.readUInt32BE(16),height=buf.readUInt32BE(20),stride=width*channels
-  const chunks=[]
-  for(let i=8;i<buf.length;){
-    const len=buf.readUInt32BE(i)
-    if(buf.toString('ascii',i+4,i+8)==='IDAT')chunks.push(buf.subarray(i+8,i+8+len))
-    i+=12+len
-  }
-  const raw=inflateSync(Buffer.concat(chunks)),data=Buffer.alloc(height*stride)
-  let k=0,o=0
-  for(let y=0;y<height;y++){
-    const filter=raw[k++]
-    for(let x=0;x<stride;x++,o++){
-      const a=x>=channels?data[o-channels]:0,b=y?data[o-stride]:0,c=x>=channels&&y?data[o-stride-channels]:0
-      const pa=Math.abs(b-c),pb=Math.abs(a-c),pc=Math.abs(a+b-2*c)
-      const pred=filter===0?0:filter===1?a:filter===2?b:filter===3?(a+b)>>1:pa<=pb&&pa<=pc?a:pb<=pc?b:c
-      data[o]=raw[k++]+pred
-    }
-  }
-  if(channels===4)return {width,height,data}
-  const rgba=Buffer.alloc(width*height*4,255)
-  for(let src=0,dst=0;src<data.length;src+=3,dst+=4)data.copy(rgba,dst,src,src+3)
-  return {width,height,data:rgba}
-}
 const pics=['a47d0d15','986d8dcc','2fb9eac1','776f2327','watchtower','lost-men-brute']
   .map(name=>decodePng(readFileSync(new URL('../public/samples/'+name+'.png',import.meta.url))))
 const ref=calibrate(pics,db.sample)
@@ -159,6 +130,37 @@ test('two scrolling pages · no clipped rows, no phantom enemy panels',()=>{
   assert.ok(!reserves.some(c=>c.review))
   assert.match(plan({...args,reserves:[{...reserves[0],review:true}]},u).error,/flagged/)
 })
+test('scrolling behind the reserve header leaves visible counts but no extra troops',()=>{
+  const src=pics[0],rowBytes=src.width*4
+  const full=readReserve(src,ref)
+  // Slide the first row under the fixed header, leaving all four counts
+  // and enough space above them to pass the old image-height check.
+  for(const shift of [36,56]){
+    const data=Buffer.from(src.data.subarray(shift*rowBytes))
+    src.data.copy(data,0,0,52*rowBytes)
+    const partial=readReserve({...src,height:src.height-shift,data},ref)
+    assert.deepEqual(partial.map(({id,count})=>c(id,count)),full.slice(4).map(({id,count})=>c(id,count)))
+    for(const cards of [[...partial,...full],[...full,...partial]]){
+      assert.deepEqual(uniqueReserves(cards).map(x=>x.id).sort(),full.map(x=>x.id).sort())
+    }
+  }
+})
+test('a zoomed-out reference portrait matches its center and still requires review',()=>{
+  const src=pics[0],data=Buffer.from(src.data)
+  const atlas=decodePng(readFileSync(new URL('fixtures/compact-reserve-reference-portraits.png',import.meta.url)))
+  const matchingRef=withReservePortraits()
+  // Place a reduced Gargoyle Demon on the second card, with the original
+  // card visible around it. A full-width comparison favors the original.
+  const {x,y}=reserves[1]
+  for(let j=0;j<66;j++)for(let i=0;i<81;i++){
+    const from=4*((atlas.height/3+23+Math.round(j*1.38))*atlas.width+4+Math.round(i*1.38))
+    atlas.data.copy(data,4*((y-82+j)*src.width+x-41+i),from,from+4)
+  }
+  const cards=readReserve({...src,data},matchingRef)
+  assert.equal(cards[1].id,51)
+  assert.equal(cards[1].issue,'Portrait')
+  assert.equal(uniqueReserves(cards).length,cards.length)
+})
 test('reads every reserve stack and separates touching counts in a compact grid',()=>{
   const pic=decodePng(readFileSync(new URL('fixtures/compact-reserves.png',import.meta.url)))
   const cards=readReserve(pic,ref)
@@ -253,14 +255,20 @@ test('Required Power alone gates entry, including equality and impossibility',()
   assert.equal(plan({...only,limit:60,split:true},u).max,800)
   assert.match(plan({...only,board:battle.board.slice(1)},u).error,/two-row/)
 })
-test('only removing Blocks Ranged Attacks moves Ezomyte Soldier away from the archers',()=>{
-  const scenario={board:[null,null,null,null,c(49,22),c(57,30),null,null],reserves:[c(9,30),c(36,20)],required:1}
+test('Blocks Ranged Attacks decides placement when both lanes can hold',()=>{
+  const scenario={board:[null,null,null,null,c(49,22),c(57,6),null,null],reserves:[c(9,30),c(36,20)],required:1}
   const off=structuredClone(u)
   off[9].traits=[]
   const on=plan(scenario,u).results[0]
   assert.equal(on.army[0].id,9)
   assert.match(on.reasons[0],/75%/)
   assert.equal(plan(scenario,off).results[0].army[1].id,9)
+  // With a much larger second wave, swapping would increase the worst load.
+  scenario.board[5]=c(57,30)
+  const weak=plan(scenario,off).results[0]
+  const swapped=[weak.army[1],weak.army[0],...weak.army.slice(2)]
+  assert.ok(weak.pressures[0]>1)
+  assert.ok(weak.pressures[0]<Math.max(...evaluate(swapped,scenario.board,off).lanes.map(l=>l.load)))
 })
 test('aligned, adjacent and ranged block interactions are distinct',()=>{
   assert.ok(aligned(0,3)&&!adjacent(0,3)&&adjacent(3,7)&&!adjacent(3,4)&&!aligned(3,4))
@@ -381,37 +389,40 @@ test('same reserve with a back-line target changes the exposed group',()=>{
 })
 
 
-test('Safe uses the Enemy Forces matchup against both rows and avoids risky alternatives',()=>{
+test('Safe protects the Quarry lanes while reporting unfavorable matchups against both rows',()=>{
   const safe=plan(args,u)
   assert.equal(safe.strategy,'safe')
   assert.equal(safe.minRisks,0)
+  assert.ok(safe.results[0].pressures[0]<.5)
   for(const r of safe.results){
     assert.equal(r.covered,4)
-    assert.equal(r.risks,0)
-    assert.ok(r.direct>0&&r.countered>=r.direct)
+    assert.equal(r.risks,r.slots.filter(s=>s?.risky).length)
+    assert.ok(r.countered>=r.direct)
     const enemies=opponent(args.board)
     const matched=new Set()
     for(const [i,a] of r.army.entries()){
       assert.ok(a)
+      let risky=false
       for(const j of [i%4,i%4+4]){
         const target=enemies[j]
         if(!target?.id)continue
         const pair=counters(target.id,[a],u)[0]
-        assert.ok(!['trade','weak'].includes(pair.kind))
+        risky ||= ['trade','weak'].includes(pair.kind)
         const used=r.slots[i].pairs.find(p=>p.index===j)
         assert.equal(used.kind,pair.kind)
         if(used.counter)matched.add(j)
       }
+      assert.equal(r.slots[i].risky,risky)
     }
     assert.equal(r.countered,matched.size)
-    assert.ok(!r.army.some(a=>a?.id===8))
   }
 })
 test('Aggressive can trade safety for additional counters, with visible risks',()=>{
   const safe=plan(args,u).results[0]
   const result=plan({...args,strategy:'aggressive'},u)
   const aggressive=result.results[0]
-  assert.equal(result.minRisks,safe.risks)
+  assert.equal(result.minRisks,0)
+  assert.ok(Math.max(...aggressive.lanes.map(l=>l.load))>safe.pressures[0])
   assert.ok(aggressive.countered>safe.countered)
   assert.ok(aggressive.direct>=safe.direct)
   assert.ok(aggressive.risks>0)
@@ -503,13 +514,17 @@ test('Power Fit respects splits and recomputes solo survival for the displayed c
   assert.equal(weak.results[0].solo.holds,false)
   assert.match(weak.soloWarning,/more Power/)
 })
-test('Safe replaces the Sharpshooter with a fire-resistant counter, but never violates entry',()=>{
+test('Safe weighs Sharpshooter stack strength against fire vulnerability and honors entry',()=>{
   const scenario={board:Array.from({length:8},()=>c(57,10)),required:100,
     reserves:[c(8,212),c(11,20),c(16,10),c(27,12),c(50,89),c(48,4),c(61,12),c(47,4),c(56,8)]}
   const safe=plan(scenario,u)
   assert.ok(safe.results[0].army.some(a=>a?.id===11))
-  assert.ok(!safe.results[0].army.some(a=>a?.id===8))
-  assert.equal(safe.results[0].risks,0)
+  assert.ok(safe.results[0].army.some(a=>a?.id===8))
+  assert.equal(safe.results[0].risks,1)
+  const smaller=plan({...scenario,reserves:[c(8,12),...scenario.reserves.slice(1)]},u).results[0]
+  assert.ok(!smaller.army.some(a=>a?.id===8))
+  assert.equal(smaller.risks,0)
+  assert.ok(safe.results[0].pressures[0]<smaller.pressures[0])
   const forced=plan({...scenario,required:safe.max},u)
   assert.equal(forced.minRisks,1)
   assert.ok(forced.results.every(r=>r.power===safe.max&&r.risks===1&&r.army.some(a=>a?.id===8)))

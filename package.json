@@ -1,1 +1,1 @@
-{"name":"poe2bp","private":true,"type":"module","scripts":{"start":"node server.mjs","test":"node --test"},"engines":{"node":">=20"}}
+{"name":"poe2bp","private":true,"type":"module","scripts":{"start":"node server.mjs","test":"node --test","test:browser":"node checks/browser.mjs","calibrate":"node research/calibrate.mjs","patch:diff":"node research/diff.mjs"},"engines":{"node":">=20"},"devDependencies":{"playwright":"^1.66.1"}}

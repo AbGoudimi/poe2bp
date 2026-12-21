@@ -1,0 +1,83 @@
+.tools,.options,.options label,.choiceLine{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tools,.options{margin:12px 0}
+.options label{font-size:13px;color:#ddd;gap:6px}
+.options input[type=number],.entry .smallNum{width:90px}
+.options input[type=checkbox]{width:17px;height:17px;accent-color:#ddb068}
+.entry{flex-wrap:wrap}
+.entry>div{min-width:130px}
+.entry .rankPick{width:100px}
+.entry .choices{flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap}
+.scan{cursor:zoom-in}
+.entry .scan:focus,.entry .scan:hover{object-fit:contain;transform:scale(1.55);z-index:2;outline:1px solid #e0b474}
+.choiceLine{font-size:13px;margin:6px 0}
+.rankName{color:#edc680}
+#reviewReason{width:min(100%,420px)}
+.wrapCard{margin:14px 0;padding:16px;border:1px solid #464343;border-radius:9px;background:#202126;color:#d1d0cc;line-height:1.5}
+.wrapCard summary{cursor:pointer;color:#f4d193;font-weight:600}
+.wrapCard p{margin:7px 0}
+.wrapCard h3{margin-top:12px}
+.quiet{color:#b5b6bf;font-size:13px}
+@media(max-width:640px){.entry .rankPick{width:80px}.wrapCard{padding:10px}.tools{gap:5px}.tools button{font-size:12px;padding:8px}}
+.approach{flex-wrap:wrap}
+.slot.pinned{border-color:#e4bd78}
+.compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));gap:10px}
+.compare .wrapCard{font-size:13px;margin:0}
+.difference{background:#453a28;color:#ffe3ae}
+.compare button{margin-top:12px}
+.mini{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.mini>div{padding:10px;background:#16171a}
+.linked,.targeted{outline:2px solid #79ceba;outline-offset:-2px}
+.targeted{outline-color:#ef986f}
+#focusNotes{font-size:13px;color:#edca93}
+.approach{flex:0 1 auto}
+.bar{gap:20px;height:auto;min-height:70px;flex-wrap:wrap;padding:10px 0}
+nav{flex:1;justify-content:space-between;gap:12px;flex-wrap:wrap;height:auto}
+nav a{font-size:14px;white-space:nowrap}
+.approach{max-width:100%}
+.tactics{flex-wrap:wrap}
+.options input{max-width:100%}
+.trend{display:inline-block;margin:6px;padding:8px;background:#151619;border-radius:4px}
+.mini{overflow-wrap:anywhere}
+.wrapCard input{max-width:100%}
+dialog{max-width:94vw}
+@media(max-width:760px){
+ nav{display:grid;grid-template-columns:repeat(3,1fr);flex-basis:100%;gap:4px}
+ nav a{justify-content:center;min-height:34px;font-size:13px}
+ .approach{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+ .approach button{padding:9px 3px;font-size:12px}
+ .approach svg{display:none}
+ .mini>div{padding:4px;font-size:12px}
+ .bottom{flex-wrap:wrap}
+ .choiceLine{font-size:12px}
+ footer{flex-wrap:wrap}
+}
+.hero{min-height:110px}
+.practice,.brief,.command{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.practice{color:#f3d29e;justify-content:space-between;font-size:13px;padding-top:6px}
+.command{margin:12px 0;gap:8px}
+.command .tools{margin:0;gap:7px}
+.command .wrapCard{margin:0;padding:7px 12px;font-size:13px}
+.command .wrapCard[open]{flex-basis:100%;order:3}
+.command .tools button,.practice button{padding:8px 11px;font-size:13px}
+.command .tools+details{margin-left:auto}
+.brief{font-size:14px;justify-content:space-between;gap:4px 16px;border-left:3px solid #d9ac72;padding:9px 14px;background:#282521}
+.brief .choiceLine{margin:0;gap:15px}
+.brief .quiet{font-size:12px}
+#focusNotes{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:min(90vw,820px);padding:10px;z-index:8;background:#151618f5;border:1px solid #866743;border-radius:7px;pointer-events:none}
+#focusNotes:empty,body:not(:has([data-slot]:hover,[data-slot]:focus-visible)) #focusNotes{display:none}
+.powerLine{margin:11px 0;color:#d9c8b0}
+.tactics{margin-bottom:8px}
+@media(max-width:760px){
+ .hero{padding:14px 0;gap:10px}
+ .hero .actions{gap:5px}
+ .hero .actions button{padding:8px 6px;font-size:12px}
+ .league{font-size:10px}
+ .command .tools button,.command .wrapCard{font-size:12px;padding:7px}
+ .command .tools+details{margin-left:0}
+ .brief .choiceLine{gap:4px 10px}
+ .brief{font-size:13px}
+ .brief .quiet{display:none}
+ .command .tools button svg{display:none}
+ .tracking,.bottom{flex-wrap:wrap}
+}
+button:disabled{opacity:.5;cursor:wait}

@@ -82,7 +82,7 @@ export function safestSeed(choices,slots,enemies,required,solo=false){
   const dp=Array.from({length:256},()=>[])
   dp[0][0]={power:0}
   let lanes=0
-  enemies.forEach((c,i)=>{if(c)lanes|=1<<(i%4)})
+  enemies.forEach((c,i)=>{if(c&&slots.some(s=>s%4===i%4))lanes|=1<<(i%4)})
   for(const unit of choices){
     for(let mask=255;mask>=0;mask--){
       if(!dp[mask].length||bits[mask]>=size)continue
@@ -121,13 +121,25 @@ export function compareSolo(a,b,aggressive){
   const endurance=a.loss-b.loss,speed=a.first-b.first
   return aggressive&&a.holds?speed||endurance:endurance||speed
 }
-export function comparePlans(a,b,aggressive,fit=false){
-  if(fit&&a.power!==b.power)return a.power-b.power
+export const survivalLoad=lane=>Math.max(lane.load,lane.opening??0)
+export function weakestLane(lanes){
+  return lanes.reduce((worst,lane)=>!worst||survivalLoad(lane)>survivalLoad(worst)?lane:worst,null)
+}
+// Compare contested lanes from worst to best. A strong lane cannot offset
+// a collapsing one. Equal (even infinite) loads let the next lane decide.
+export function comparePressure(a,b){
+  if(a.covered!==b.covered)return b.covered-a.covered
+  for(let i=0;i<a.pressures.length;i++){
+    const x=a.pressures[i],y=b.pressures[i]
+    if(x!==y)return x<y?-1:1
+  }
+  return 0
+}
+export const compareSafe=(a,b)=>comparePressure(a,b)||comparePlans(a,b,false)
+export function comparePlans(a,b,aggressive){
   if(a.covered!==b.covered)return b.covered-a.covered
   const safety=a.risks-b.risks||a.exposed-b.exposed
   const direct=b.direct-a.direct,all=b.countered-a.countered
-  if(fit)return direct||all||safety||b.score-a.score||b.fit-a.fit||
-    (a.solo&&b.solo?compareSolo(a.solo,b.solo,false):0)
   if(a.solo&&b.solo){
     const priority=(!aggressive&&safety)||compareSolo(a.solo,b.solo,aggressive)
     if(priority)return priority

@@ -1,0 +1,1677 @@
+{
+  "from": "1.0.0",
+  "to": "1.0.0c HF5",
+  "sources": {
+    "previous": [
+      "https://vaal.tools/mechanics/conquerors-of-wraeclast/",
+      "https://poe2db.tw/us/Conquerors_of_Wraeclast_league",
+      "https://pathofexile2.th.gl/guides/all-army-troops"
+    ],
+    "current": "https://poe2db.tw/us/Conquerors_of_Wraeclast_league"
+  },
+  "changes": [
+    {
+      "name": "Cultist Archer",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 175,
+            "Bastion": 67
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Base stats cross-checked"
+        }
+      }
+    },
+    {
+      "name": "Cultist Soothsayer",
+      "diff": {
+        "life": {
+          "from": 112,
+          "to": 128
+        },
+        "damage": {
+          "from": 28,
+          "to": 32
+        },
+        "cost": {
+          "from": null,
+          "to": {
+            "Bastion": 37
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Review"
+        },
+        "conflicts": {
+          "from": [
+            "PoE2DB · Life = 128",
+            "PoE2DB · Damage = 32",
+            "PoE2DB · traits = Allied Troops in front are Invigorated"
+          ],
+          "to": [
+            "PoE2DB · Life = 128",
+            "PoE2DB · Damage = 32",
+            "PoE2DB · traits = Allied Troops in front are Invigorated",
+            "Prior snapshot · 112 Life, 28 Damage"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Cultist Witch",
+      "diff": {
+        "life": {
+          "from": 80,
+          "to": 96
+        },
+        "damage": {
+          "from": 20,
+          "to": 24
+        },
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 150,
+            "Bastion": 63
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Review"
+        },
+        "conflicts": {
+          "from": [
+            "PoE2DB · Life = 96",
+            "PoE2DB · Damage = 24",
+            "PoE2DB · traits = not listed"
+          ],
+          "to": [
+            "PoE2DB · Life = 96",
+            "PoE2DB · Damage = 24",
+            "PoE2DB · traits = not listed",
+            "Prior snapshot · 80 Life, 20 Damage"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Druidic Spriggans",
+      "diff": {
+        "life": {
+          "from": 288,
+          "to": 192
+        },
+        "damage": {
+          "from": 23,
+          "to": 35
+        },
+        "cost": {
+          "from": null,
+          "to": {
+            "Bastion": 29
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Review"
+        },
+        "conflicts": {
+          "from": [
+            "PoE2DB · Life = 192",
+            "PoE2DB · Damage = 35",
+            "PoE2DB · traits = not listed"
+          ],
+          "to": [
+            "PoE2DB · Life = 192",
+            "PoE2DB · Damage = 35",
+            "PoE2DB · traits = not listed",
+            "Prior snapshot · 288 Life, 23 Damage"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Ezomyte Champion",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {
+            "Bastion": 44
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Base stats cross-checked"
+        }
+      }
+    },
+    {
+      "name": "Ezomyte Cleaver",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 150,
+            "Bastion": 57
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Base stats cross-checked"
+        }
+      }
+    },
+    {
+      "name": "Ezomyte Longbowman",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {
+            "Bastion": 50
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Review"
+        }
+      }
+    },
+    {
+      "name": "Ezomyte Sharpshooter",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 100,
+            "Bastion": 41
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Base stats cross-checked"
+        }
+      }
+    },
+    {
+      "name": "Ezomyte Soldier",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 100,
+            "Bastion": 38
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Base stats cross-checked"
+        }
+      }
+    },
+    {
+      "name": "Hedge Knight",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 200,
+            "Bastion": 78
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Review"
+        }
+      }
+    },
+    {
+      "name": "Iron Pyromancer",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {
+            "Bastion": 46
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Base stats cross-checked"
+        }
+      }
+    },
+    {
+      "name": "Iron Thaumaturgist",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 200,
+            "Bastion": 83
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Base stats cross-checked"
+        }
+      }
+    },
+    {
+      "name": "Royal Knight",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {
+            "Bastion": 45
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Review"
+        }
+      }
+    },
+    {
+      "name": "Seraph of Blind Devotion",
+      "diff": {
+        "life": {
+          "from": 7392,
+          "to": 9000
+        },
+        "damage": {
+          "from": 144,
+          "to": 200
+        },
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 1000,
+            "Bastion": 389
+          }
+        },
+        "traits": {
+          "from": [
+            {
+              "name": "Rebirth",
+              "text": "Adjacent Allied Troops are reborn once",
+              "effect": {
+                "adjacent": "rebirth",
+                "amount": null
+              }
+            }
+          ],
+          "to": [
+            {
+              "name": "Enduring",
+              "text": "Adjacent allies have Endurance (PoE2DB)",
+              "effect": {
+                "adjacentLife": 0.5
+              }
+            }
+          ]
+        },
+        "confidence": {
+          "from": null,
+          "to": "Review"
+        },
+        "conflicts": {
+          "from": [
+            "PoE2DB · Life = 9000",
+            "PoE2DB · Damage = 200",
+            "PoE2DB · traits = Adjacent Allied Troops have Endurance"
+          ],
+          "to": [
+            "PoE2DB · Life = 9000",
+            "PoE2DB · Damage = 200",
+            "PoE2DB · traits = Adjacent Allied Troops have Endurance",
+            "Prior snapshot · 7392 Life, 144 Damage"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Skeleton Spriggan",
+      "diff": {
+        "life": {
+          "from": 240,
+          "to": 192
+        },
+        "damage": {
+          "from": 15,
+          "to": 23
+        },
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 150,
+            "Bastion": 62
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Review"
+        },
+        "conflicts": {
+          "from": [
+            "PoE2DB · Life = 192",
+            "PoE2DB · Damage = 23",
+            "PoE2DB · traits = not listed"
+          ],
+          "to": [
+            "PoE2DB · Life = 192",
+            "PoE2DB · Damage = 23",
+            "PoE2DB · traits = not listed",
+            "Prior snapshot · 240 Life, 15 Damage"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Bewitching Serpent",
+      "diff": {
+        "life": {
+          "from": 1376,
+          "to": 1360
+        },
+        "damage": {
+          "from": 82,
+          "to": 70
+        },
+        "cost": {
+          "from": null,
+          "to": {
+            "Bastion": 53
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Review"
+        },
+        "conflicts": {
+          "from": [
+            "PoE2DB · Life = 1360",
+            "PoE2DB · Damage = 70"
+          ],
+          "to": [
+            "PoE2DB · Life = 1360",
+            "PoE2DB · Damage = 70",
+            "Prior snapshot · 1376 Life, 82 Damage"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Chained Chimera",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 775,
+            "Bastion": 310
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Base stats cross-checked"
+        }
+      }
+    },
+    {
+      "name": "Faridun Butcher",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {
+            "Bastion": 69
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Base stats cross-checked"
+        }
+      }
+    },
+    {
+      "name": "Faridun Corpse Strider",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {
+            "Bastion": 167
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Base stats cross-checked"
+        }
+      }
+    },
+    {
+      "name": "Faridun Heavy Infantry",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {
+            "Bastion": 22
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Base stats cross-checked"
+        }
+      }
+    },
+    {
+      "name": "Faridun Impaler",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {
+            "Bastion": 62
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Base stats cross-checked"
+        }
+      }
+    },
+    {
+      "name": "Faridun Javelineer",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 125,
+            "Bastion": 54
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Base stats cross-checked"
+        }
+      }
+    },
+    {
+      "name": "Faridun Plaguebringer",
+      "diff": {
+        "life": {
+          "from": 112,
+          "to": 144
+        },
+        "damage": {
+          "from": 14,
+          "to": 18
+        },
+        "cost": {
+          "from": null,
+          "to": {
+            "Bastion": 36
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Review"
+        },
+        "conflicts": {
+          "from": [
+            "PoE2DB · Life = 144",
+            "PoE2DB · Damage = 18",
+            "PoE2DB · traits = Dazes distant Enemy Troops, preventing them from taking actions, Uses Unholy Magic"
+          ],
+          "to": [
+            "PoE2DB · Life = 144",
+            "PoE2DB · Damage = 18",
+            "PoE2DB · traits = Dazes distant Enemy Troops, preventing them from taking actions, Uses Unholy Magic",
+            "Prior snapshot · 112 Life, 14 Damage"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Faridun Spearwoman",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 125,
+            "Bastion": 49
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Base stats cross-checked"
+        }
+      }
+    },
+    {
+      "name": "Faridun Swordsman",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 150,
+            "Bastion": 61
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Base stats cross-checked"
+        }
+      }
+    },
+    {
+      "name": "Faridun Tormentor",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 175,
+            "Bastion": 70
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Base stats cross-checked"
+        }
+      }
+    },
+    {
+      "name": "Serpent Clan",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 150,
+            "Bastion": 57
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Base stats cross-checked"
+        }
+      }
+    },
+    {
+      "name": "Ancestral Channeler",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 200,
+            "Bastion": 82
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Base stats cross-checked"
+        }
+      }
+    },
+    {
+      "name": "Ancestral Guide",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {}
+        },
+        "confidence": {
+          "from": null,
+          "to": "Base stats cross-checked"
+        }
+      }
+    },
+    {
+      "name": "Ancestral Hornbearer",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 175,
+            "Bastion": 72
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Base stats cross-checked"
+        }
+      }
+    },
+    {
+      "name": "Ancestral Warrior",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 225,
+            "Bastion": 91
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Base stats cross-checked"
+        }
+      }
+    },
+    {
+      "name": "Blackbark Demolisher",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {}
+        },
+        "confidence": {
+          "from": null,
+          "to": "Base stats cross-checked"
+        }
+      }
+    },
+    {
+      "name": "Honoured Warmaster",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {}
+        },
+        "confidence": {
+          "from": null,
+          "to": "Base stats cross-checked"
+        }
+      }
+    },
+    {
+      "name": "Jade Spearwoman",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {}
+        },
+        "confidence": {
+          "from": null,
+          "to": "Base stats cross-checked"
+        }
+      }
+    },
+    {
+      "name": "Jade Warrior",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {}
+        },
+        "confidence": {
+          "from": null,
+          "to": "Base stats cross-checked"
+        }
+      }
+    },
+    {
+      "name": "Karui Warrior",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 150,
+            "Bastion": 60
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Base stats cross-checked"
+        }
+      }
+    },
+    {
+      "name": "Ngamahu Devastator",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {}
+        },
+        "confidence": {
+          "from": null,
+          "to": "Base stats cross-checked"
+        }
+      }
+    },
+    {
+      "name": "Ngamahu Ravager",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {}
+        },
+        "confidence": {
+          "from": null,
+          "to": "Base stats cross-checked"
+        }
+      }
+    },
+    {
+      "name": "Primal Spirit",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 250,
+            "Bastion": 99
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Base stats cross-checked"
+        }
+      }
+    },
+    {
+      "name": "Spearfisher",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 175,
+            "Bastion": 71
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Base stats cross-checked"
+        }
+      }
+    },
+    {
+      "name": "Tasalio Trawler",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 175,
+            "Bastion": 69
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Base stats cross-checked"
+        }
+      }
+    },
+    {
+      "name": "Azak Mauler",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 275
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Base stats cross-checked"
+        }
+      }
+    },
+    {
+      "name": "Azak Shaman",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 175
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Base stats cross-checked"
+        }
+      }
+    },
+    {
+      "name": "Azak Spearfighter",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 175
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Base stats cross-checked"
+        }
+      }
+    },
+    {
+      "name": "Azak Throatcutter",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 75
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Base stats cross-checked"
+        }
+      }
+    },
+    {
+      "name": "Drudge Osseodon",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 300
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Base stats cross-checked"
+        }
+      }
+    },
+    {
+      "name": "Elephant Tortoise",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 800
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Base stats cross-checked"
+        }
+      }
+    },
+    {
+      "name": "Faithful Archer",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {}
+        },
+        "confidence": {
+          "from": null,
+          "to": "Base stats cross-checked"
+        }
+      }
+    },
+    {
+      "name": "Feral Kin",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 50
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Base stats cross-checked"
+        }
+      }
+    },
+    {
+      "name": "Gargoyle Demon",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 200
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Base stats cross-checked"
+        }
+      }
+    },
+    {
+      "name": "Gemling Shieldbearer",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 275
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Base stats cross-checked"
+        }
+      }
+    },
+    {
+      "name": "Gemling Sniper",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 225
+          }
+        },
+        "targetsRear": {
+          "from": true,
+          "to": false
+        },
+        "confidence": {
+          "from": null,
+          "to": "Review"
+        },
+        "conflicts": {
+          "from": [],
+          "to": [
+            "Rear targeting appears only in the description. Excluded until confirmed."
+          ]
+        }
+      }
+    },
+    {
+      "name": "Lost Men Brute",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 150
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Base stats cross-checked"
+        }
+      }
+    },
+    {
+      "name": "Lost Men Zealot",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 175
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Base stats cross-checked"
+        }
+      }
+    },
+    {
+      "name": "Quadrilla",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 250
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Base stats cross-checked"
+        }
+      }
+    },
+    {
+      "name": "Righteous Axewielder",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {}
+        },
+        "confidence": {
+          "from": null,
+          "to": "Base stats cross-checked"
+        }
+      }
+    },
+    {
+      "name": "Shaman Kin",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 125
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Base stats cross-checked"
+        }
+      }
+    },
+    {
+      "name": "Skulking Ghoul",
+      "diff": {
+        "life": {
+          "from": 56,
+          "to": 144
+        },
+        "damage": {
+          "from": 3,
+          "to": 8
+        },
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 25
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Review"
+        },
+        "conflicts": {
+          "from": [
+            "PoE2DB · Life = 144",
+            "PoE2DB · Damage = 8",
+            "PoE2DB · traits = 20% more Damage and Life for each other Vampiric army placement"
+          ],
+          "to": [
+            "PoE2DB · Life = 144",
+            "PoE2DB · Damage = 8",
+            "PoE2DB · traits = 20% more Damage and Life for each other Vampiric army placement",
+            "Prior snapshot · 56 Life, 3 Damage"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Spined Necromancer",
+      "diff": {
+        "life": {
+          "from": 544,
+          "to": 672
+        },
+        "damage": {
+          "from": 33,
+          "to": 54
+        },
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 150,
+            "Bastion": 78
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Review"
+        },
+        "conflicts": {
+          "from": [
+            "PoE2DB · Life = 672",
+            "PoE2DB · Damage = 54",
+            "PoE2DB · traits = Uses Unholy Magic"
+          ],
+          "to": [
+            "PoE2DB · Life = 672",
+            "PoE2DB · Damage = 54",
+            "PoE2DB · traits = Uses Unholy Magic",
+            "Prior snapshot · 544 Life, 33 Damage"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Subdued Behemoth",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 450
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Base stats cross-checked"
+        }
+      }
+    },
+    {
+      "name": "Twilight Order Officer",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {}
+        },
+        "confidence": {
+          "from": null,
+          "to": "Review"
+        }
+      }
+    },
+    {
+      "name": "Twilight Order Priest",
+      "diff": {
+        "life": {
+          "from": 352,
+          "to": 1168
+        },
+        "cost": {
+          "from": null,
+          "to": {}
+        },
+        "confidence": {
+          "from": null,
+          "to": "Review"
+        },
+        "conflicts": {
+          "from": [
+            "PoE2DB · Life = 1168",
+            "PoE2DB · traits = not listed"
+          ],
+          "to": [
+            "PoE2DB · Life = 1168",
+            "PoE2DB · traits = not listed",
+            "Prior snapshot · 352 Life, 17 Damage"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Twilight Order Soldier",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {}
+        },
+        "confidence": {
+          "from": null,
+          "to": "Base stats cross-checked"
+        }
+      }
+    },
+    {
+      "name": "Wardrum Kin",
+      "diff": {
+        "damage": {
+          "from": 2,
+          "to": 8
+        },
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 225
+          }
+        },
+        "traits": {
+          "from": [
+            {
+              "name": "Motivating",
+              "text": "Aligned Allied Troops gain Damage equal to this Troop's Damage",
+              "effect": null
+            }
+          ],
+          "to": [
+            {
+              "name": "Inspiring",
+              "text": "Aligned allies are Inspired (PoE2DB and TH.GL)",
+              "effect": {
+                "aligned": "inspired",
+                "moreDamage": 0.5
+              }
+            }
+          ]
+        },
+        "confidence": {
+          "from": null,
+          "to": "Review"
+        },
+        "conflicts": {
+          "from": [
+            "PoE2DB · Damage = 8",
+            "PoE2DB · traits = Aligned Allied Troops are Inspired",
+            "TH.GL · Inspiring instead of Motivating"
+          ],
+          "to": [
+            "PoE2DB · Damage = 8",
+            "PoE2DB · traits = Aligned Allied Troops are Inspired",
+            "TH.GL · Inspiring instead of Motivating",
+            "Prior snapshot · 144 Life, 2 Damage"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Blood Army",
+      "diff": {
+        "life": {
+          "from": 1048,
+          "to": 2304
+        },
+        "damage": {
+          "from": 74,
+          "to": 103
+        },
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 350
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Review"
+        },
+        "conflicts": {
+          "from": [
+            "PoE2DB · Life = 2304",
+            "PoE2DB · Damage = 103",
+            "PoE2DB · traits = 20% more Damage and Life for each other Vampiric army placement"
+          ],
+          "to": [
+            "PoE2DB · Life = 2304",
+            "PoE2DB · Damage = 103",
+            "PoE2DB · traits = 20% more Damage and Life for each other Vampiric army placement",
+            "Prior snapshot · 1048 Life, 74 Damage"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Blood Horde",
+      "diff": {
+        "life": {
+          "from": 488,
+          "to": 1392
+        },
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 175
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Review"
+        },
+        "conflicts": {
+          "from": [
+            "PoE2DB · Life = 1392",
+            "PoE2DB · traits = 20% more Damage and Life for each other Vampiric army placement"
+          ],
+          "to": [
+            "PoE2DB · Life = 1392",
+            "PoE2DB · traits = 20% more Damage and Life for each other Vampiric army placement",
+            "Prior snapshot · 488 Life, 44 Damage"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Bloodbound Archer",
+      "diff": {
+        "life": {
+          "from": 200,
+          "to": 160
+        },
+        "damage": {
+          "from": 25,
+          "to": 40
+        },
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 325
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Review"
+        },
+        "conflicts": {
+          "from": [
+            "PoE2DB · Life = 160",
+            "PoE2DB · Damage = 40",
+            "PoE2DB · traits = 20% more Damage and Life for each other Vampiric army placement, Aligned Enemy Troops are Siphoned"
+          ],
+          "to": [
+            "PoE2DB · Life = 160",
+            "PoE2DB · Damage = 40",
+            "PoE2DB · traits = 20% more Damage and Life for each other Vampiric army placement, Aligned Enemy Troops are Siphoned",
+            "Prior snapshot · 200 Life, 25 Damage"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Bloodbound Axewielder",
+      "diff": {
+        "life": {
+          "from": 1640,
+          "to": 1616
+        },
+        "damage": {
+          "from": 35,
+          "to": 280
+        },
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 325
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Review"
+        },
+        "conflicts": {
+          "from": [
+            "PoE2DB · Life = 1616",
+            "PoE2DB · Damage = 280",
+            "PoE2DB · traits = 20% more Damage and Life for each other Vampiric army placement, Dies at the end of battle"
+          ],
+          "to": [
+            "PoE2DB · Life = 1616",
+            "PoE2DB · Damage = 280",
+            "PoE2DB · traits = 20% more Damage and Life for each other Vampiric army placement, Dies at the end of battle",
+            "Prior snapshot · 1640 Life, 35 Damage"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Bloodbound Officer",
+      "diff": {
+        "life": {
+          "from": 984,
+          "to": 1664
+        },
+        "damage": {
+          "from": 42,
+          "to": 48
+        },
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 250
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Review"
+        },
+        "conflicts": {
+          "from": [
+            "PoE2DB · Life = 1664",
+            "PoE2DB · Damage = 48",
+            "PoE2DB · traits = 20% more Damage and Life for each other Vampiric army placement, Adjacent Allied Troops have Endurance"
+          ],
+          "to": [
+            "PoE2DB · Life = 1664",
+            "PoE2DB · Damage = 48",
+            "PoE2DB · traits = 20% more Damage and Life for each other Vampiric army placement, Adjacent Allied Troops have Endurance",
+            "Prior snapshot · 984 Life, 42 Damage"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Bloodbound Priest",
+      "diff": {
+        "life": {
+          "from": 272,
+          "to": 2160
+        },
+        "damage": {
+          "from": 12,
+          "to": 40
+        },
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 375
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Review"
+        },
+        "conflicts": {
+          "from": [
+            "PoE2DB · Life = 2160",
+            "PoE2DB · Damage = 40",
+            "PoE2DB · traits = 20% more Damage and Life for each other Vampiric army placement"
+          ],
+          "to": [
+            "PoE2DB · Life = 2160",
+            "PoE2DB · Damage = 40",
+            "PoE2DB · traits = 20% more Damage and Life for each other Vampiric army placement",
+            "Prior snapshot · 272 Life, 12 Damage"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Bloodbound Retinue",
+      "diff": {
+        "life": {
+          "from": 1000,
+          "to": 2800
+        },
+        "damage": {
+          "from": 50,
+          "to": 100
+        },
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 375
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Review"
+        },
+        "conflicts": {
+          "from": [
+            "PoE2DB · Life = 2800",
+            "PoE2DB · Damage = 100",
+            "PoE2DB · traits = 20% more Damage and Life for each other Vampiric army placement, Adjacent Allied Troops have Endurance"
+          ],
+          "to": [
+            "PoE2DB · Life = 2800",
+            "PoE2DB · Damage = 100",
+            "PoE2DB · traits = 20% more Damage and Life for each other Vampiric army placement, Adjacent Allied Troops have Endurance",
+            "Prior snapshot · 1000 Life, 50 Damage"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Bloodbound Soldier",
+      "diff": {
+        "life": {
+          "from": 443,
+          "to": 918
+        },
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 150
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Review"
+        },
+        "conflicts": {
+          "from": [
+            "PoE2DB · Life = 918",
+            "PoE2DB · traits = 20% more Damage and Life for each other Vampiric army placement, 75% less Damage taken from Enemy Ranged Damage"
+          ],
+          "to": [
+            "PoE2DB · Life = 918",
+            "PoE2DB · traits = 20% more Damage and Life for each other Vampiric army placement, 75% less Damage taken from Enemy Ranged Damage",
+            "Prior snapshot · 443 Life, 32 Damage"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Execratus Poleaxe",
+      "diff": {
+        "life": {
+          "from": 296,
+          "to": 328
+        },
+        "damage": {
+          "from": 23,
+          "to": 21
+        },
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 175
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Review"
+        },
+        "conflicts": {
+          "from": [
+            "PoE2DB · Life = 328",
+            "PoE2DB · Damage = 21",
+            "PoE2DB · traits = 20% more Damage and Life for each other Vampiric army placement, Not removed from army on death"
+          ],
+          "to": [
+            "PoE2DB · Life = 328",
+            "PoE2DB · Damage = 21",
+            "PoE2DB · traits = 20% more Damage and Life for each other Vampiric army placement, Not removed from army on death",
+            "Prior snapshot · 296 Life, 23 Damage"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Sanguar Chimera",
+      "diff": {
+        "life": {
+          "from": 2560,
+          "to": 3600
+        },
+        "damage": {
+          "from": 95,
+          "to": 125
+        },
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 900
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Review"
+        },
+        "conflicts": {
+          "from": [
+            "PoE2DB · Life = 3600",
+            "PoE2DB · Damage = 125",
+            "PoE2DB · traits = 20% more Damage and Life for each other Vampiric army placement, 100% more Damage and Life if there are no Adjacent Allied Troops"
+          ],
+          "to": [
+            "PoE2DB · Life = 3600",
+            "PoE2DB · Damage = 125",
+            "PoE2DB · traits = 20% more Damage and Life for each other Vampiric army placement, 100% more Damage and Life if there are no Adjacent Allied Troops",
+            "Prior snapshot · 2560 Life, 95 Damage"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Winged Horror",
+      "diff": {
+        "life": {
+          "from": 104,
+          "to": 64
+        },
+        "damage": {
+          "from": 9,
+          "to": 16
+        },
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 100
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Review"
+        },
+        "conflicts": {
+          "from": [
+            "PoE2DB · Life = 64",
+            "PoE2DB · Damage = 16",
+            "PoE2DB · traits = 20% more Damage and Life for each other Vampiric army placement, Deals 100% more Damage to Troops Vulnerable to Lightning. Deals 50% less Damage to Troops Resistant to Lightning"
+          ],
+          "to": [
+            "PoE2DB · Life = 64",
+            "PoE2DB · Damage = 16",
+            "PoE2DB · traits = 20% more Damage and Life for each other Vampiric army placement, Deals 100% more Damage to Troops Vulnerable to Lightning. Deals 50% less Damage to Troops Resistant to Lightning",
+            "Prior snapshot · 104 Life, 9 Damage"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Wyvern Bat",
+      "diff": {
+        "life": {
+          "from": 1560,
+          "to": 2816
+        },
+        "damage": {
+          "from": 80,
+          "to": 87
+        },
+        "cost": {
+          "from": null,
+          "to": {
+            "Atlas": 625
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Review"
+        },
+        "conflicts": {
+          "from": [
+            "PoE2DB · Life = 2816",
+            "PoE2DB · Damage = 87",
+            "PoE2DB · traits = 20% more Damage and Life for each other Vampiric army placement, Dazes close Enemy Troops, preventing them from taking actions"
+          ],
+          "to": [
+            "PoE2DB · Life = 2816",
+            "PoE2DB · Damage = 87",
+            "PoE2DB · traits = 20% more Damage and Life for each other Vampiric army placement, Dazes close Enemy Troops, preventing them from taking actions",
+            "Prior snapshot · 1560 Life, 80 Damage"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Adventurer",
+      "diff": {
+        "cost": {
+          "from": null,
+          "to": {
+            "Bastion": 34
+          }
+        },
+        "confidence": {
+          "from": null,
+          "to": "Base stats cross-checked"
+        }
+      }
+    }
+  ]
+}

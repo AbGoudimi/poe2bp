@@ -25,7 +25,7 @@ nav a{height:100%;border-bottom:2px solid transparent;gap:9px;color:#b9b8b7;font
 nav a.active{color:var(--gold);border-color:var(--gold)}
 nav small{font-size:12px;background:#292a2e;padding:1px 7px;border-radius:5px}
 .hero{justify-content:space-between;min-height:147px;gap:18px;position:relative;isolation:isolate}
-.hero:before{content:"";position:absolute;inset:0 -3.6% -72px;z-index:-1;background:linear-gradient(90deg,#141416 10%,transparent 60%,#101114d9),linear-gradient(0deg,var(--bg),#10111444 85%),url("samples/776f2327.png") no-repeat 25% 12%;background-size:auto,auto,1950px auto;filter:saturate(.65);opacity:.45;pointer-events:none}
+.hero:before{content:"";position:absolute;inset:0 -3.6% -72px;z-index:-1;background:linear-gradient(90deg,#141416 10%,transparent 60%,#101114d9),linear-gradient(0deg,var(--bg),#10111444 85%),radial-gradient(ellipse at 60% 20%,#86674366,transparent 60%);filter:saturate(.65);opacity:.45;pointer-events:none}
 .league{color:var(--gold);text-transform:uppercase;font-size:11px;letter-spacing:2.3px;font-weight:650;display:flex;align-items:center;gap:10px;margin-bottom:9px}
 .league i,.empty i{display:inline-block;width:9px;height:9px;transform:rotate(45deg);border:1px solid currentColor;box-shadow:inset 0 0 0 2px #1c1a19;background:currentColor;margin-left:2px}
 h1,h2{font:normal 44px/1.1 Georgia,serif;letter-spacing:-1.3px}

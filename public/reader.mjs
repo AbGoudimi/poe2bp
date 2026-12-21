@@ -25,7 +25,10 @@ export function registerPortrait(ref,id,pic,src){
   const referenceFeatures=[6,11].flatMap(x=>[6,16,22,35].map(y=>patch(pic,x,y,112,66,1,3)))
   // Some cards use a tighter crop of the artwork, aligned to the left edge.
   referenceFeatures.push(patch(pic,0,22,112,66,1.15,3))
-  ref.portraits[id]={src,referenceFeatures}
+  // On zoomed-out cards (e.g. Gemling Sniper) the reference only covers
+  // the middle of the card. Match the shared area without sampling outside it.
+  const centerFeature=patch(pic,4,23,81,66,1.38,3)
+  ref.portraits[id]={src,referenceFeatures,centerFeature}
 }
 function glyphs(pic,x,y,w,h,s=1,threshold=130) {
   const runs=[]
@@ -198,8 +201,13 @@ function centers(pic,allowCompact=false) {
 }
 function readCard(p,ref,x,y,s,kind='reserve') {
   const f=portrait(p,x,y,s)
+  const center=patch(p,x-41*s,y-82*s,81,66,s,3)
   const matches=Object.entries(ref.portraits).map(([id,t])=>{
-    const cost=t.referenceFeatures?Math.min(...t.referenceFeatures.map(feature=>distance(f,feature))):distance(f,t.feature)
+    let cost=t.referenceFeatures?Math.min(...t.referenceFeatures.map(feature=>distance(f,feature))):distance(f,t.feature)
+    if(t.centerFeature){
+      const partial=distance(center,t.centerFeature)
+      if(partial<24)cost=Math.min(cost,partial)
+    }
     return [+id,cost]
   }).sort((a,b)=>a[1]-b[1])
   const scan=t=>digitsAt(p,x,y,s,t)
@@ -211,12 +219,31 @@ function readCard(p,ref,x,y,s,kind='reserve') {
   }
   const n=kind==='army'?number(countGlyphs,ref.digits):readNumber(countGlyphs,ref.digits,scan)
   const unsure=!!ref.portraits[matches[0][0]].referenceFeatures||matches[0][1]>24||matches[1][1]-matches[0][1]<6
-  return {id:matches[0][0],count:n.value,review:unsure||n.uncertain||!n.value,
+  // Compare the card border to confirmed examples for the same troop.
+  // Keep suggestions provisional because badges can move with UI scale.
+  const border=[-54,36].flatMap(dx=>patch(p,x+dx*s,y-85*s,18,66,s,6))
+  const signature=border.map(v=>Math.round(v/16).toString(16).slice(-1)).join('')
+  return {id:matches[0][0],signature,alternatives:matches.slice(1,3).map(m=>m[0]),count:n.value,review:unsure||n.uncertain||!n.value,
     issue:[unsure?'Portrait':'',n.uncertain||!n.value?'Count':''].filter(Boolean).join(' & '),x,y,s}
+}
+// When the reserve list scrolls under its header, count plaques can remain
+// visible even after most of the artwork has disappeared. Look for the
+// bright horizontal frame above the portrait, allowing for scale rounding.
+function hasReserveFrame(pic,{x,y},s){
+  const top=Math.round(y-89*s)
+  for(let row=Math.max(0,top-2);row<=top+2;row++){
+    let hits=0
+    for(let dx=-50;dx<=50;dx+=5){
+      const edge=red(pic,x+dx*s,row)
+      if(edge>85&&edge-red(pic,x+dx*s,row-2)>55)hits++
+    }
+    if(hits>=16)return true
+  }
+  return false
 }
 export function readReserve(pic,ref) {
   const {points,s}=centers(pic,true)
-  const cards=points.filter(a=>a.y>82*s&&a.y+9*s<pic.height&&points.some(b=>{
+  const cards=points.filter(a=>a.y>82*s&&a.y+9*s<pic.height&&hasReserveFrame(pic,a,s)&&points.some(b=>{
     const dx=Math.abs(a.x-b.x)/s/135,dy=Math.abs(a.y-b.y)/s/117
     return a!==b&&dx+dy>.9&&dx<3.1&&Math.abs(dx-Math.round(dx))<.03&&Math.abs(dy-Math.round(dy))<.03
   })).map(a=>readCard(pic,ref,a.x,a.y,s))

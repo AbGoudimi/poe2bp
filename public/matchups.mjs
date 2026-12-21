@@ -1,8 +1,9 @@
+import {identity,powerOf,usable} from './rules.mjs'
 // Base pair interactions shared by the planner and enemy codex. Separate
 // attacker and defender effects so a vulnerability never hides a counter-risk.
 export function prepare(c,units,traits=true) {
   if(!c?.id||!c.count)return null
-  const u=units[c.id]
+  const base=units[c.id],u=c.rank?{...base,power:powerOf(c,base)}:base
   const effects=traits?u.traits.map(t=>t.effect).filter(Boolean):[]
   const element=effects.find(e=>e.element)
   const unholy=traits&&u.traits.some(t=>t.name==='Unholy Magic')
@@ -75,8 +76,8 @@ export function uniqueReserves(reserves){
   const seen=new Set()
   return reserves.filter(c=>{
     if(!c?.id)return true
-    if(seen.has(c.id))return false
-    seen.add(c.id)
+    if(seen.has(identity(c)))return false
+    seen.add(identity(c))
     return true
   })
 }
@@ -85,7 +86,7 @@ export function counters(enemyId,reserves,units,limit=null){
   const enemy=prepare({id:enemyId,count:1},units)
   const rows=[]
   for(const c of uniqueReserves(reserves)){
-    if(!c||c.review||!units[c.id]||!Number.isSafeInteger(c.count)||c.count<=0)continue
+    if(!c||c.review||!units[c.id]||!Number.isSafeInteger(c.count)||usable(c)<=0)continue
     const ally=prepare(c,units),attack=combatLog(),defend=combatLog()
     const out=hit(ally,enemy,false,0,attack)
     const incoming=hit(enemy,ally,false,0,defend)
@@ -94,7 +95,7 @@ export function counters(enemyId,reserves,units,limit=null){
     const options=tactical(ally,enemy)
     const tactics=options.map(t=>t.reason)
     if(ally.unholy&&ally.element&&enemy.effects.some(e=>e.unholyImmune))risks.push('Unholy immunity may affect part of this attack')
-    const count=Math.min(c.count,c.cap??Infinity,limit??Infinity,ally.u.stackLimit??Infinity)
+    const count=Math.min(usable(c),c.cap??Infinity,limit??Infinity,ally.u.stackLimit??Infinity)
     const hits=ally.effects.find(e=>e.hits)?.hits??1
     const damage=count*ally.u.damage*hits*out
     const life=count*ally.u.life
@@ -104,7 +105,7 @@ export function counters(enemyId,reserves,units,limit=null){
     const kind=risky?(benefits.length||tactics.length?'trade':'weak'):
       benefits.length?'direct':tactics.length?'tactical':'neutral'
     if(bypass)tactics.push('Melee bypasses ranged block')
-    rows.push({id:c.id,count,available:c.count,kind,out,incoming,benefits,risks,tactics,options,
+    rows.push({id:c.id,rank:c.rank,count,available:c.count,kind,out,incoming,benefits,risks,tactics,options,
       advantage,damage,life,strength:Math.sqrt(damage*life)/Math.sqrt(incoming||1)})
   }
   const order={direct:0,tactical:1,trade:2,neutral:3,weak:4}
