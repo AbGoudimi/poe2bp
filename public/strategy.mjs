@@ -1,4 +1,4 @@
-import {counters} from './matchups.mjs'
+import {counters,targetSlot} from './matchups.mjs'
 
 // Friendly tray order is I 1–4 then II 1–4. Reversing the opponent's
 // columns never changes which tray slot the siege occupies.
@@ -63,8 +63,7 @@ export function coverage(army,enemies,details=false){
       risks++
       if(info.pairs.some(p=>{
         if(p.kind!=='trade'&&p.kind!=='weak')return false
-        const rear=enemies[p.index].backLine&&army[col+4]
-        return i===(rear||!army[col]?col+4:col)
+        return i===targetSlot(enemies[p.index],army,col)
       }))exposed++
     }
     if(details){

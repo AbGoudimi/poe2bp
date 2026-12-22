@@ -14,6 +14,14 @@ export function prepare(c,units,traits=true) {
     backLine:traits&&(effects.some(e=>e.backLine)||u.targetsRear)}
 }
 
+// A ranged stack behind a living front is screened even from distant
+// targeting. Keep explicit rear targeting for an exposed melee rear.
+export function targetSlot(attacker,army,col){
+  const rear=army[col+4]
+  if(army[col]&&!(attacker.backLine&&rear&&!rear.ranged))return col
+  return rear?col+4:-1
+}
+
 export function hit(a,b,breakBlock=false,spirit=0,log=null){
   let mult=1
   for(const e of a.effects){

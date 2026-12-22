@@ -76,7 +76,8 @@ test('Safe fixes the 787% Watchtower lane without transferring the danger to ano
   const reserves=[c(36,70),c(28,54),c(16,11),c(9,215),c(18,21),c(8,288),c(26,9),c(27,12)]
   const scenario={board,reserves,required:932}
   const original=evaluate(reserves,board,u)
-  assert.equal(Math.ceil(original.lanes[2].load*100),787)
+  // The old 787% estimate kept defeated enemies attacking through the whole fight.
+  assert.ok(original.lanes[2].load>7)
   for(const reverse of [false,true]){
     const result=plan({...scenario,reverse},u)
     assert.equal(result.minRisks,0)
@@ -98,6 +99,7 @@ test('Safe accounts for a lethal opening volley even on a very fast clear',()=>{
   for(const [id,life,damage] of [[9,10,1000],[8,100,1],[36,100,2],[49,10,20]]){
     Object.assign(units[id],{life,damage})
   }
+  units[9].tags=['Ranged'] // Both alternatives start at the same time.
   const board=[null,null,null,null,c(49,1),null,null,null]
   const pins=[null,null,null,null,c(36,1)]
   const reserves=[c(9,1),c(8,1),pins[4]]
@@ -151,6 +153,73 @@ test('castle reserves, prices by patch, upgrade paths and map owner rewards',()=
   assert.match(mission('Fortified Gate',true),/siege icon/)
 })
 import {simulate} from '../public/planner.mjs'
+function timingFixture(){
+  const units=structuredClone(u)
+  for(const id of [8,9,36,49]){
+    Object.assign(units[id],{traits:[],life:100,damage:20,power:4,targetsRear:false})
+  }
+  const lane=(front,rear)=>[front||null,null,null,null,rear||null,null,null,null]
+  const enemy=(front,rear)=>lane(rear,front)
+  return {units,lane,enemy}
+}
+test('identical ranged troops fire before melee on either side and can clear before contact',()=>{
+  const {units,lane,enemy}=timingFixture()
+  const ranged=lane(c(8,10)),melee=lane(c(9,10))
+  const threat=enemy(c(36,10)),archers=enemy(c(49,10))
+  const measure=(a,b)=>evaluate(a,b,units).lanes[0]
+  assert.equal(measure(ranged,threat).attacks[0].start,0)
+  assert.equal(measure(melee,threat).attacks[0].start,.5)
+  assert.equal(measure(melee,threat).time,5.5)
+  assert.equal(measure(melee,threat).load,1)
+  assert.equal(measure(ranged,threat).load,.9)
+  assert.equal(measure(melee,archers).load,1.1)
+  assert.equal(measure(melee,enemy(null,c(49,10))).time,5.75)
+  assert.equal(measure(lane(null,c(9,10)),enemy(null,c(49,10))).time,6)
+  const fast=lane(c(8,200))
+  assert.equal(measure(fast,threat).opening,0)
+  assert.equal(simulate(fast,threat,units).friendly[0],200)
+  assert.equal(simulate(melee,enemy(c(49,200)),units).enemy[0],200)
+})
+test('both survival modes pair a pinned front with immediate ranged fire over equal rear melee',()=>{
+  const {units,lane,enemy}=timingFixture()
+  const front=c(36,10),ranged=c(8,10),melee=c(9,10)
+  const board=enemy(c(49,20))
+  const rear=evaluate(lane(front,ranged),board,units).lanes[0]
+  assert.equal(rear.attacks[1].start,0)
+  assert.equal(rear.attacks[1].incoming,0)
+  assert.ok(rear.attacks[1].share>.5)
+  assert.ok(rear.load<evaluate(lane(front,melee),board,units).lanes[0].load)
+  for(const strategy of ['safe','fit']){
+    const r=plan({board,reserves:[front,melee,ranged],required:80,pins:[front],strategy},units).results[0]
+    assert.equal(r.army[4].id,8)
+    assert.equal(r.power,strategy==='fit'?80:120)
+  }
+})
+test('rear ranged stacks stay protected until the front falls, even against distant targeting',()=>{
+  const {units,lane,enemy}=timingFixture()
+  units[49].targetsRear=true
+  const army=lane(c(9,1),c(8,10)),board=enemy(c(49,20))
+  const r=evaluate(army,board,units).lanes[0]
+  assert.equal(r.attacks[0].incoming,400)
+  assert.equal(r.attacks[1].incoming,0)
+  assert.ok(r.attacks[1].protectedRear)
+  const sim=simulate(army,board,units)
+  assert.deepEqual(sim.events[0].removed,['Friendly '+units[9].name])
+  assert.equal(sim.events[0].cycles,.25)
+  assert.equal(sim.friendly[4],0)
+  assert.equal(evaluate(lane(null,c(8,10)),board,units).lanes[0].attacks[0].incoming,400)
+  const reversed=evaluate(lane(c(49,20)),enemy(c(9,1),c(8,10)),units).lanes[0]
+  assert.equal(reversed.attacks[0].target,0)
+  assert.equal(reversed.time,2.75)
+})
+test('melee advances again to engage a newly exposed rear, ranged retargets immediately',()=>{
+  const {units,lane,enemy}=timingFixture()
+  const board=enemy(c(36,1),c(49,1))
+  const result=id=>evaluate(lane(c(id,5)),board,units).lanes[0]
+  assert.equal(result(9).time,2.75)
+  assert.equal(result(8).time,2)
+  assert.equal(result(9).load,(20+2.75*20)/500)
+})
 test('attrition changes targets without mutating troops',()=>{
   const a=[c(9,10000),...Array(7).fill(null)]
   const b=[null,null,null,c(65),c(8),null,null,c(8)]
@@ -189,16 +258,18 @@ test('Power Fit protects the weakest Quarry lane at entry and previews a small o
   const old=plan({...scenario,pins:original},u).results[0]
   assert.ok(old.slots[7].fragile&&old.slots[7].screened)
   assert.ok(old.effective<old.countered)
-  assert.equal(Math.ceil(old.pressures[0]*100),1595)
-  const {results,preview}=plan(scenario,u)
+  assert.ok(old.pressures[0]>13)
+  const {results}=plan(scenario,u)
   const best=results[0]
   assert.ok(results.every(r=>r.power===789))
   assert.equal(best.covered,4)
-  assert.ok(best.pressures[0]<1.1&&best.countered<old.countered)
-  assert.ok(preview.power>789&&preview.power<=789*1.05)
+  assert.ok(best.pressures[0]<1&&best.countered<old.countered)
+  assert.ok(best.projectedClear)
+  const {preview}=plan({...scenario,required:710},u)
+  assert.ok(preview.power>710&&preview.power<=710*1.1)
   assert.ok(preview.lanes.every(l=>l.load<1&&l.opening<1))
   assert.equal(total(preview.army,u),preview.power)
-  assert.equal(plan({...scenario,ceiling:789},u).preview,undefined)
+  assert.equal(plan({...scenario,required:710,ceiling:710},u).preview,undefined)
 })
 test('Power Fit rebalances Watchtower at exactly 932 and respects the surplus ceiling',()=>{
   const board=[c(63,31),c(63,21),c(49,26),c(49,29),c(64,41),c(62,24),c(62,43),c(64,33)]
@@ -224,14 +295,15 @@ test('Power Fit checks for losses after the opening volley before offering a Wat
   const board=[c(63,31),c(63,21),c(49,26),c(49,29),c(64,41),c(62,24),c(62,43),c(64,33)]
   const rows=load('example').demo.reserves.map(r=>({...r,count:({36:70,9:215,8:288,50:62})[r.id]??r.count}))
   const reserves=[...rows.slice(16),...rows.slice(0,16)]
-  const {results,preview}=plan({board,reserves,required:932,strategy:'fit'},u)
+  const {results}=plan({board,reserves,required:932,strategy:'fit'},u)
   assert.equal(results[0].power,932)
-  assert.ok(results[0].pressures[0]<1.15)
-  assert.ok(preview.power<=932*1.1&&preview.pressures[0]<1)
+  assert.ok(results[0].pressures[0]<1&&results[0].projectedClear)
+  const {preview,results:[base]}=plan({board,reserves,required:885,strategy:'fit'},u)
+  assert.ok(preview.power<=885*1.1&&preview.pressures[0]<1)
   const sim=simulate(preview.army,board,u)
   assert.ok(sim.friendly.some(Boolean)&&!sim.enemy.some(Boolean))
   assert.equal(preview.projectedLosses,preview.army.reduce((n,c,i)=>n+(c?.count||0)-sim.friendly[i],0))
-  assert.ok(preview.projectedLosses<results[0].projectedLosses)
+  assert.ok(preview.projectedLosses<base.projectedLosses)
 })
 test('Power Fit leaves a lethal opening hit out of an equal-Power plan',()=>{
   const units=structuredClone(u)

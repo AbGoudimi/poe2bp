@@ -5,7 +5,7 @@ import {manualEdit,changed} from './manual.mjs'
 import {SIEGE_SLOT,SOLO_SLOT,weakestLane,survivalLoad} from './strategy.mjs'
 import {counters,uniqueReserves} from './matchups.mjs'
 import {run,cancel} from './work.mjs'
-import {evaluate,powerFitTarget,total,targetFor} from './planner.mjs'
+import {evaluate,powerFitTarget,total,targetFor,approach,rankGap} from './planner.mjs'
 import {identity,rankOf,ranks,mergeReadings,suggestRank,patchData,card,usable} from './rules.mjs'
 import {applyLosses,permanent} from './roster.mjs'
 const $=s=>document.querySelector(s)
@@ -344,10 +344,11 @@ function survivorsEditor(){
     <label><input name="owner" type="checkbox"> Map owner</label><label>Owner cache Gold ${num('cache',0)}</label></div>
     ${select('outcome',[['Win','Victory'],['Loss','Defeat']],'Win')}<label><input type="checkbox" name="approveLoss"> I checked wipes, ranks and roster changes</label>`
 }
+const timingNote=`Ranged troops fire immediately. Melee troops need an estimated ${approach} attack cycles to engage, plus ${rankGap} for each rear rank crossed. A living front stack protects ranged troops behind it. Travel times are estimates.`
 function model(){
   return `<h3>Entry and siege</h3><p>Only Required Power gates entry. Each troop contributes its count × Power. Siege locks friendly row II, column 3. Its Power is unknown, so the planner checks the requirement using the seven troop slots alone.</p>
   <h3>Solo defender · I · 3</h3><p>When siege leaves a stack alone against enemies, Safe and Aggressive require a projected hold if one fits. Safe then balances survival across all lanes. Aggressive favors the fastest first kill among stacks that can hold. Power Fit requires a hold if one fits at the closest qualifying Power. If none can hold, the planner warns you and ranks fallback options.</p>
-  <p>For each target, divide its life by the defender’s damage per attack. Multiply by the combined damage of enemies still fighting and add the stages. A hold requires less than the defender’s full life. Rear-targeting units attack the rear first. This estimate keeps starting enemy buffs and assumes equal attack rates, constant stack damage and immediate retargeting. It excludes allied support, isolation bonuses and unquantified healing. A projected hold can still involve a risky matchup.</p>
+  <p>The defender faces each enemy until it falls. Incoming damage starts when each enemy can attack. A hold requires surviving both the strongest volley and the full exchange. This estimate keeps starting enemy buffs and assumes equal attack rates after contact. It excludes allied support, isolation bonuses and unquantified healing.</p>
   <h3>Enemy Forces counters</h3><p>All strategies favor covering occupied enemy columns. Each friendly group is checked against both enemies in its column, even if a front group could screen it. A risky trade or a disadvantage marks that friendly group at risk once. Each enemy group counts once toward counter coverage, even if two allies counter it.</p>
   <p><b>Safe</b> covers as many enemy lanes as possible, then compares the weakest lane first. Ties move to the next weakest lane. Each lane uses the higher of its estimated pressure and the fraction of Life any exposed stack could lose in one opening volley. At 100% or more, plan to help that lane. If all lanes tie, Safe prefers fewer unfavorable matchups and exposed groups before weighing counters. A large stack can protect a lane better than a small counter.</p>
   <p><b>Aggressive</b> prioritizes direct counters, then total counter coverage, then the combat score with twice the weight on offense. Fewer risks break score ties. It can select risky trades even when Safe could avoid them.</p>
@@ -356,8 +357,9 @@ function model(){
   <p>Counter coverage includes tactical options when positioning allows them. Shield breaking needs opposite front groups and a friendly ranged group behind the breaker. Close and distant dazes count against the enemy front and rear respectively. A counter in one matchup can be vulnerable to the other group in that column.</p>
   <p>Safe and Aggressive start with a minimum-risk assignment and rotations of high-power and high-damage stacks. Power Fit tries different group counts at the closest total. All strategies swap and replace groups. The combat search is approximate. Scores are only comparable within one mode. Ranking priorities can place a lower raw score first.</p>
   <h3>Stack strength</h3><p>Opening pressure estimates incoming damage during a lane clear at full strength. A stack is flagged fragile when its lane needs at least 100% Life, it could fall to one direct return hit if exposed, or it contributes under 5% of lane damage. This is a heuristic. Preserve minimizes summed lane pressure capped at 20 per lane.</p>
-  <h3>Lane assumptions</h3><p>Both ranks attack the first occupied opposing rank in their column, including rear melee. Ezomyte Longbowmen aim at the rear if present. Front life screens the rear. Empty lanes get no points. Movement, retargeting, player actions and casualties are unknown.</p>
-  <p>Each contested lane scores log(1 + adjusted damage / opposing lane life) + log(1 + exposed stack life / incoming damage). Higher is better. The score compares formations. It does not predict win probability.</p>
+  <h3>Attack timing and protection</h3><p>${timingNote} Both armies use the same rules. Ranged attacks can land before melee contact. Shield breaking begins on contact. A rear-targeting trait can still reach rear melee troops.</p>
+  <p>Opening pressure assumes full-strength friendly stacks. Each defeated enemy stops attacking. Safe and Power Fit also simulate casualties. Among plans that cover and hold every lane within the same budget, they favor a simulated clear over a wipeout.</p>
+  <p>Each contested lane scores log(1 + 1 / clear time) + log(1 + exposed Life / peak incoming damage). Empty lanes get no points. Scores compare formations and do not predict win probability.</p>
   <h3>Effects</h3><p>Named traits apply once. Descriptions never add a multiplier. Verified elemental, tag, hit, ranged block, physical reduction apply on both sides. Vampiric applies only to friendly troops. Untyped attacks count as physical unless marked unholy. Shield breaking assumes opposing front cards touch. A unit in front means the ally directly ahead. Siphoning affects the opposing column. Identical buffs apply once.</p>
   <p>${link(db.glossary.Adjacent,'Adjacent')} means direct horizontal or vertical neighbours. ${link(db.glossary.Aligned,'Aligned')} includes the entire row and column. ${link(db.glossary.Inspired,'Inspired')} grants 50% more damage once per recipient.</p>
   <p>${link(db.glossary.Endurance,'Endurance')} adds 50% life. ${link(db.glossary.Invigorated,'Invigorated')} doubles damage. ${link(db.glossary.Siphoned,'Siphoned')} halves life. If the rear is targeted, incoming pressure is the sum of damage divided by each target’s life.</p>
@@ -812,7 +814,8 @@ function planningAction(a,n){
       if(token!==importVersion||!modal.open)return
       popup('Attrition estimate',`<p>Opening model · ${r.lanes.map(l=>'Lane '+(l.col+1)+' '+(isFinite(l.load)?pressureText(l.load):'open')).join(' / ')}</p>
       <p>Projected survivors · friendly ${fmt(s.friendly.reduce((a,b)=>a+b,0))} · enemy ${fmt(s.enemy.reduce((a,b)=>a+b,0))}</p>
-      <p>Equal attack rates, continuous proportional losses and immediate retargeting to the nearest lane. Removes buffs on defeat. Excludes movement, player damage and unquantified effects. No win probability or roster changes.</p>
+      <p>${timingNote}</p>
+      <p>Surviving troops deal proportionally less damage as a stack shrinks. A defeated stack loses its buffs. Troops retarget the nearest lane, allowing another ${approach} cycles for melee to switch lanes. Excludes player actions and unquantified effects. No roster changes.</p>
       ${s.events.map(e=>'<div>Cycle '+e.cycles.toFixed(2)+' · removed '+e.removed.join(', ')+'</div>').join('')}`)
     }).catch(e=>{if(e.name!=='AbortError')alertDraft(e.message)})
     return true
@@ -866,6 +869,7 @@ function advice(r){
   return `<section class="brief"><div><strong>First target · ${pos(p.slot)} ${p.name}</strong> — ${p.reason}.</div>
     <div class="choiceLine">${r.lanes.map(l=>'<span class="'+(survivalLoad(l)>=1?'warn':'gain')+'">Lane ' +(l.col+1)+' · '+(l.uncovered?'open':isFinite(l.load)?pressureText(l.load)+' pressure':'cannot clear')+(l.opening>=1?' · lethal opening hit':'')+'</span>').join('')}</div>
     ${warning?'<strong class="warn">This formation needs help in the highlighted lanes. Reinforce them or plan to intervene.</strong>':''}
+    ${!warning&&r.projectedClear===false?'<strong class="warn">The attrition simulation predicts your troops may fail to clear the board. Plan to help or reinforce them.</strong>':''}
     ${extra&&(rank===0||r===extra)?'<div>Estimated troop losses · '+fmt(output.results[0].projectedLosses)+' at closest fit · '+fmt(extra.projectedLosses)+' with reinforcements</div>':''}
     ${extra&&rank===0?btn('rank-1','Preview +'+fmt(extra.power-r.power)+' Power · '+weakestLabel(extra)):''}
     ${r===extra?btn('rank-0','Back to closest fit · '+fmt(output.results[0].power)+' Power'):''}

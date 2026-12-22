@@ -8,7 +8,7 @@ export const aligned=(i,j)=>i!==j&&(i%4===j%4||i>>2===j>>2)
 export function opponent(board,reverse=false) {
   return Array.from({length:8},(_,i)=>board[(i^4)^(reverse?3:0)])
 }
-import {prepare,hit,combatLog,uniqueReserves} from './matchups.mjs'
+import {prepare,hit,combatLog,uniqueReserves,targetSlot} from './matchups.mjs'
 import {powerSeeds,refit,rebalance,localFit,laneSeeds,reinforce} from './power-fit.mjs'
 import {legalSlots,coverage,safestSeed,prepareLanes,comparePlans,compareSafe,comparePressure,compareSolo,survivalLoad,SIEGE_SLOT,SOLO_SLOT} from './strategy.mjs'
 function formation(army,opposing,details,player=true){
@@ -63,11 +63,11 @@ function formation(army,opposing,details,player=true){
   })
   return {army,buffs,notes,qualitative}
 }
-function strike(from,i,to,j,details){
+function strike(from,i,to,j,details,contact=true){
   const a=from.army[i],b=to.army[j]
   let dmg=from.buffs[i].damage
   const log=details?combatLog():null
-  const breakBlock=j<4&&from.army[j%4]?.breaker
+  const breakBlock=contact&&j<4&&from.army[j%4]?.breaker
   dmg*=hit(a,b,breakBlock,to.buffs[j].spirit,log)
   if(details){
     from.notes[i].push(...log.attack)
@@ -89,35 +89,92 @@ function lane(side,lane){
   if(side.army[lane+4])return lane+4
   return -1
 }
-function volley(side,other,col,target,details) {
-  let front=0,rear=0
-  for(const i of [col,col+4])if(side.army[i]){
-    const back=side.army[i].backLine&&other.army[col+4]
-    const j=back?col+4:target
-    if(details&&back)side.notes[i].push('Targets rear rank')
-    const dealt=strike(side,i,other,j,details)
-    if(j<4)front+=dealt
-    else rear+=dealt
-  }
-  return {front,rear}
+// Estimated attack cycles, not measured movement speeds. Ranged attackers
+// can fire from either row. Melee closes the gap once, then advances again
+// only if a newly exposed target is deeper or in a different lane.
+export const approach=.5,rankGap=.25
+function startTime(unit,i,j,time=0,previous=-1,ready=0){
+  if(unit.ranged)return 0
+  if(previous===j)return ready
+  if(previous<0)return time+approach+rankGap*(Number(i>=4)+Number(j>=4))
+  const distance=previous%4!==j%4?approach:previous<4&&j>=4?rankGap:0
+  return Math.max(time,ready)+distance
 }
-// Compare full-strength exchanges at equal attack rates. Test the reserve
-// stack independently of optional neighbours and any contribution from siege.
+
+// Estimate the cost to clear the lane while friendly stacks remain at full
+// strength. Enemy stacks stop firing on defeat. The simulator additionally
+// handles friendly deaths, changing buffs and proportional damage losses.
+function exchange(team,foe,col,details){
+  const ranks=[col,col+4]
+  const enemyLife=ranks.map(i=>foe.buffs[i]?.life||0)
+  function shots(side,other){
+    const list=[]
+    for(const i of ranks){
+      const unit=side.army[i]
+      if(!unit)continue
+      const target=targetSlot(unit,other.army,col)
+      const start=startTime(unit,i,target)
+      const damage=strike(side,i,other,target,details)
+      const blocked=target<4&&unit.ranged&&side.army[col]?.breaker&&other.army[target].effects.some(e=>e.lessFromRanged)
+      const early=blocked?strike(side,i,other,target,false,false):damage
+      if(details&&side===team){
+        side.notes[i].push(unit.ranged?'Fires immediately':'Melee contact after ~'+start+' cycles')
+        if(blocked)side.notes[i].push('Shield blocks opening fire until melee contact')
+      }
+      list.push({i,target,start,damage,early,hit:0})
+    }
+    return list
+  }
+  const allies=shots(team,foe),enemies=shots(foe,team)
+  const loss=[0,0],peak=[0,0]
+  let time=0,first=Infinity
+  while(enemyLife[0]>0||enemyLife[1]>0){
+    let next=Infinity
+    const dealt=[0,0],taken=[0,0]
+    for(const shot of allies){
+      if(shot.start>time){next=Math.min(next,shot.start);continue}
+      const rate=time<approach?shot.early:shot.damage
+      dealt[shot.target>>2]+=rate
+    }
+    for(const shot of enemies){
+      if(!enemyLife[shot.i>>2])continue
+      if(shot.start>time){next=Math.min(next,shot.start);continue}
+      taken[shot.target>>2]+=time<approach?shot.early:shot.damage
+    }
+    for(let k=0;k<2;k++)if(dealt[k])next=Math.min(next,time+enemyLife[k]/dealt[k])
+    if(!Number.isFinite(next))return {load:Infinity,opening:Math.max(...peak),time:Infinity,first,allies,peak}
+    const dt=next-time
+    if(details)for(const shot of allies)if(shot.start<=time)shot.hit+=dt*(time<approach?shot.early:shot.damage)
+    for(let k=0;k<2;k++){
+      if(taken[k]){
+        const rate=taken[k]/team.buffs[ranks[k]].life
+        loss[k]+=dt*rate
+        peak[k]=Math.max(peak[k],rate)
+      }
+      if(!dealt[k])continue
+      if(time+enemyLife[k]/dealt[k]<=next){
+        first=Math.min(first,next)
+        enemyLife[k]=0
+      }else enemyLife[k]-=dt*dealt[k]
+    }
+    time=next
+    if(!enemyLife[0]&&!enemyLife[1])break
+    for(const shot of allies)if(!enemyLife[shot.target>>2]){
+      const j=shot.target^4
+      shot.start=startTime(team.army[shot.i],shot.i,j,time,shot.target,shot.start)
+      shot.target=j
+      shot.damage=shot.early=strike(team,shot.i,foe,j,false)
+    }
+  }
+  return {load:loss[0]+loss[1],opening:Math.max(...peak),time,first,allies,peak}
+}
 function soloTrial(unit,enemies){
   const army=Array(8).fill(null)
   army[SOLO_SLOT]={...unit,effects:unit.effects.filter(e=>!e.isolatedBonus)}
   const team=formation(army,enemies,false),foe=formation(enemies,army,false,false)
-  const order=[SOLO_SLOT,SIEGE_SLOT].filter(i=>enemies[i])
-  if(unit.backLine)order.reverse()
-  const incoming=order.map(i=>strike(foe,i,team,SOLO_SLOT,false))
-  let loss=0,first=0
-  for(const [k,i] of order.entries()){
-    const dealt=strike(team,SOLO_SLOT,foe,i,false)
-    const time=dealt?foe.buffs[i].life/dealt:Infinity
-    if(!k)first=time
-    loss+=dealt?time*incoming.slice(k).reduce((a,b)=>a+b,0)/team.buffs[SOLO_SLOT].life:Infinity
-  }
-  return {loss,first,holds:loss<1,firstTarget:enemies[order[0]].u.name}
+  const {load:loss,first,opening}=exchange(team,foe,SOLO_SLOT,false)
+  const target=targetSlot(unit,enemies,SOLO_SLOT)
+  return {loss,first,holds:Math.max(loss,opening)<1,firstTarget:enemies[target].u.name}
 }
 function score(army,enemies,details=false,aggressive=false,safe=false){
   const team=formation(army,enemies,details),foe=formation(enemies,army,details,false)
@@ -131,36 +188,29 @@ function score(army,enemies,details=false,aggressive=false,safe=false){
       continue
     }
     if(b<0){
-      // Empty opposing lanes provide no immediate matchups.
       if(details)team.notes[a].push('Open lane')
       continue
     }
-    const out=volley(team,foe,c,b,details),taken=volley(foe,team,c,a,details)
-    const dealt=out.front+out.rear
-    const front=taken.front?(taken.front/team.buffs[c].life):0
-    const rear=taken.rear?(taken.rear/team.buffs[c+4].life):0
-    const exposure=front+rear
-    const life=(foe.buffs[c]?.life||0)+(foe.buffs[c+4]?.life||0)
-    const load=dealt?exposure*life/dealt:Infinity
-    // A fast clear can take less than one attack interval. Safe still
-    // budgets a full opening hit on each exposed stack, including the rear.
-    const opening=Math.max(front,rear)
+    const {load,opening,time,allies,peak}=exchange(team,foe,c,details)
     if(loads)loads.push(survivalLoad({load,opening}))
     weakness+=Math.min(20,load)
     if(details){
-      const attacks=[c,c+4].filter(i=>army[i]).map(i=>{
-        const target=army[i].backLine&&enemies[c+4]?c+4:b
+      const combined=allies.reduce((n,s)=>n+s.hit,0)
+      const attacks=allies.map(({i,hit})=>{
+        const target=targetSlot(army[i],enemies,c)
         const damage=strike(team,i,foe,target,false)
-        const incoming=i<4?taken.front:taken.rear
         const life=team.buffs[i].life
+        const incoming=peak[i>>2]*life
         const exposedHit=strike(foe,target,team,i,false)
-        const screened=incoming===0&&exposedHit>=life
-        return {i,target,damage,incoming,life,screened,exposedHit,share:damage/Math.max(1,dealt),
-          fragile:screened||load>=1||incoming>=life||damage<dealt*.05}
+        const protectedRear=i>=4&&!!army[c]&&!peak[1]
+        const screened=protectedRear&&exposedHit>=life
+        const share=combined?hit/combined:0
+        return {i,target,damage,incoming,life,screened,protectedRear,exposedHit,share,start:startTime(army[i],i,target),
+          fragile:screened||load>=1||incoming>=life||share<.05}
       })
-      lanes.push({col:c,load,opening,attacks})
+      lanes.push({col:c,load,opening,time,attacks})
     }
-    value+=(aggressive?2:1)*Math.log1p(dealt/life)+Math.log1p(1/Math.max(1/team.buffs[a].life,exposure))
+    value+=(aggressive?2:1)*Math.log1p(1/time)+Math.log1p(1/Math.max(1/team.buffs[a].life,opening))
   }
   // Qualitative evidence breaks ties within a displayed tenth of a point.
   const result={score:Math.round(value*10)/10,fit:team.qualitative,weakness,...(details&&{lanes})}
@@ -410,17 +460,28 @@ export function plan({board,reserves:rows,required,reverse=false,limit=null,spli
   }
   const results=[...ranked.values()].sort(compare)
   if(!results.length)return {error:'No qualifying formation found. Check Power ceiling, minimum stacks or use Power Fit.',max}
+  function project(r){
+    if(r.projectedClear!=null)return r.projectedClear
+    const sim=simulate(r.army,board,units,reverse,traits)
+    r.projectedLosses=r.army.reduce((sum,c,i)=>sum+(c?.count||0)-sim.friendly[i],0)
+    r.projectedClear=sim.friendly.some(Boolean)&&!sim.enemy.some(Boolean)
+    return r.projectedClear
+  }
+  const holds=r=>!r.solo||r.solo.holds
+  const protectedAll=r=>holds(r)&&r.lanes.every(l=>survivalLoad(l)<1)
+  // Opening pressure assumes full damage until defeat. Among formations
+  // that cover and hold every lane, avoid a simulated wipe at equal budget.
+  if(survival){
+    for(const r of results)project(r)
+    results.sort((a,b)=>{
+      if((!fit||a.power===b.power)&&protectedAll(a)&&protectedAll(b)&&a.projectedClear!==b.projectedClear)
+        return a.projectedClear?-1:1
+      return compare(a,b)
+    })
+  }
   const out={results,checked,max,minRisks:pinned?results[0].risks:minRisks,strategy,siege,soloWarning,target}
   if(fit){
     const base=results[0],end=Math.min(max,target+(surplus||Math.floor(target*.1)),ceiling??Infinity)
-    const holds=r=>!r.solo||r.solo.holds
-    const protectedAll=r=>holds(r)&&r.lanes.every(l=>survivalLoad(l)<1)
-    function project(r){
-      const sim=simulate(r.army,board,units,reverse,traits)
-      r.projectedLosses=r.army.reduce((sum,c,i)=>sum+(c?.count||0)-sim.friendly[i],0)
-      return sim.friendly.some(Boolean)&&!sim.enemy.some(Boolean)
-    }
-    project(base)
     let better=null
     function offer(r){
       if(!holds(r)||comparePressure(r,base)>=0)return false
@@ -483,37 +544,53 @@ export function simulate(army,board,units,reverse=false,traits=true){
   let a=army.map(c=>prepare(c,units,traits)),b=opponent(board,reverse).map(c=>prepare(c,units,traits))
   let cycles=0
   const events=[]
-  function attacks(side,other){
+  const timers=()=>Array.from({length:8},()=>({target:-1,ready:0}))
+  const friendly=timers(),enemy=timers()
+  let arrival=Infinity
+  function attacks(side,other,clocks){
     const damage=Array(8).fill(0)
-    side.army.forEach((c,i)=>{
-      if(!c)return
-      const col=i%4
-      const targets=other.army.flatMap((e,j)=>e?[j]:[])
-      targets.sort((j,k)=>Math.abs(j%4-col)-Math.abs(k%4-col)||(c.backLine?k-j:j-k))
-      const j=targets[0]
-      damage[j]+=strike(side,i,other,j,false)
+    side.army.forEach((unit,i)=>{
+      if(!unit)return
+      const col=i%4,clock=clocks[i]
+      let j=targetSlot(unit,other.army,col)
+      for(let d=1;j<0&&d<4;d++){
+        if(col>=d)j=targetSlot(unit,other.army,col-d)
+        if(j<0&&col+d<4)j=targetSlot(unit,other.army,col+d)
+      }
+      if(j<0)return
+      clock.ready=startTime(unit,i,j,cycles,clock.target,clock.ready)
+      clock.target=j
+      if(clock.ready>cycles){
+        arrival=Math.min(arrival,clock.ready)
+        return
+      }
+      const breaker=clocks[j%4]
+      damage[j]+=strike(side,i,other,j,false,breaker.target===j&&breaker.ready<=cycles)
     })
     return damage
   }
   while(a.some(Boolean)&&b.some(Boolean)&&events.length<16){
     const team=formation(a,b,false),foe=formation(b,a,false,false)
     const losses=(side,damage)=>damage.map((d,i)=>d?d/side.buffs[i].life:0)
-    const left=losses(team,attacks(foe,team)),right=losses(foe,attacks(team,foe))
+    arrival=Infinity
+    const left=losses(team,attacks(foe,team,enemy)),right=losses(foe,attacks(team,foe,friendly))
     const worst=Math.max(...left,...right)
-    if(!worst)break
-    cycles+=1/worst
+    const next=Math.min(arrival,cycles+1/worst)
+    if(!Number.isFinite(next))break
+    const elapsed=next-cycles
     const removed=[]
     function advance(list,pressure,side){
       return list.map((c,i)=>{
         if(!c)return null
-        const fraction=1-pressure[i]/worst
+        const fraction=1-pressure[i]*elapsed
         if(fraction<1e-8){removed.push(side+' '+c.u.name);return null}
         return {...c,count:c.count*fraction}
       })
     }
     a=advance(a,left,'Friendly')
     b=advance(b,right,'Enemy')
-    events.push({cycles,removed})
+    cycles=next
+    if(removed.length)events.push({cycles,removed})
   }
   const counts=list=>list.map(c=>Math.round(c?.count||0))
   return {events,friendly:counts(a),enemy:counts(b)}

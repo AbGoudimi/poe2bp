@@ -3,7 +3,7 @@ import {total} from './planner.mjs'
 import {permanent} from './roster.mjs'
 export const types=['Campaign','Atlas','Story castle','Faction siege']
 export function snapshot(state,army,db,meta){
-  return {date:new Date().toISOString(),patch:db.version,model:'lanes-4',name:state.name,board:state.board.map(c=>c.id?card(c):null),
+  return {date:new Date().toISOString(),patch:db.version,model:'lanes-5',name:state.name,board:state.board.map(c=>c.id?card(c):null),
     enemy:state.enemyPower??total(state.board,db.troops),required:state.required,strategy:state.strategy,
     army,power:total(army,db.troops),siege:state.siege,reverse:state.reverse,...meta}
 }

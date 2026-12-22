@@ -1,12 +1,12 @@
 import {adjacent,aligned,opponent} from './planner.mjs'
-import {prepare,counters} from './matchups.mjs'
+import {prepare,counters,targetSlot} from './matchups.mjs'
 import {identity} from './rules.mjs'
 import {weakestLane,survivalLoad} from './strategy.mjs'
 
 export function links(army,foes,i){
   const a=army[i],friends=new Set(),targets=new Set(),notes=[]
   if(!a)return {friends,targets,notes}
-  const col=i%4,first=a.backLine&&foes[col+4]?col+4:foes[col]?col:col+4
+  const col=i%4,first=targetSlot(a,foes,col)
   if(foes[first])targets.add(first)
   for(const e of a.effects){
     const support=e.aligned||e.adjacent||e.adjacentLife||e.frontDamage||e.frontPhysicalReduction
@@ -24,6 +24,7 @@ export function links(army,foes,i){
     if(e.nearEnemy)notes.push(i<4&&foes[i]?.effects.some(t=>t.lessFromRanged)?'Breaks opposing shield':'No adjacent shield')
   }
   if(a.backLine&&first>=4&&foes[first])notes.push('Targets rear')
+  if(a.ranged&&i>=4&&army[col])notes.push('Protected until '+army[col].u.name+' falls')
   return {friends,targets,notes}
 }
 export function tactics(r,state,units){

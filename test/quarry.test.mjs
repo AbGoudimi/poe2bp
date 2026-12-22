@@ -377,7 +377,7 @@ test('specific counters include block, types, immunity and resistance',()=>{
   assert.equal(match(26,13).incoming,0)
   assert.ok(!match(37,27).tactics.some(t=>t.includes('daze')))
 })
-test('same reserve with a back-line target changes the exposed group',()=>{
+test('a rear targeting trait cannot bypass the living front to hit a ranged reserve',()=>{
   const army=[c(36,10),null,null,null,c(8,1),null,null,null]
   const board=[null,null,null,null,c(53,20),null,null,null]
   const normal=structuredClone(u)
@@ -385,7 +385,12 @@ test('same reserve with a back-line target changes the exposed group',()=>{
   // Substitute a ranged opponent with the same base stats but no rear targeting.
   normal[49]={...normal[53],id:49,targetsRear:false}
   board[4].id=49
-  assert.ok(withSniper.score<evaluate(army,board,normal).score)
+  assert.equal(withSniper.score,evaluate(army,board,normal).score)
+  assert.equal(withSniper.lanes[0].attacks[1].incoming,0)
+  assert.ok(withSniper.lanes[0].attacks[1].protectedRear)
+  board[4].id=53
+  army[0]=null
+  assert.ok(evaluate(army,board,u).lanes[0].attacks[0].incoming>0)
 })
 
 
