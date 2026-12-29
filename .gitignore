@@ -1,6 +1,11 @@
-research/*.html
-research/refs/
-research/index.png
-research/units.json
-node_modules/
+node_modules
+.nuxt
+.output
+dist
+*.backup.json
+.env
 *.log
+public/battles/
+public/art/
+planner/research/*.html
+planner/research/refs/

@@ -1,0 +1,35 @@
+/* Shared top level. The planner's own navigation remains scoped to its tools. */
+#suite-header{background:#0d1014;color:#e7e3da;border-bottom:1px solid #43382b}
+#suite-header .top{width:min(1240px,92%);height:72px;display:flex;gap:16px;align-items:center;justify-content:space-between;margin:auto;padding:0;border:0}
+#suite-header .brand{display:flex;align-items:center;gap:10px;font:600 25px Georgia,serif;letter-spacing:-.6px;white-space:nowrap;color:#f6e5c2;text-decoration:none}
+#suite-header .brand svg{color:#e8bb72;width:44px;height:44px;stroke-width:1}
+#suite-header .site-links{margin:0;display:flex;align-items:center;justify-content:center;gap:clamp(15px,2vw,34px);height:100%;flex:0 1 auto;flex-wrap:nowrap}
+#suite-header .site-links a{display:flex;align-items:center;gap:8px;color:#b3b8c0;height:100%;font:500 14px "Segoe UI",Arial,sans-serif;border-bottom:2px solid transparent;text-decoration:none;white-space:nowrap;padding:0}
+#suite-header .site-links a:hover{color:#ffe1ad}
+#suite-header .site-links a[aria-current]{color:#e8bb72;border-color:#e8bb72}
+#suite-header #book{font-size:14px;color:#d4d9df;display:flex;gap:8px;align-items:center;justify-content:center;border:1px solid #3b4047;border-radius:6px;background:#1a1f26;text-decoration:none;padding:10px 12px;line-height:1.35}
+#suite-header #book:hover{border-color:#e8bb72}
+#suite-header #book svg{color:#e8bb72}
+#battle-tabs{background:#181b20;border-bottom:1px solid #383a40}
+#battle-tabs .bar{height:54px;width:min(1240px,92%);gap:0}
+#battle-tabs #nav{height:100%;justify-content:space-between;display:flex;gap:12px;flex-wrap:nowrap}
+#battle-tabs #nav a{font-size:14px}
+@media(max-width:1140px){
+ #suite-header .site-links svg{display:none}
+}
+@media(max-width:1000px){
+ #suite-header .top{height:auto;flex-wrap:wrap;padding-top:10px;gap:6px}
+ #suite-header .site-links{order:3;width:100%;height:44px;flex:0 0 100%;justify-content:space-between;gap:6px}
+ #suite-header .site-links a{font-size:14px}
+}
+@media(max-width:660px){
+ #suite-header .brand{font-size:21px}
+ #suite-header .brand svg{width:35px}
+ #suite-header #book{font-size:13px;padding:8px 12px}
+ #suite-header .site-links,#battle-tabs #nav{display:grid;height:auto;grid-template-columns:repeat(3,1fr);gap:0 4px}
+ #suite-header .site-links a,#battle-tabs #nav a{justify-content:center;font-size:13px;min-height:35px}
+ #battle-tabs .bar{height:auto;padding:0}
+ #battle-tabs #nav{flex:1}
+}
+@media(min-width:661px) and (max-width:800px){#battle-tabs #nav a{font-size:13px}}
+

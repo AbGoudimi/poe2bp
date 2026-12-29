@@ -1,0 +1,33 @@
+#forge[data-page="tools"] .hero{padding:40px 0 74px}
+#forge[data-page="tools"] .patch{display:none}
+#forge[data-page="tools"] h1{margin-bottom:21px}
+#forge[data-page="tools"] #modes{width:min(440px,100%);border:0;background:none;padding:0}
+.hub-search{position:relative;width:100%}
+.hub-search svg{position:absolute;top:14px;left:15px;color:#dfbc81;pointer-events:none}
+.hub-search input{height:46px;padding:0 16px 0 44px;background:#10151bea;border:1px solid #675639;color:white;font-size:15px;box-shadow:0 5px 18px #0003;margin:0}
+.hub-search input::placeholder{color:#b1b4bd}
+.tool-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.tool-card{position:relative;display:flex;align-items:flex-start;justify-content:space-between;background:linear-gradient(145deg,#191e24,#12161c);padding:22px 20px 24px;border:1px solid #34373d;border-radius:10px;overflow:hidden;transition:border-color .16s,background-color .16s}
+.tool-card:hover,.tool-card:focus-visible{border-color:#c49c60}
+.tool-card .tool-copy{position:relative;z-index:1}
+.group-label{display:flex;gap:9px;align-items:center;font-size:11px;text-transform:uppercase;letter-spacing:1.65px;font-weight:600;color:#dab473}
+.tool-card h2{color:#f4f0e6;margin:18px 0 7px;font:500 21px Georgia,serif}
+.tool-card p{font-size:14px;color:#acb3bd;margin:0;line-height:1.5}
+.enter-tool{font-size:22px;line-height:18px;color:#a1a8b2;position:absolute;top:22px;right:20px}
+.tool-card:hover .enter-tool{color:#eaca90}
+.tool-card.feature{grid-column:span 2;min-height:208px;align-items:center;padding:28px;border-color:#534637;background:radial-gradient(ellipse at 88% 65%,#58402e78,transparent 54%),linear-gradient(120deg,#231f1c,#151719)}
+.tool-card.formation{background:radial-gradient(ellipse at 88% 65%,#41536a6e,transparent 55%),linear-gradient(120deg,#161c26,#121922);border-color:#404957}
+.tool-card.feature:hover{border-color:#d1a963}
+.feature .tool-copy{width:59%;max-width:330px}
+.feature h2{font-size:clamp(23px,2.1vw,31px);margin:15px 0 9px;letter-spacing:-.45px}
+.feature p{color:#c9c7c4}
+.loot-pair,.troop-fan{width:38%;height:78%;position:absolute;right:2%;top:14%;pointer-events:none}
+.loot-pair .art{position:absolute;width:59%;top:5%;left:0;transform:rotate(-15deg)}
+.loot-pair .way{top:31%;left:38%;transform:rotate(12deg);width:54%}
+.troop-fan img{display:block;position:absolute;width:48%;top:12%;border:1px solid #706249;border-radius:5px;box-shadow:0 6px 14px #0008;transform:rotate(-14deg)}
+.troop-fan img:nth-child(2){right:3%;transform:rotate(14deg)}
+.troop-fan img:last-child{top:3%;left:24%;transform:rotate(-1deg);border-color:#b09262}
+.hub-empty{text-align:center;padding:32px;color:#c9ced3}
+@media(max-width:970px){.tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.feature .tool-copy{width:57%}.tool-card.feature{min-height:190px}.troop-fan,.loot-pair{max-width:212px;right:6%}}
+@media(max-width:640px){.tool-grid{gap:10px}.tool-card{padding:16px}.tool-card.feature{padding:18px;min-height:185px}.tool-card p{font-size:13px}.tool-card h2{font-size:18px;margin:12px 0 7px}.feature h2{font-size:22px}.group-label{font-size:10px;letter-spacing:1px}.enter-tool{display:none}.troop-fan,.loot-pair{right:2%;top:21%;width:36%}.feature .tool-copy{width:63%}.hero .hub-search .ic{display:block}#forge[data-page="tools"] .hero{padding:28px 0 62px}}
+@media(max-width:360px){.tool-grid{grid-template-columns:1fr}.tool-card.feature{grid-column:span 1}}

@@ -1,0 +1,153 @@
+
+// A quoted group is an AND term. Keep lookarounds and other client-specific
+// features out of the generated subset. Never advertise a match as a legal craft.
+export const stages=['Alchemy','Regal','Exalted','Selling']
+export function search(p,budget,way,stage){
+ const base=way?'Waystone (Tier':p.base+' Tablet'
+ const rarity=['Normal','Magic','Rare','(Magic|Rare)'][stage]
+ const terms=[escapeRE(base.toLowerCase())+'\\b','rarity: '+rarity.toLowerCase()+'\\b']
+ if(stage){
+  const m=byId[way?p.way:p.first]
+  let values=[]
+  for(const [a,b] of m.bands)for(let n=way?a:Math.max(a,limit(m,budget));n<=b;n++)values.push(n)
+  // Compress adjacent digits per decade to stay inside the stash field.
+  const groups=new Map()
+  for(const v of values){
+   const key=String(v).slice(0,-1)
+   groups.set(key,(groups.get(key)||'')+String(v).slice(-1))
+  }
+  const alternatives=[...groups].map(([key,d])=>key+(d.length===1?d:'['+d+']'))
+  const expr=escapeRE(m.t.toLowerCase()).replace('#','\\b('+alternatives.join('|')+')')
+  terms.push(expr)
+  if(stage===3&&!way&&p.prefix!==p.first)terms.push(escapeRE(byId[companion(p)].t.toLowerCase()).replace('#','[0-9]+'))
+  if(stage===3&&way)terms.push('area has patches of chilled ground')
+ }
+ const query=terms.map(x=>'"'+x+'"').join(' ')
+ const matches=text=>terms.every(x=>new RegExp(x,'i').test(text))
+ const yes=stage?sample(p,way).replace('Magic',stage===2?'Rare':'Magic'):'Rarity: Normal\n'+(way?'Waystone (Tier 15)':base)
+ const ok=query.length<=250&&matches(yes)&&!matches(yes.replaceAll(base,'Jewellery'))&&!matches(yes.replace(/Rarity: .+/,'Rarity: Unique'))
+ return {query,ok,matches}
+}
+export function totals(records){
+ const spent=records.reduce((n,r)=>n+r.baseCost+r.currencyCost,0)
+ const revenue=records.reduce((n,r)=>n+r.sales,0)
+ const minutes=records.reduce((n,r)=>n+r.minutes,0)
+ const profit=revenue-spent
+ return {spent,revenue,profit,roi:spent?profit/spent*100:null,hour:minutes?profit*60/minutes:null}
+}
+export function exchange(data,league){
+ const ex='Metadata/Items/Currency/CurrencyAddModToRare'
+ if(!Array.isArray(data?.markets)||!Number.isSafeInteger(data.next_change_id)||data.next_change_id<=3600||data.next_change_id>Date.now()/1000+3600)throw Error('Invalid exchange digest.')
+ const rates={}
+ for(const row of data.markets){
+  if(row.league!==league||!row.market_pair?.includes(ex))continue
+  const key=row.market_pair.find(k=>k!==ex)
+  const a=row.volume_traded?.[ex],b=row.volume_traded?.[key]
+  if(key?.startsWith('Metadata/Items/Currency/')&&Number.isFinite(a)&&a>0&&Number.isFinite(b)&&b>0)rates[key.split('/').pop()]=a/b
+ }
+ if(!Object.keys(rates).length)throw Error('No direct Exalted pairs for this league. Check the league name and hour.')
+ return {league,rates,end:data.next_change_id}
+}
+import {rows} from './rows.mjs'
+import {bases,builds} from './strategy.mjs'
+export const escapeRE=s=>s.replace(/[.*+?^$()|[\]\\]/g,'\\$&')
+const rx=t=>new RegExp('^'+escapeRE(t).replace('#','(-?\\d+)')+'$','i')
+export const mods=rows.map(([id,kind,t,bands,bonus=[]])=>({id,kind,t,bands,bonus,way:id>1000,rx:rx(t),min:bands[0]?.[0],max:bands.at(-1)?.[1]}))
+export const byId=Object.fromEntries(mods.map(m=>[m.id,m]))
+export const phrase=(m,n)=>m.t.replace('#',String(n??m.min))
+export const limit=(m,b)=>m.bands.length?[m.min,Math.ceil((m.max+m.min)/2),m.id===195?9:m.max][b]:undefined
+export function target(m,b){
+ if(!m.bands.length)return m.t
+ if(m.way)return phrase(m,'('+m.bands.map(x=>x.join('–')).join(' / ')+')')
+ const n=limit(m,b)
+ return phrase(m,n<m.max?n+'–'+m.max:n)
+}
+export function grade(id,p,s,n){
+ if(builds[s.build].includes(id)||s.avoid.includes(id))return 'D'
+ const m=byId[id]
+ if(m.way)return id===p.way?'S+':[2751,2763,2810,2993,2845].includes(id)?'A':'C'
+ const rank=id===p.first?0:id===p.second?1:id===p.prefix?2:[161,171,173,169,166].includes(id)?3:4
+ return ['S+','S','A','B','C'][Math.min(4,rank+Number(n!=null&&n<limit(m,s.budget)))]
+}
+const implicit=['Adds Vaal Beacons to a Map','Adds Abysses to a Map','Adds an Otherworldy Breach to a Map','Adds a Mirror of Delirium to a Map','Adds Ritual Altars to a Map','Adds a Kalguuran Expedition to a Map','Empowers the Map Boss of a Map','Adds Irradiated to a Map']
+const companion=p=>byId[p.first].kind==='Prefix'?231:p.prefix
+export const sample=(p,way=false)=>way?
+'Item Class: Waystones\nRarity: Magic\nWaystone (Tier 15)\n--------\nWaystone Tier: 15\n--------\n'+phrase(byId[p.way],{2751:16,2763:16,2810:21}[p.way])+'\nArea has patches of Chilled Ground':
+'Item Class: Tablets\nRarity: Magic\n'+p.base+' Tablet\n--------\n'+implicit[bases.indexOf(p.base)]+'\n10 uses remaining\n--------\n'+phrase(byId[companion(p)],limit(byId[companion(p)],1))+'\n'+phrase(byId[p.first],byId[p.first].max)
+
+export function exclusive(m){
+ if(m.way||m.id<=178)return null
+ for(const [b,re] of Object.entries({Temple:/Vaal Beacon/,Abyss:/Abyss|closed Pit/,Ritual:/Ritual|Favours/,Delirium:/Delirium|Simulacrum/,Breach:/Breach|Wombgift|Hiveblood/,Expedition:/Expedition|Verisium|Runic/,Overseer:/Map Boss/}))if(re.test(m.t))return b
+}
+export function parse(text,p,s){
+ const lines=text.replace(/\r/g,'').split('\n').map(x=>x.trim().replace(/\s+/g,' ')).filter(Boolean)
+ const idx=lines.findIndex(x=>/^Rarity: /i.test(x)), rarity=lines[idx]?.split(' ')[1]
+ const names=lines.slice(idx+1,idx+3)
+ const base=bases.find(b=>names.some(x=>new RegExp('\\b'+b+' (?:Precursor )?Tablet\\b','i').test(x)))
+ const way=names.some(x=>/Waystone \(Tier \d+\)/i.test(x))
+ const tier=Number(text.match(/Waystone \(Tier (\d+)\)/i)?.[1])
+ const bad=[],matched=[],unread=[],bonus=[]
+ const cls=lines.find(x=>/^Item Class:/i.test(x))
+ if(!!base===way||!['Normal','Magic','Rare','Unique'].includes(rarity)||cls&&!(way?/^Item Class: Waystones?$/i:/^Item Class: (?:Precursor )?Tablets?$/i).test(cls))bad.push('Expected one English Tablet or Waystone with a rarity header.')
+ if(lines.filter(x=>/^Rarity: /i.test(x)).length!==1)bad.push('Paste one item at a time.')
+ if(way&&(tier<1||tier>16||lines.some(x=>/^Waystone Tier: /i.test(x)&&Number(x.split(':')[1])!==tier)))bad.push('Check Waystone tier.')
+ const cap=way?6:2+Number(s.divine)+Number(s.exceptional)
+ const lock=lines.find(x=>/^(Corrupted|Mirrored|Unidentified|Unmodifiable|Split)$/i.test(x))
+ if(lock||rarity==='Unique')bad.push((lock||'Unique')+' item. Standard crafting advice is disabled.')
+ if(base&&base!==p.base)bad.push('Choose a matching strategy for this '+base+' Tablet.')
+ let start=lines.findIndex((x,i)=>i>idx&&(/Waystone \(Tier \d+\)/i.test(x)||base&&x.includes(base)&&/Tablet/i.test(x)))+1
+ for(let line of lines.slice(start)){
+  if(/^(-{3,}|Item Level: \d+|Waystone Tier: \d+|Area Level: \d+|\d+ uses? remaining|(?:Uses Remaining|Tablet Uses): \d+|(?:Item Rarity|Item Quantity|Monster Pack Size|Monster Level|Waystone Drop Chance|Waystone Chance|Rarity of Items found in Area|Pack Size|Waystones found|Revives Available|Revival Availability): [+\d% -]+|Corrupted|Unidentified|Mirrored|Unmodifiable)$/i.test(line))continue
+  if(implicit[bases.indexOf(base)]===line.replace(/ \(implicit\)$/i,'').replace('Otherworldly','Otherworldy'))continue
+  if(/^(?:Right click|Shift click|Can be used|Travel to|Place (?:this|in)|Insert (?:this|into)|Open a Map|\{ (Prefix|Suffix) Modifier)/i.test(line))continue
+  line=line.replace(/(-?\d+)\(-?\d+[-–—]-?\d+\)/g,'$1')
+  const hits=mods.filter(m=>m.way===way&&m.rx.test(line))
+  if(!hits.length){
+   if(way&&mods.some(m=>m.bonus.some(b=>rx(b).test(line))))bonus.push(line)
+   else unread.push(line)
+   continue
+  }
+  if(hits.length>1){bad.push('Ambiguous affix side. Verify '+line);continue}
+  const m=hits[0],n=m.bands.length?Number(m.rx.exec(line)[1]):null
+  if(n!==null&&!m.bands.some(([lo,hi])=>n>=lo&&n<=hi))bad.push('Roll outside the indexed bands. Check '+line)
+  if(exclusive(m)&&exclusive(m)!==base)bad.push('Unverified modifier for this base. Check '+line)
+  if(matched.some(x=>x.id===m.id||[2952,2955].includes(m.id)&&[2952,2955].includes(x.id)))bad.push('Repeated modifier. Check the family in game.')
+  matched.push({...m,n,line,rank:grade(m.id,p,s,n)})
+ }
+ for(const t of bonus)if(!matched.some(m=>m.bonus.includes(t)))unread.push(t)
+ if(unread.length)bad.push('Review unrecognized text. '+unread.join(' · '))
+ if(rarity!=='Normal'&&!matched.length)bad.push('No explicit modifiers recognized.')
+ if(rarity==='Normal'&&matched.length)bad.push('A normal base cannot have explicit modifiers.')
+ const count=matched.length,pre=matched.filter(m=>m.kind==='Prefix').length,suf=count-pre
+ if(count>cap||Math.max(pre,suf)>(rarity==='Magic'?1:way?3:2)||(!way&&rarity==='Rare'&&cap===2))bad.push('Check rarity, affix count and Atlas unlocks.')
+ if(lines.some(x=>/^0 uses remaining|^(Uses Remaining|Tablet Uses): 0$/i.test(x)))bad.push('No uses left.')
+ const danger=matched.some(m=>m.rank==='D')
+ const good=matched.some(m=>['S+','S','A'].includes(m.rank))
+ const main=matched.some(m=>m.id===(way?p.way:p.first)&&(!m.bands.length||way||m.n>=limit(m,s.budget)))
+ let action,why
+ if(bad.length){action='Review item';why=bad.join(' ')}
+ else if(danger){action='Set aside';why='A flagged modifier conflicts with your build. Avoid further spending for personal use.'}
+ else if(s.resale&&main){action='Price check first';why='Compare rolls, uses and base on trade. Only invest if comparable sales support the cost.'}
+ else if(rarity==='Normal'){
+  action=cap>=4?'Orb of Alchemy':'Orb of Transmutation'
+  why=cap>=4?'Roll four random modifiers on this blank base. Review the result before spending more.':'Start with one magic modifier. Check its value before augmenting.'
+ }else if(rarity==='Magic'&&count===1){action='Orb of Augmentation';why='Fill the second magic slot, then recheck both modifiers.'}
+ else if(!good){action='Stop investing';why='No priority roll for this strategy. Compare replacement cost before rerolling.'}
+ else if(!way&&cap===2){action='Keep as magic';why='Rare crafting needs Divine Power or Environment of the Exceptional. Preserve these rolls until then.'}
+ else if(rarity==='Magic'){action='Regal Orb';why='Keep both rolls and add a random modifier. Recheck the rare before spending more.'}
+ else if(count<cap&&s.budget>0){action='Exalted Orb';why='A slot appears open. Check eligible families in game before adding a random modifier.'}
+ else {action=s.resale?'Compare listings':'Keep for farming';why=count>=cap?'The current affix limit is reached.':'Save currency at this budget.'}
+ return {base,way,tier,rarity,matched,cap,pre,suf,bad,danger,action,why,main}
+}
+export function batchCost(rows){
+ let total=0
+ for(const {units,rate} of rows){
+  if(!Number.isSafeInteger(units)||units<0)throw Error('Use whole currency counts.')
+  if(units&&(!Number.isFinite(rate)||rate<=0))throw Error('Enter a rate for each currency used.')
+  if(units)total+=units*rate
+ }
+ return Math.round(total*1e6)/1e6
+}
+
+
+
