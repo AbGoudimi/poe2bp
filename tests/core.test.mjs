@@ -8,6 +8,16 @@ test('all 624 outputs include the right class, rarity and priority roll',()=>{
  let count=0
  for(const plan of plans)for(const w of [false,true])for(let b=0;b<3;b++)for(let stage=0;stage<4;stage++){
   const q=search(plan,b,w,stage),base=w?'Waystone (Tier 15)':plan.base+' Tablet'
+  if(w&&plan.name==='Crystal farming'){
+   const tier=stage===3&&b===2?16:15
+   const text='Rarity: '+['Normal','Magic','Rare','Rare'][stage]+'\nWaystone (Tier '+tier+')'
+   assert.ok(q.ok&&q.matches(text),q.query)
+   assert.ok(!q.matches(text.replace('Waystone','Jewellery')))
+   assert.ok(!q.matches(text.replace('Tier '+tier,'Tier 14')))
+   assert.ok(!q.matches(text.replace(/Rarity:.+/,'Rarity: Unique')))
+   assert.equal(q.matches(text+'\nCorrupted'),stage===3)
+   count++;continue
+  }
   const fixture=stage?sample(plan,w).replace('Magic',stage===2?'Rare':'Magic'):'Rarity: Normal\n'+base
   const m=byId[w?plan.way:plan.first]
   assert.ok(q.ok&&q.matches(fixture),q.query)

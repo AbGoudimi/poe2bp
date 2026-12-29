@@ -9,8 +9,8 @@ import {buildStatic} from '../scripts/assemble.mjs'
 import {serve} from '../scripts/serve.mjs'
 import {catalog,battleIds,linkTo,toolSearch,navigation} from '../app/lib/catalog.mjs'
 
-test('ten distinct destinations, one navigation model',()=>{
- assert.equal(new Set(catalog.map(tool=>linkTo(tool.id))).size,10)
+test('thirteen distinct destinations, one navigation model',()=>{
+ assert.equal(new Set(catalog.map(tool=>linkTo(tool.id))).size,13)
  assert.deepEqual(toolSearch('power fit').map(t=>t.id),['formation'])
  assert.ok(toolSearch('Waystone').some(t=>t.id==='craft'))
  assert.match(navigation('formation'),/href="\.\.\/#craft"/)

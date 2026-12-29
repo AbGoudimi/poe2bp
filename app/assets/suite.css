@@ -33,3 +33,7 @@
 }
 @media(min-width:661px) and (max-width:800px){#battle-tabs #nav a{font-size:13px}}
 
+
+@media(min-width:1001px){#suite-header .site-links{gap:clamp(12px,1.5vw,24px)}}
+@media(min-width:1001px) and (max-width:1220px){#suite-header .site-links svg{display:none}}
+@media(max-width:660px){#suite-header .site-links{grid-template-columns:repeat(4,minmax(0,1fr))}#suite-header .site-links a{font-size:12px;line-height:1.1;white-space:normal;text-align:center}}

@@ -1,5 +1,14 @@
 const db='https://poe2db.tw/us/'
 const refs=[
+ ['Reddit · Waystone sorting','https://www.reddit.com/r/PathOfExile2/comments/1vsv8qg/','','Community resale screens from 2026, checked 29 Dec 2026. Thresholds in this tool are adjustable suggestions, not current price data.'],
+ ['Reddit · Waystone buyers','https://www.reddit.com/r/PathOfExile2/comments/1ul3bug/','','Community observations from 2026 on rarity, effectiveness and combined rolls. Checked 29 Dec 2026. No verified market floor.'],
+ ['Reddit · Waystone filters','https://www.reddit.com/r/PathOfExile2/comments/1u6xfla/','','English header examples from 2026. Checked 29 Dec 2026 against PoE2Way 1.0.1 fields.'],
+ ['Exiles Base · Temple Waystones','https://exilesbase.com/blog/poe2-atziri-temple-farm-1-0','','Community guidance for 1.0, checked 29 Dec 2026. Six modifiers, T16 for a finished Temple. No demonstrated Crystal cap.'],
+ ['GGG · 0.4.0c Hotfix 12','https://www.pathofexile.com/forum/view-thread/3900341','30 Dec 2025','Historical scaling by map tier and modifier count. Checked 29 Dec 2026. No exact 1.0.1 formula established.'],
+ ['Mobalytics · Crystal farming','https://mobalytics.gg/poe-2/guides/vaal-crystal-farming-temple','10 Dec 2026','Community observations on eight-modifier maps. No controlled comparison with six-modifier T16. Checked 29 Dec 2026.'],
+ ['PoE2DB · Corruption',db+'Corrupted','','Ancient Infuser for Tablets and Vaal Orb for Waystones. Checked 29 Dec 2026.'],
+ ['PoE2Way · Waystone totals','https://www.poe2way.com/waystone','24 Dec 2026','Community reference for filters in 1.0.1. Checked 29 Dec 2026. Finder thresholds are editorial.'],
+ ['Community · Stash search','https://www.pathofexile2guide.com/regex/','','Quoted groups, exclusions and a reported 250 character limit. Checked 29 Dec 2026.'],
  ['Exiles Base · Temple refills','https://exilesbase.com/blog/poe2-atziri-temple-farm-1-0','','Community suggestion for 1.0, checked 29 Dec 2026. Stack Temple Tablets on City maps.'],
  ['GAMES.GG · Mixed Temple setup','https://games.gg/path-of-exile-2/guides/path-of-exile-2-temple-crystals-how-to-get-and-use-them/','','Checked 29 Dec 2026. Hilda trial only. The multiplier in the guide conflicts with the current Master table.'],
  ['GGG · 1.0.1','https://pathofexile2.com/community/post/24252','23 Dec 2026','Atlas changes and rounding.'],

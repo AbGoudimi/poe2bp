@@ -66,3 +66,30 @@ Built a separate combined site with ten searchable tools. Battle Planner source 
 For dedicated Temple refills the City trial now uses four Temple Tablets with the Crystal suffix. The suggested high-investment cutoff is 9–10% out of 5–10%. Lower investment presets may use fewer slots. This is a target, not a measured profit optimum. [Exiles Base](https://exilesbase.com/blog/poe2-atziri-temple-farm-1-0) and [GAMES.GG](https://games.gg/path-of-exile-2/guides/path-of-exile-2-temple-crystals-how-to-get-and-use-them/) were checked 29 Dec 2026 for 1.0 community strategies. Publication dates were not independently resolved. Use PoE2DB's Atlas Master stat instead of the conflicting Hilda multiplier.
 
 All 78 tests passed locally, including the original Battle Planner suite, all 624 English stash cases, Temple City gating, subdirectory HTTP resource checks, OCR module validation and six battle screens in a simulated DOM. The standalone build was produced. npm registry access and a working Chrome session were unavailable, so Nuxt production generation, visual validation and GitHub Pages deployment remain unverified. No original project, deployment or saved profile was changed.
+
+## 29 Dec 2026 · Local Finder preview
+
+Built on the Atlas Forge Pages source tree at 112d0fb. Three additional routes use the same strategy, Atlas and build settings as the workbench. No deployment of this revision.
+
+- #finder compares six copyable filters for the selected farm across 26 strategies and 8 bases. Best uses the existing top Tablet threshold plus a support roll. Waystone totals use editorial cutoffs, with an optional override. Magic and rare items can match even when corrupted.
+- #tablets and #waystones cover Alchemy, Exalt, optional corruption and separate review searches for missed targets, changed bases or build risks. Stash filters cannot guarantee open affixes. The item checker stops on unknown lines and incomplete family support.
+- Source review on 29 Dec for 1.0.1 covered [PoE2DB](https://poe2db.tw/us/Corrupted), [PoE2Way](https://www.poe2way.com/waystone) and [Manual do Exilado](https://manualdoexilado.com/en/path-of-exile-2-tablet-regex/). Thresholds are suggestions. Gear, prices and strategy performance remain unverified.
+- Built the static preview and passed 82 tests, including positive and negative English samples per preset, stage, build and Waystone objective. Desktop and mobile browser checks are prepared for CI. Local Chrome startup failed and the preview server timed out. In-game stash syntax, localized headers and live Nuxt verification of these edits remain open.
+
+## 29 Dec 2026 · Crystal farming correction
+
+- Temple → Crystal farming uses T15 with six modifiers for Budget, T15 with eight for Medium (S) and T16 with six for Best (S+). Pack Size and Item Rarity are optional manual screens. No individual hazard grants S+ for this strategy.
+- Craft T15 bases to six. Corruption is optional. Review downgrades and build risks, and inspect explicit modifiers on pasted items. Regex cannot count them reliably. A recognized corrupted Waystone is read-only.
+- Evidence checked 29 Dec 2026. [Exiles Base](https://exilesbase.com/blog/poe2-atziri-temple-farm-1-0) suggests six modifiers and T16 for finished Temples. [GGG](https://www.pathofexile.com/forum/view-thread/3900341) documented historical scaling on 30 Dec 2025. [Mobalytics](https://mobalytics.gg/poe-2/guides/vaal-crystal-farming-temple) reports community results dated 10 Dec 2026. The ranking is editorial. No verified 1.0.1 Crystal cap.
+- Static site and offline preview rebuilt. All 83 Node tests passed. Awaiting review. No GitHub Pages deployment of this revision.
+
+## 29 Dec 2026 · Post-corruption resale review
+
+- Temple Crystal Waystone crafting has separate high-roll and mixed-roll searches after corruption, ahead of discard review. The same rules prioritize a price check on pasted rare corrupted T15/T16 Waystones. Build exclusions do not remove trade candidates.
+- Default review cutoffs are 60% item or monster rarity, 50% monster effectiveness, 40% pack size or 120% Waystone drop chance. The second search looks for rarity and effectiveness together, each 20 percentage points lower. Settings persist locally and older backups still load.
+- Community reports on [sorting](https://www.reddit.com/r/PathOfExile2/comments/1vsv8qg/) and [buyer preferences](https://www.reddit.com/r/PathOfExile2/comments/1ul3bug/) checked 29 Dec 2026. These are editable heuristics. No live valuation or guarantee of sale.
+- All 86 Node tests passed, including positive and negative cases across 256 threshold combinations. Static build and offline preview verified with the event harness. In-game validation and browser testing remain open. Ready for deployment.
+
+## 29 Dec 2026 - Pages release
+
+Publishing the Finder, batch crafting and resale screens on main. The static build and all 86 local Node tests passed. See [GitHub Actions](https://github.com/AbGoudimi/poe2bp/actions/workflows/pages.yml) for the Nuxt build, Chrome checks and deployment status. In-game regex verification remains open.

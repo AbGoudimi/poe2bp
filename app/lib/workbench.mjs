@@ -1,5 +1,8 @@
-import {plans,bases,builds,levels,loadout,refill} from './strategy.mjs'
-import {mods,byId,parse,sample,search,stages,target,grade,totals,exchange,batchCost,exclusive} from './engine.mjs'
+import {defaultCuts,resaleStats,validCuts} from './resale.mjs'
+import {finderPages,finderTabs,renderFinder} from './finder-view.mjs'
+import {presets,goal} from './finder.mjs'
+import {plans,bases,builds,levels,loadout,refill,crystalFarm,crystalTargets,crystalCaveat} from './strategy.mjs'
+import {mods,byId,parse,sample,crystalExample,search,stages,target,grade,totals,exchange,batchCost,exclusive} from './engine.mjs'
 import {references} from './sources.mjs'
 import {battleIds,linkTo,navigation,directory} from './catalog.mjs'
 
@@ -25,19 +28,20 @@ const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const btn=(a,t,cl='quiet')=>`<button class="${cl}" data-act="${a}">${t}</button>`
 const pick=(key,title,items,val)=>`<label>${title}<select data-field="${key}">${items.map((v,i)=>`<option value="${i}" ${val===i?'selected':''}>${esc(v)}</option>`).join('')}</select></label>`
 const toggle=(key,values,v)=>`<div class="switch">${values.map((label,i)=>btn(key+i,label,i===v?'on':'')).join('')}</div>`
-const tier=t=>`<span class="tier t${t[0]}">${t}</span>`
+const tier=t=>t==='Budget'?'<small>Budget</small>':`<span class="tier t${t[0]}">${t}</span>`
 const art=(type)=>`<i aria-hidden="true" class="art ${type}"></i>`
 const head=(i,title,r='')=>`<div class="head"><h2>${icon(i)}${title}</h2>${r}</div>`
 const num=n=>n==null?'—':Number(n.toFixed(2)).toLocaleString('en-US')
 const metric=(label,value)=>`<div class="metric"><small>${label}</small><strong>${value}</strong></div>`
-const pageNames={tools:'Endgame tools',craft:'Crafting workbench',guide:'Strategy guide',ledger:'Profit tracker',market:'Market prices'}
-const defaults={plan:0,budget:1,resale:false,build:'General',avoid:[],slots:3,city:false,divine:false,exceptional:false,records:[],league:'Conquerors of Wraeclast',prices:null}
+const pageNames={...finderPages,tools:'Endgame tools',craft:'Crafting workbench',guide:'Strategy guide',ledger:'Profit tracker',market:'Market prices'}
+const defaults={saleCuts:defaultCuts,plan:0,budget:1,resale:false,build:'General',avoid:[],slots:3,city:false,divine:false,exceptional:false,records:[],league:'Conquerors of Wraeclast',prices:null}
 const isNum=x=>Number.isFinite(x)&&x>=0&&x<=1e12
 function validated(d){
  if(!d||!Number.isInteger(d.plan)||!plans[d.plan]||!Number.isInteger(d.budget)||!levels[d.budget]||!Object.hasOwn(builds,d.build)||![1,2,3].includes(d.slots)||!Array.isArray(d.avoid)||!d.avoid.every(x=>byId[x]?.way)||!['resale','city','divine','exceptional'].every(x=>typeof d[x]==='boolean')||typeof d.build!=='string'||typeof d.league!=='string'||!Array.isArray(d.records))throw Error('Invalid Atlas Forge backup.')
  for(const r of d.records)if(!Number.isInteger(r.plan)||!plans[r.plan]||typeof r.league!=='string'||!['baseCost','currencyCost','sales','minutes','wins','losses','qty'].every(k=>isNum(r[k]))||!['date','currency','item','note'].every(k=>typeof r[k]==='string'))throw Error('Invalid session.')
  if(d.prices&&(!isNum(d.prices.end)||!Object.values(d.prices.rates).every(isNum)))throw Error('Invalid exchange rates.')
- return Object.fromEntries(Object.keys(defaults).map(k=>[k,d[k]]))
+ if(d.saleCuts!==undefined&&!validCuts(d.saleCuts))throw Error('Invalid resale thresholds.')
+ return {...Object.fromEntries(Object.keys(defaults).map(k=>[k,d[k]])),saleCuts:d.saleCuts??[...defaultCuts]}
 }
 export function mount(root,url){
  const tabletImage=base=>`<img class="mechanic-icon" src="${url}tablets/${base}.png" width="32" height="32" alt="">`
@@ -52,6 +56,8 @@ export function mount(root,url){
    </div>
   </div>`
  }
+ let override=0
+ const inputs=['','']
  let highlighted=0
  function setMenu(open,index=bases.indexOf(plan().base)){
   const trigger=$('mechanic-toggle'),menu=$('mechanic-menu')
@@ -81,7 +87,8 @@ export function mount(root,url){
  catch{writable=false;$('warning').textContent='Local storage unavailable or backup unreadable. Export this session before leaving.'}
  function save(){try{if(writable)localStorage.setItem(key,JSON.stringify(s))}catch{$('warning').textContent='Save failed. Export a backup before leaving.'}}
  const plan=()=>plans[s.plan]
- const evaluate=()=>parse(raw||sample(plan(),way),plan(),s)
+ const example=()=>way&&crystalFarm(plan())?crystalExample(s.budget):sample(plan(),way)
+ const evaluate=()=>parse(raw||example(),plan(),s)
  function show(title,body){
   if($('toast'))root.append($('toast'))
   modal.innerHTML=`<div class="head"><h2>${title}</h2>${btn('close',icon('cross')+'<span class="sr">Close</span>','text')}</div><div class="body">${body}</div>`
@@ -99,9 +106,10 @@ export function mount(root,url){
    $('view').innerHTML=directory(url)
    return
   }
-  $('modes').innerHTML=['craft','guide'].includes(page)?[btn('mode0',icon('shield')+'Personal farming',!s.resale?'on':''),btn('mode1',icon('ledger')+'Profit & resale',s.resale?'on':'')].join(''):btn('backup',icon('copy')+'Backup & restore')
-  $('controls').innerHTML=['craft','guide'].includes(page)?`<section class="bar">${mechanic(p.base)}${pick('plan','Strategy',choices.map(x=>x.name),choices.indexOf(p))}${pick('budget','Investment',levels,s.budget)}${pick('build','Build profile',Object.keys(builds),Object.keys(builds).indexOf(s.build))}${btn('atlas',icon('gear')+'Atlas setup','quiet atlas')}</section>`:''
-  $('view').innerHTML=({craft,guide,ledger,market})[page]()
+  const finding=Object.hasOwn(finderPages,page)
+  $('modes').innerHTML=finding?finderTabs(page):['craft','guide'].includes(page)?[btn('mode0',icon('shield')+'Personal farming',!s.resale?'on':''),btn('mode1',icon('ledger')+'Profit & resale',s.resale?'on':'')].join(''):btn('backup',icon('copy')+'Backup & restore')
+  $('controls').innerHTML=finding||['craft','guide'].includes(page)?`<section class="bar">${mechanic(p.base)}${pick('plan','Strategy',choices.map(x=>x.name),choices.indexOf(p))}${pick('budget',finding?'Preset':'Investment',finding?presets:levels,s.budget)}${pick('build','Build profile',Object.keys(builds),Object.keys(builds).indexOf(s.build))}${btn('atlas',icon('gear')+'Atlas setup','quiet atlas')}</section>`:''
+  $('view').innerHTML=finding?renderFinder({page,p,s,override,inputs,esc,btn,icon,pick,art,tabletImage}):({craft,guide,ledger,market})[page]()
  }
  function craft(){
   const p=plan(),e=evaluate(),list=e.matched,ok=!e.bad.length&&!e.danger
@@ -114,7 +122,7 @@ export function mount(root,url){
      <div class="etched"></div>
      <div class="statlines">${list.map(m=>`<p>${esc(m.line)}</p>`).join('')||'No matching explicit modifiers'}</div>
      <div class="etched"></div>
-     <div class="spread"><span>${e.pre} prefix · ${e.suf} suffix</span><span>${list.length} / ${e.cap} modifiers</span></div>
+     <div class="spread"><span>${e.pre} prefix · ${e.suf} suffix</span><span>${e.readOnly?list.length+' modifiers · Corrupted':list.length+' / '+e.cap+' modifiers'}</span></div>
     </div>
     <div class="actions">${btn('paste',icon('paste')+'Paste item <kbd>Ctrl V</kbd>','gold')}${btn('photo',icon('photo')+'Screenshot')}</div>
     <div class="spread hint">${btn('inspect','View item text','text')}${raw?btn('reset','Restore example','text'):'English item text'}</div>
@@ -126,11 +134,12 @@ export function mount(root,url){
      return `<div class="affix">${tier(m.rank)}<div>${esc(m.line)}<div class="hint">${m.kind} · ${m.way?m.bonus.filter(x=>!x.includes('#')).slice(0,1).join(''):m.id===p.first?'Primary target':m.id===p.second?'Secondary target':m.id===p.prefix?'Preferred support':'Other modifier'}</div></div><div class="range">${m.n==null?'Fixed':m.min+' – '+m.max}<div><i style="width:${pct}%"></i></div></div></div>`
     }).join('')}
     <div class="next ${ok?'':'danger'}">${art('coin')}<div><small>Suggested next step</small><h3>${e.action}</h3><p>${esc(e.why)}</p></div></div>
-    <div class="spread hint"><span>${way?'Check map tier before rolling':(e.cap-2)+' / 2 rare passives selected'}</span>${s.resale?'<a href="#market">Check prices →</a>':'<a href="#guide">View strategy →</a>'}</div>
+    <div class="spread hint"><span>${way?'Check map tier before rolling':(e.cap-2)+' / 2 rare passives selected'}</span>${e.sale?'<a href="#waystones">Review resale filters →</a>':s.resale?'<a href="#market">Check prices →</a>':'<a href="#guide">View strategy →</a>'}</div>
     </div></section></div>
     <section class="panel regex">${head('search','Stash regex',toggle('stage',stages,stage))}
     <div class="body">${query.ok?`<div class="copyline"><code id="query">${esc(query.query)}</code>${btn('copy',icon('copy')+'Copy regex','gold')}</div>`:'Search failed its fixture checks. Copy disabled.'}
-    <div class="hint">${['Find normal bases','Find magic items with the priority roll','Find rare items with the priority roll','Find priority rolls for comparison'][stage]}. Verify open slots and restrictions in game. ${stage===3&&way?'Includes Chilled Ground as a secondary rarity roll. ':''}${query.query.length}/250 characters.</div></div></section>`
+    <div class="spread hint"><a href="#finder">Tablet Finder →</a><a href="#${way?'waystones':'tablets'}">Batch crafting &amp; corruption →</a></div>
+    <div class="hint">${query.note||(['Find normal bases','Find magic items with the priority roll','Find rare items with the priority roll','Find priority rolls for comparison'][stage]+'. Verify open slots and restrictions in game.')} ${!query.note&&stage===3&&way?'Includes Chilled Ground as a secondary rarity roll. ':''}${query.query.length}/250 characters.</div></div></section>`
  }
 
  function guide(){
@@ -141,7 +150,7 @@ export function mount(root,url){
    ${refill(p)?'<p>For a fast refill, stack Temple Tablets. Aim for 9–10% on each. A 5% roll still helps. In a four-slot City map you can also try three Temple plus one Irradiated with Hilda for a mixed run.</p>':''}
    ${slots.map(({base,stat,extra},i)=>`<div class="entry"><img alt="" width="55" height="55" src="${url}tablets/${base}.png"><div><b>${i+1}. ${base} Tablet</b><p>${target(byId[stat],s.budget)}</p>${byId[extra].kind!==byId[stat].kind?`<p>Optional support · ${target(byId[extra],s.budget)}</p>`:''}</div></div>`).join('')}
    <p>${s.city?'City option selected. Weigh the 25% reduced effect on explicit Tablet modifiers against the extra slot.':'Use Atlas setup to enter the slots shown by your Map Device.'}</p>
-   <div class="entry">${art('way')}<div><b>Waystone target</b>${s.avoid.includes(p.way)?'<p class="risk">You marked this roll unsafe. Skip this setup.</p>':''}<p>${target(w,0)}</p><p>${w.bonus[0]} · prefer the lowest available hazard roll in your tier.</p></div></div>
+   <div class="entry">${art('way')}<div><b>Waystone target</b>${crystalFarm(p)?`<p>${tier(crystalTargets[s.budget].rank)} ${crystalTargets[s.budget].label}</p><p>${crystalCaveat}</p><a href="#waystones">Check a Waystone →</a>`:`${s.avoid.includes(p.way)?'<p class="risk">You marked this roll unsafe. Skip this setup.</p>':''}<p>${target(w,0)}</p><p>${w.bonus[0]} · prefer the lowest available hazard roll in your tier.</p>`}</div></div>
    <p class="hint">These are trials. Verify stackability, area and league eligibility in game. Target roll bands use the minimum, midpoint or maximum by budget. No optimal threshold is established.</p>
    </div></section>
    <section class="panel">${head('star','Atlas priorities',btn('atlas','Edit setup','text'))}<div class="body">
@@ -233,7 +242,7 @@ export function mount(root,url){
   raw=t.trim().slice(0,12000)
   way=/Waystone \(Tier |Item Class: Waystones/i.test(raw)
   const base=bases.find(b=>raw.includes(b+' Tablet')||raw.includes(b+' Precursor Tablet'))
-  if(base&&base!==plan().base){s.plan=plans.find(x=>x.base===base).id;notify('Changed to '+plan().name+' for this base.')}
+  if(base&&base!==plan().base){override=0;s.plan=plans.find(x=>x.base===base).id;notify('Changed to '+plan().name+' for this base.')}
   if(modal.open)modal.close()
   save()
   if(page!=='craft')location.hash='craft'
@@ -251,6 +260,7 @@ export function mount(root,url){
   }
   if(a.startsWith('mechanic-')){
    const base=bases[Number(a.slice(9))]
+   if(base!==plan().base)override=0
    if(base!==plan().base)s.plan=plans.find(p=>p.base===base).id
    save();draw();$('mechanic-toggle')?.focus({preventScroll:true});return
   }
@@ -267,18 +277,31 @@ export function mount(root,url){
    try{const t=await navigator.clipboard.readText();if(t.trim())return accept(t)}catch{}
    return paste()
   }
-  if(a==='inspect'){paste();modal.querySelector('textarea').value=raw||sample(plan(),way);return}
+  if(a==='inspect'){paste();modal.querySelector('textarea').value=raw||example();return}
   if(a==='reset'){raw='';draw();return}
-  if(a==='copy'){
-   const q=$('query')
+  if(a==='jump-resale'){$('resale-screen')?.scrollIntoView({block:'start'});return}
+  if(a==='sale-reset'){s.saleCuts=[...defaultCuts];save();draw();const box=root.querySelector('.sale-settings');if(box)box.open=true;return}
+  if(a==='sale-sample'){
+   inputs[1]=crystalExample(2).replace('Waystone Tier: 16','Waystone Tier: 16\nItem Rarity: +82%\nMonster Effectiveness: +35%')
+   draw();notify('Example loaded · synthetic item');return
+  }
+  if(a==='batch-clear'||a==='batch-sample'){
+   const stone=page==='waystones'
+   const [label,,cuts]=goal(plan(),override)
+   inputs[+stone]=a==='batch-clear'?'':stone&&crystalFarm(plan())&&!override?crystalExample(s.budget):sample(plan(),stone)+(stone?'\n'+label+': +'+cuts[s.budget]+'%':'')
+   draw();if(a==='batch-sample')notify('Example loaded · synthetic item');return
+  }
+  if(a==='copy'||a.startsWith('filter-copy-')){
+   const q=$(a==='copy'?'query':'filter-'+a.slice(12))
    try{await navigator.clipboard.writeText(q.textContent);notify('Regex copied')}
-   catch{const sel=getSelection();sel.selectAllChildren(q);notify('Selected. Press Ctrl+C to copy.')}
+   catch{const detail=q.closest("details");if(detail)detail.open=true;const sel=getSelection();sel.selectAllChildren(q);notify('Selected. Press Ctrl+C to copy.')}
    return
   }
   if(a==='ranks'){
    const p=plan(),ranks=['S+','S','A','B','C','D']
    show('Modifier tiers',`<p>${p.name} · S+ is the primary target, S the secondary target, A preferred support, B general value, C situational and D a build risk. Below-target rolls lose one priority level. These are editorial rankings.</p>
-   <p>Tablet targets reflect ${levels[s.budget].toLowerCase()} investment. Waystones show indexed bands across tiers. Confirm availability in game.</p>
+   <p>Tablet targets reflect ${levels[s.budget].toLowerCase()} investment. ${crystalFarm(p)?'Waystone grades apply to the whole item. Individual rolls are neutral (C) unless flagged for your build (D).':'Waystones show indexed bands across tiers. Confirm availability in game.'}</p>
+   ${crystalFarm(p)?crystalTargets.slice().reverse().map(x=>`<div class="entry">${tier(x.rank)} ${x.label}</div>`).join(''):''}
    ${[false,true].map(w=>`<h3>${w?'Waystones':p.base+' Tablet candidates'}</h3>${ranks.map(rank=>mods.filter(m=>m.way===w&&(!exclusive(m)||exclusive(m)===p.base)&&grade(m.id,p,s)===rank).map(m=>`<div class="entry">${tier(rank)}<div>${esc(target(m,s.budget))}<div class="hint">${m.kind} · ${m.bands.length?m.bands.map(r=>r.join('–')).join(' / '):'Fixed'}</div></div></div>`).join('')).join('')}`).join('')}`)
    return
   }
@@ -339,6 +362,18 @@ export function mount(root,url){
  on(root,'change',async e=>{
   const el=e.target,f=el.dataset.field,i=+el.value
   if(f){
+   if(/^sale[0-3]$/.test(f)){
+    const index=Number(f.slice(-1)),value=resaleStats[index].options[i]
+    if(value===undefined)return
+    s.saleCuts[index]=value
+    save();draw()
+    const box=root.querySelector('.sale-settings')
+    if(box)box.open=true
+    root.querySelector('[data-field="'+f+'"]')?.focus?.({preventScroll:true})
+    return
+   }
+   if(f==='reward')override=i
+   if(f==='plan')override=0
    if(f==='plan')s.plan=plans.filter(p=>p.base===plan().base)[i].id
    if(f==='budget')s.budget=i
    if(f==='build')s.build=Object.keys(builds)[i]
@@ -375,6 +410,7 @@ export function mount(root,url){
  on(root,'submit',e=>{
   e.preventDefault()
   const form=e.target,v=Object.fromEntries(new FormData(form))
+  if(form.id==='batch-check'){inputs[+(page==='waystones')]=String(v.batch).slice(0,12000);draw();return}
   if(form.id==='input')return accept(v.text)
   if(form.id==='setup'){
    s.divine=!!v.divine;s.exceptional=!!v.exceptional;s.city=!!v.city;s.slots=+v.slots
@@ -404,6 +440,7 @@ export function mount(root,url){
   if(t){e.preventDefault();accept(t)}
  }})
  on(root,'input',e=>{
+  if(e.target.id==='batch-text'){inputs[+(page==='waystones')]=e.target.value;$('item-result').innerHTML=''}
   if(e.target.id==='find-tool')$('view').innerHTML=directory(url,e.target.value)
  })
  const route=()=>{

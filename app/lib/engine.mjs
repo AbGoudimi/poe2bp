@@ -3,6 +3,16 @@
 // features out of the generated subset. Never advertise a match as a legal craft.
 export const stages=['Alchemy','Regal','Exalted','Selling']
 export function search(p,budget,way,stage){
+ if(way&&crystalFarm(p)){
+  const tier=stage===3?crystalTargets[budget].tier:15
+  const quality=['normal','magic','rare','rare'][stage]
+  const terms=['waystone \\(tier '+tier+'\\)','rarity: '+quality+'$']
+  const query=terms.map(x=>'"'+x+'"').join(' ')+(stage===3?'':' "!^(corrupted|mirrored|unidentified|unmodifiable|split)$"')
+  const matches=t=>terms.every(x=>new RegExp(x,'im').test(t))&&(stage===3||!/^(corrupted|mirrored|unidentified|unmodifiable|split)$/im.test(t))
+  const yes='Rarity: '+quality+'\nWaystone (Tier '+tier+')'
+  return {query,matches,ok:matches(yes)&&!matches(yes.replace('Waystone','Ring'))&&!matches(yes.replace(quality,'Unique')),
+   note:stage===3?'Compare '+crystalTargets[budget].label+' candidates. Count modifiers manually.':'T15 crafting bases. Check open slots and build risks before spending.'}
+ }
  const base=way?'Waystone (Tier':p.base+' Tablet'
  const rarity=['Normal','Magic','Rare','(Magic|Rare)'][stage]
  const terms=[escapeRE(base.toLowerCase())+'\\b','rarity: '+rarity.toLowerCase()+'\\b']
@@ -48,8 +58,9 @@ export function exchange(data,league){
  if(!Object.keys(rates).length)throw Error('No direct Exalted pairs for this league. Check the league name and hour.')
  return {league,rates,end:data.next_change_id}
 }
+import {saleReason} from './resale.mjs'
 import {rows} from './rows.mjs'
-import {bases,builds} from './strategy.mjs'
+import {bases,builds,crystalFarm,crystalTargets,crystalFit} from './strategy.mjs'
 export const escapeRE=s=>s.replace(/[.*+?^$()|[\]\\]/g,'\\$&')
 const rx=t=>new RegExp('^'+escapeRE(t).replace('#','(-?\\d+)')+'$','i')
 export const mods=rows.map(([id,kind,t,bands,bonus=[]])=>({id,kind,t,bands,bonus,way:id>1000,rx:rx(t),min:bands[0]?.[0],max:bands.at(-1)?.[1]}))
@@ -65,6 +76,7 @@ export function target(m,b){
 export function grade(id,p,s,n){
  if(builds[s.build].includes(id)||s.avoid.includes(id))return 'D'
  const m=byId[id]
+ if(m.way&&crystalFarm(p))return 'C'
  if(m.way)return id===p.way?'S+':[2751,2763,2810,2993,2845].includes(id)?'A':'C'
  const rank=id===p.first?0:id===p.second?1:id===p.prefix?2:[161,171,173,169,166].includes(id)?3:4
  return ['S+','S','A','B','C'][Math.min(4,rank+Number(n!=null&&n<limit(m,s.budget)))]
@@ -72,8 +84,15 @@ export function grade(id,p,s,n){
 const implicit=['Adds Vaal Beacons to a Map','Adds Abysses to a Map','Adds an Otherworldy Breach to a Map','Adds a Mirror of Delirium to a Map','Adds Ritual Altars to a Map','Adds a Kalguuran Expedition to a Map','Empowers the Map Boss of a Map','Adds Irradiated to a Map']
 const companion=p=>byId[p.first].kind==='Prefix'?231:p.prefix
 export const sample=(p,way=false)=>way?
-'Item Class: Waystones\nRarity: Magic\nWaystone (Tier 15)\n--------\nWaystone Tier: 15\n--------\n'+phrase(byId[p.way],{2751:16,2763:16,2810:21}[p.way])+'\nArea has patches of Chilled Ground':
+'Item Class: Waystones\nRarity: Magic\nWaystone (Tier 15)\n--------\nWaystone Tier: 15\n--------\n'+phrase(byId[p.way??2763],{2751:16,2763:16,2810:21}[p.way??2763])+'\nArea has patches of Chilled Ground':
 'Item Class: Tablets\nRarity: Magic\n'+p.base+' Tablet\n--------\n'+implicit[bases.indexOf(p.base)]+'\n10 uses remaining\n--------\n'+phrase(byId[companion(p)],limit(byId[companion(p)],1))+'\n'+phrase(byId[p.first],byId[p.first].max)
+
+export function crystalExample(budget){
+ const {tier,count}=crystalTargets[budget]
+ const rolls=[2751,2763,2810,2838,2842,2993,2739,2845].slice(0,count)
+ return ['Item Class: Waystones','Rarity: Rare','Lost Path','Waystone (Tier '+tier+')','--------','Waystone Tier: '+tier,'--------',
+  ...rolls.map(id=>phrase(byId[id],byId[id].max)),...(budget?['--------','Corrupted']:[])].join('\n')
+}
 
 export function exclusive(m){
  if(m.way||m.id<=178)return null
@@ -91,13 +110,16 @@ export function parse(text,p,s){
  if(!!base===way||!['Normal','Magic','Rare','Unique'].includes(rarity)||cls&&!(way?/^Item Class: Waystones?$/i:/^Item Class: (?:Precursor )?Tablets?$/i).test(cls))bad.push('Expected one English Tablet or Waystone with a rarity header.')
  if(lines.filter(x=>/^Rarity: /i.test(x)).length!==1)bad.push('Paste one item at a time.')
  if(way&&(tier<1||tier>16||lines.some(x=>/^Waystone Tier: /i.test(x)&&Number(x.split(':')[1])!==tier)))bad.push('Check Waystone tier.')
- const cap=way?6:2+Number(s.divine)+Number(s.exceptional)
+ const crystal=way&&crystalFarm(p)
+ const readOnly=crystal&&rarity==='Rare'&&lines.some(x=>/^Corrupted$/i.test(x))
+ const cap=way?(readOnly?8:6):2+Number(s.divine)+Number(s.exceptional)
  const lock=lines.find(x=>/^(Corrupted|Mirrored|Unidentified|Unmodifiable|Split)$/i.test(x))
- if(lock||rarity==='Unique')bad.push((lock||'Unique')+' item. Standard crafting advice is disabled.')
+ if((lock&&!readOnly)||rarity==='Unique')bad.push((lock||'Unique')+' item. Standard crafting advice is disabled.')
+ if(readOnly&&lines.some(x=>/^(Mirrored|Unidentified|Unmodifiable|Split)$/i.test(x)))bad.push('Check item restrictions.')
  if(base&&base!==p.base)bad.push('Choose a matching strategy for this '+base+' Tablet.')
  let start=lines.findIndex((x,i)=>i>idx&&(/Waystone \(Tier \d+\)/i.test(x)||base&&x.includes(base)&&/Tablet/i.test(x)))+1
  for(let line of lines.slice(start)){
-  if(/^(-{3,}|Item Level: \d+|Waystone Tier: \d+|Area Level: \d+|\d+ uses? remaining|(?:Uses Remaining|Tablet Uses): \d+|(?:Item Rarity|Item Quantity|Monster Pack Size|Monster Level|Waystone Drop Chance|Waystone Chance|Rarity of Items found in Area|Pack Size|Waystones found|Revives Available|Revival Availability): [+\d% -]+|Corrupted|Unidentified|Mirrored|Unmodifiable)$/i.test(line))continue
+  if(/^(-{3,}|Item Level: \d+|Waystone Tier: \d+|Area Level: \d+|\d+ uses? remaining|(?:Uses Remaining|Tablet Uses): \d+|(?:Item Rarity|Item Quantity|Monster Rarity|Monster Effectiveness|Revives|(?:Number of )?(?:Rare|Magic) Monsters|Monster Pack Size|Monster Level|Waystone Drop Chance|Waystone Chance|Rarity of Items found in Area|Pack Size|Waystones found|Revives Available|Revival Availability): [+\d% -]+|Corrupted|Unidentified|Mirrored|Unmodifiable)$/i.test(line))continue
   if(implicit[bases.indexOf(base)]===line.replace(/ \(implicit\)$/i,'').replace('Otherworldly','Otherworldy'))continue
   if(/^(?:Right click|Shift click|Can be used|Travel to|Place (?:this|in)|Insert (?:this|into)|Open a Map|\{ (Prefix|Suffix) Modifier)/i.test(line))continue
   line=line.replace(/(-?\d+)\(-?\d+[-–—]-?\d+\)/g,'$1')
@@ -119,25 +141,41 @@ export function parse(text,p,s){
  if(rarity!=='Normal'&&!matched.length)bad.push('No explicit modifiers recognized.')
  if(rarity==='Normal'&&matched.length)bad.push('A normal base cannot have explicit modifiers.')
  const count=matched.length,pre=matched.filter(m=>m.kind==='Prefix').length,suf=count-pre
- if(count>cap||Math.max(pre,suf)>(rarity==='Magic'?1:way?3:2)||(!way&&rarity==='Rare'&&cap===2))bad.push('Check rarity, affix count and Atlas unlocks.')
+ if(count>cap||(!readOnly&&Math.max(pre,suf)>(rarity==='Magic'?1:way?3:2))||(!way&&rarity==='Rare'&&cap===2))bad.push('Check rarity, affix count and Atlas unlocks.')
  if(lines.some(x=>/^0 uses remaining|^(Uses Remaining|Tablet Uses): 0$/i.test(x)))bad.push('No uses left.')
  const danger=matched.some(m=>m.rank==='D')
  const good=matched.some(m=>['S+','S','A'].includes(m.rank))
- const main=matched.some(m=>m.id===(way?p.way:p.first)&&(!m.bands.length||way||m.n>=limit(m,s.budget)))
+ const fit=crystal?crystalFit(tier,count):-1
+ const main=crystal?fit>=s.budget:matched.some(m=>m.id===(way?p.way:p.first)&&(!m.bands.length||way||m.n>=limit(m,s.budget)))
+ const sale=readOnly&&tier>=15&&!bad.length?saleReason(text,s.saleCuts):''
  let action,why
  if(bad.length){action='Review item';why=bad.join(' ')}
+ else if(sale){
+  action='Check for resale'
+  why=sale+'. Set this Waystone aside before farming. Compare corrupted T'+tier+' listings with similar totals.'+(danger?' It also conflicts with your build.':'')
+ }
  else if(danger){action='Set aside';why='A flagged modifier conflicts with your build. Avoid further spending for personal use.'}
+ else if(crystal&&tier<15){action='Set aside';why='Below T15. Save this Waystone for another farm.'}
  else if(s.resale&&main){action='Price check first';why='Compare rolls, uses and base on trade. Only invest if comparable sales support the cost.'}
+ else if(crystal&&(readOnly||fit>=0)){
+  if(fit>=0){
+   const target=crystalTargets[fit]
+   action='Keep · '+target.rank
+   why='T'+tier+' with '+count+' modifiers. '+(fit===2?'Preferred for Temple refills. No need to chase eight modifiers.':fit===1?'Strong eight-modifier alternative to T16.':'Budget refill. '+(readOnly?'Corrupted. No further crafting.':'For an upgrade, risk a spare with a Vaal Orb.'))
+  }else{action='Review item';why='Corrupted and below the six-modifier target. Check other uses.'}
+ }
  else if(rarity==='Normal'){
   action=cap>=4?'Orb of Alchemy':'Orb of Transmutation'
   why=cap>=4?'Roll four random modifiers on this blank base. Review the result before spending more.':'Start with one magic modifier. Check its value before augmenting.'
  }else if(rarity==='Magic'&&count===1){action='Orb of Augmentation';why='Fill the second magic slot, then recheck both modifiers.'}
+ else if(crystal&&rarity==='Magic'){action='Regal Orb';why='Upgrade the pair, then check the new modifier for build risks.'}
+ else if(crystal){action='Exalted Orb';why='Fill one open slot at a time to reach six modifiers. Recheck risks after each roll.'}
  else if(!good){action='Stop investing';why='No priority roll for this strategy. Compare replacement cost before rerolling.'}
  else if(!way&&cap===2){action='Keep as magic';why='Rare crafting needs Divine Power or Environment of the Exceptional. Preserve these rolls until then.'}
  else if(rarity==='Magic'){action='Regal Orb';why='Keep both rolls and add a random modifier. Recheck the rare before spending more.'}
  else if(count<cap&&s.budget>0){action='Exalted Orb';why='A slot appears open. Check eligible families in game before adding a random modifier.'}
  else {action=s.resale?'Compare listings':'Keep for farming';why=count>=cap?'The current affix limit is reached.':'Save currency at this budget.'}
- return {base,way,tier,rarity,matched,cap,pre,suf,bad,danger,action,why,main}
+ return {base,way,tier,rarity,matched,cap,pre,suf,bad,danger,action,why,main,fit,readOnly,sale}
 }
 export function batchCost(rows){
  let total=0

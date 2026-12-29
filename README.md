@@ -50,3 +50,8 @@ See POE2-Craft-Progress.md for the verification record and remaining limitations
 
 Verify patch and subsequent hotfixes first, then check individual stat pools and real copied positive and negative items. Update references, strategy keys and the date label. Run the tests across all four filters before shipping. Test in game with representative item texts before treating a query as reliable. Record conflicting data and temporarily disable affected guidance.
 
+
+### Stash Finder preview
+
+Open #finder for Budget, Medium and Best searches for the selected strategy. Select a build and an optional Waystone total. Extra exclusions can be set in Atlas setup. Searches over 250 characters are withheld. Copy each search separately. Use #tablets or #waystones to sort a crafting batch and paste one copied English item to check it. Discard lists flag possible misses for review, including items that may still have trade value. The choice of cutoffs is editorial.
+

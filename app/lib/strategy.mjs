@@ -1,6 +1,6 @@
 // Editorial priorities, not measured yields. Numeric keys reference rows.mjs.
 export const plans = [
- ['Temple','Crystal farming',195,194,173,2763,'Patrolling Legions|Military Reinforcements','The bonus Crystal roll directly targets Beacon refills. Time the whole refill cycle. Skip side packs if they slow your next Beacon.'],
+ ['Temple','Crystal farming',195,194,173,null,'Patrolling Legions|Military Reinforcements','Prioritize runnable Waystones by tier and modifier count. Set aside strong corrupted Waystones for a price check. Use ordinary runnable rolls for refills and prioritize the extra Crystal roll on Temple Tablets.'],
  ['Temple','Quest progression',194,195,170,2810,'Patrolling Legions|Military Reinforcements','Prioritize Beacon encounters. Use the lowest area that advances your current quest. Keep a revival while learning the fights.'],
  ['Temple','Snake construction',195,194,173,2810,'Expanded Designs|Stolen Authority|Royal Prerogative','Maintain a single connected chain. Collect Medallions and protect the tail before extending it. Royal Prerogative requires an Architect kill.'],
  ['Temple','Finished Snake',195,196,171,2751,'Stolen Authority|Royal Prerogative|Riches of the Empire','Separate refill time from Temple time. Protect important rooms and compare completed cycles, including maps spent refilling. Riches requires Atziri.'],
@@ -53,3 +53,13 @@ export function loadout(p,s) {
   return {base,stat:i===1&&base===p.base?q.second:q.first,extra:q.prefix}
  })
 }
+
+// Whole-item farming preferences. Counts are verified on item text, never inferred from drop chance.
+export const crystalFarm=p=>p.base==='Temple'&&p.name==='Crystal farming'
+export const crystalTargets=[
+ {tier:15,count:6,rank:'Budget',label:'T15 · 6 modifiers'},
+ {tier:15,count:8,rank:'S',label:'T15 · 8 modifiers'},
+ {tier:16,count:6,rank:'S+',label:'T16 · 6 modifiers'}
+]
+export const crystalCaveat='Six modifiers on T16 are the preferred target. The exact Crystal cap is unverified. No Pack Size or Item Rarity minimum.'
+export const crystalFit=(tier,count)=>crystalTargets.findLastIndex(x=>x.tier===tier&&count>=x.count)

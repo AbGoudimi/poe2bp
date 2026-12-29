@@ -3,9 +3,24 @@ window.addEventListener('load',()=>setTimeout(async()=>{
  const test=(x,t)=>{if(!x)throw Error(t)}
  const route=async v=>{location.hash=v;await new Promise(r=>setTimeout(r,60))}
  try{
-  test($('#find-tool')&&document.querySelectorAll('.tool-card').length===10,'Hub did not boot')
+  test($('#find-tool')&&document.querySelectorAll('.tool-card').length===13,'Hub did not boot')
   test($('.formation').href.includes('battles/#formation'),'Battle route')
   test(document.documentElement.scrollWidth<=innerWidth,'Directory overflow')
+  await route('finder')
+  test(document.querySelectorAll('.filter-code').length===6,'Finder presets')
+  test(document.documentElement.scrollWidth<=innerWidth,'Finder overflow')
+  for(const id of ['tablets','waystones']){
+   await route(id)
+   if(id==='waystones'){
+    test($('#filter-sale0')&&$('#filter-sale1'),'Resale filters')
+    click('sale-sample')
+    test($('#item-result .sell-first'),'Resale takes priority')
+   }
+   click('batch-sample')
+   test($('#item-result').textContent.includes('recognized modifiers'),'Sample evaluation')
+   test(document.documentElement.scrollWidth<=innerWidth,'Batch overflow')
+   click('batch-clear')
+  }
   await route('craft')
   test($('#query')&&$('.affix'),'Crafting did not boot')
   test(document.documentElement.scrollWidth<=innerWidth,'Overflow')

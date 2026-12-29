@@ -2,6 +2,9 @@
 export const catalog=[
  ['craft','Crafting workbench','Check a Tablet or Waystone, rank its rolls and choose the next craft.','hammer','Crafting','modifiers item evaluation regex atlas farming tier tablet waystone'],
  ['formation','Battle planner','Import an enemy lineup and plan a formation with your own troops.','swords','Battles','deployment battle power fit screenshot army roster'],
+ ['finder','Tablet Finder','Find Tablets and Waystones by farm, build and budget. Copy stash regex for each preset.','finder','Crafting','search filter best medium'],
+ ['waystones','Waystone crafting','Check Waystone rolls and sort batches before and after corruption.','stone','Crafting','alchemy exalt vaal regex discard'],
+ ['tablets','Tablet crafting','Sort Tablets for Alchemy, Exalted Orbs and Ancient Infusers. Review corrupted rolls.','hammer','Crafting','regex discard corruption'],
  ['guide','Farming strategies','Compare Tablet setups, Atlas priorities and build risks.','map','Crafting','waystones passives master strategies'],
  ['codex','Troop codex','Find troop stats, counters and resistances.','book','Battles','units allies codex ranks'],
  ['ledger','Profit tracker','Log crafting sessions, sales and returns per hour.','chart','Economy','roi net profit history'],
@@ -14,6 +17,8 @@ export const catalog=[
 export const battleIds=catalog.filter(x=>x.group==='Battles').map(x=>x.id)
 export const linkTo=(id,inBattle=false)=>battleIds.includes(id)?(inBattle?'':'./battles/')+'#'+id:(inBattle?'../':'')+'#'+id
 const glyphs={
+ finder:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',
+ stone:'M12 2l9 10-9 10L3 12zM12 6l5 6-5 6-5-6z',
  tools:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
  hammer:'M3 20l10-10 2 2L5 22zM9 6l5-4 8 8-4 5z',
  swords:'M3 3l5 1 12 14-2 2L4 8zM14 18l5-5M18 18l4 4M10 15l-5 5-2-2 5-5M4 13l6 6M14 7l3-3 4-1-1 5-4 3',
@@ -29,8 +34,8 @@ const glyphs={
 const glyph=name=>`<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${glyphs[name]}"/></svg>`
 export function navigation(active){
  const battle=battleIds.includes(active)
- return [['tools','All tools','tools'],['craft','Crafting','hammer'],['guide','Strategies','map'],['formation','Battles','swords'],['ledger','Profit tracker','chart'],['market','Market','coin']].map(([id,label,k])=>
-  `<a href="${linkTo(id,battle)}" ${id===active?'aria-current="page"':''}>${glyph(k)}${label}</a>`).join('')
+ return [['tools','All tools','tools'],['craft','Crafting','hammer'],['finder','Finder','finder'],['guide','Strategies','map'],['formation','Battles','swords'],['ledger','Profit tracker','chart'],['market','Market','coin']].map(([id,label,k])=>
+  `<a href="${linkTo(id,battle)}" ${(id===active||id==='finder'&&['tablets','waystones'].includes(active))?'aria-current="page"':''}>${glyph(k)}${label}</a>`).join('')
 }
 export function toolSearch(term=''){
  const words=term.trim().toLowerCase().split(/\s+/)
