@@ -2,7 +2,35 @@
 // A quoted group is an AND term. Keep lookarounds and other client-specific
 // features out of the generated subset. Never advertise a match as a legal craft.
 export const stages=['Alchemy','Regal','Exalted','Selling']
-export function search(p,budget,way,stage){
+// Screening is deliberately broader than spending advice. Never reroll a
+// Crystal just because the selected Finder preset prefers a higher percentage.
+export function crystalSteps(s){
+ const base='\\btemple (precursor )?tablet\\b',crystal='additional crystal'
+ const clean=['!^(corrupted|mirrored|unidentified|unmodifiable|split)$','!^0 uses? remaining|^(uses remaining|tablet uses): 0$']
+ const both=s.divine&&s.exceptional?'':'Select both Divine Power and Environment of the Exceptional for this four-modifier route.'
+ const either=s.divine||s.exceptional?'':'Regal needs Divine Power or Environment of the Exceptional.'
+ function row(title,rarity,condition,note,blocked='',done=false,changed=false){
+  const terms=[changed?'tablet\\b':base,'rarity: '+rarity+'$',...(done?['^corrupted$','!^unidentified$']:clean)]
+  if(condition)terms.push(condition)
+  const query=terms.map(t=>'"'+t+'"').join(' ')
+  const matches=text=>terms.every(t=>new RegExp(t.replace(/^!/,''),'im').test(text)!==t.startsWith('!'))
+  return {title,query,note,blocked,matches,ok:!blocked&&query.length<=250}
+ }
+ return [
+  row('Transmute','normal','','Use an Orb of Transmutation on each normal Temple Tablet.'),
+  row('Augment','magic','','Shows all magic Tablets. Augment only those with one modifier. Skip pairs.'),
+  row('Separate Crystal rolls','magic',crystal,'Move every additional Crystal roll to a keeper tab, even 5%. Leave the misses behind.'),
+  row('Alchemy · misses','magic','!'+crystal,'Only reroll two-modifier magic misses. Alchemy replaces both rolls. Check the new rares for Crystals.',both),
+  row('Regal · keepers','magic',crystal,'Return to the keeper tab. A magic pair is usable. Optionally Regal a strong pair to preserve its rolls and add a third.',either),
+  row('Exalt · keepers','rare',crystal,'Only Exalt three-modifier keepers with a free slot. Skip full rares. The extra modifier does not improve the Crystal percentage.',both),
+  row('Reforge review','rare','!'+crystal,'Check other uses or resale first. If eligible, reforge three unwanted Temple Tablets together. Inspect the result.'),
+  row('Corrupt · optional','(magic|rare)',crystal,'Only risk a replaceable spare with an Ancient Infuser after ordinary crafting.'),
+  row('Discard review · no Crystal','(magic|rare)','!'+crystal,'Corrupted without an additional Crystal. Check for another use before discarding.','',true),
+  row('Changed base review','(magic|rare)','!'+base,'Use only in the batch tab. Other corrupted Tablet types also match.','',true,true)
+ ]
+}
+export function search(p,budget,way,stage,s={divine:true,exceptional:true}){
+ if(!way&&crystalFarm(p)&&stage<3)return crystalSteps(s)[stage+3]
  if(way&&crystalFarm(p)){
   const tier=stage===3?crystalTargets[budget].tier:15
   const quality=['normal','magic','rare','rare'][stage]
@@ -172,6 +200,27 @@ export function parse(text,p,s,countOnly=false){
    action='Keep · '+target.rank
    why='T'+tier+' with '+count+' modifiers. '+(fit===2?'Preferred for Temple refills. No need to chase eight modifiers.':fit===1?'Strong eight-modifier alternative to T16.':'Budget refill. '+(readOnly?'Corrupted. No further crafting.':'For an upgrade, risk a spare with a Vaal Orb.'))
   }else{action='Review item';why='Corrupted and below the six-modifier target. Check other uses.'}
+ }
+ else if(!way&&crystalFarm(p)){
+  const roll=matched.find(m=>m.id===195)
+  if(rarity==='Normal'){
+   action='Orb of Transmutation';why='Start with one magic roll. Augment before deciding which Tablets to reroll.'
+  }else if(rarity==='Magic'&&count===1){
+   action='Orb of Augmentation';why='Fill the second slot without replacing the first roll. Then check for an additional Crystal.'
+  }else if(!roll&&rarity==='Magic'){
+   action=cap===4?'Orb of Alchemy':'Set aside'
+   why=cap===4?'Neither roll grants an additional Crystal. Alchemy replaces the pair. Check the rare again.':'No additional Crystal. Save this pair until both rare Tablet passives are selected for the four-modifier Alchemy route.'
+  }else if(!roll){
+   action='Reforge review';why='No additional Crystal. Check other uses or resale before combining three eligible unwanted Temple Tablets.'
+  }else if(rarity==='Rare'&&count<3){
+   action='Review item';why='Check the full rare Tablet text before adding a modifier.'
+  }else if(count===cap||roll.n<8||s.budget===0){
+   action=rarity==='Magic'?'Keep as magic':'Keep for farming'
+   why=roll.n+'% additional Crystal is usable. Skip Alchemy. '+(count===cap?'At your selected affix limit.':'Save currency and use this roll as is.')
+  }else{
+   action=rarity==='Magic'?'Regal Orb':'Exalted Orb'
+   why='Optional upgrade. Keep the '+roll.n+'% Crystal roll and add one modifier. '+(rarity==='Magic'?'Recheck the rare before using an Exalted Orb.':'Stop at four modifiers.')
+  }
  }
  else if(rarity==='Normal'){
   action=cap>=4?'Orb of Alchemy':'Orb of Transmutation'

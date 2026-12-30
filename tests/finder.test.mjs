@@ -41,6 +41,10 @@ test('Every farm, preset, metric, build and crafting stage has positive and nega
    const good=head+support+primary(budget),bad=head+support+below,other=good.replace(base,'Gold Ring')
    const blocked=way?'\n'+phrase(byId[builds[build][0]]):'\nMirrored'
    check(finder(p,s,way,budget,override),[good,good+corrupt,good.replace('Rare','Magic')],[bad,other,good.replace('Rare','Unique'),good+'\nUnidentified',...(way?[good+blocked]:[])])
+   if(!way&&p.name==='Crystal farming'){
+    check(finder(p,s,false,budget),[head+primary(budget)],[head+below])
+    continue // This branching workflow is covered separately below.
+   }
    const [alchemy,exalt,corruptRow,fail,...rest]=pipeline(p,s,way,override)
    const blank=head.replace('Rare','Normal')
    check(alchemy,[blank],[blank+corrupt,blank+'\nSplit',blank+'\nMirrored',head,blank.replace(base,'Bow')])
@@ -79,9 +83,9 @@ test('Each custom risk finds its own indexed modifier and no other primary line'
 test('Atlas limits, full Waystones, mismatched items and corruption decisions',()=>{
  const p=plans[0],s={...settings,divine:false,exceptional:false}
  const tablet='Rarity: Normal\nTemple Tablet'
- assert.ok(pipeline(p,s,false)[0].blocked&&pipeline(p,s,false)[1].blocked)
+ assert.ok(pipeline(p,s,false)[3].blocked&&pipeline(p,s,false)[4].blocked)
  assert.equal(inspectBatch(tablet,p,s,false)[0],'Orb of Transmutation')
- assert.equal(inspectBatch(tablet,p,settings,false)[0],'Orb of Alchemy')
+ assert.equal(inspectBatch(tablet,p,settings,false)[0],'Orb of Transmutation')
  assert.equal(inspectBatch(tablet,p,settings,true)[0],'Check item type')
  const screen=text=>inspectBatch(text,p,s,true,1)
  const stone=sample(p,true).replace('Magic','Rare')+'\nMonster Pack Size: +18%'
@@ -140,4 +144,53 @@ test('Zero revives finds full T15/T16 candidates, pasted batches isolate eight a
  const sale=countWaystones(eight+'\nItem Rarity: +75%',plans[0],settings)[0]
  assert.equal(sale.flag,'Check for resale')
  assert.equal(sale.eight,true)
+})
+
+test('Crystal Tablet batch screens protect every Crystal roll on every preset',()=>{
+ const p=plans[0],blank='Rarity: Normal\nTemple Tablet'
+ const one=sample(p).split('\n').slice(0,-1).join('\n')
+ const miss=one+'\n'+phrase(byId[194],20),rareMiss=miss.replace('Magic','Rare')+'\n'+phrase(byId[161])
+ const corrupt='\nCorrupted',other=miss.replace('Temple','Abyss')
+ for(const budget of [0,1,2]){
+  const s={...settings,budget}
+  const [trans,aug,separate,alch,regal,exalt,reforge,risk,discard,changed]=pipeline(p,s,false)
+  check(trans,[blank],[blank+corrupt,one,blank.replace('Temple','Breach')])
+  check(aug,[one],[blank,one+corrupt,rareMiss,other])
+  check(alch,[miss,miss.replace('Temple Tablet','Temple Precursor Tablet')],[blank,other,rareMiss,miss+corrupt,miss.replace('10 uses','0 uses')])
+  check(reforge,[rareMiss],[miss,rareMiss+corrupt])
+  check(discard,[rareMiss+corrupt],[rareMiss,other+corrupt])
+  check(changed,[other+corrupt],[other,miss+corrupt])
+  const action=t=>inspectBatch(t,p,s,false)[0]
+  assert.equal(action(one),'Orb of Augmentation')
+  assert.equal(action(miss),'Orb of Alchemy')
+  assert.equal(action(rareMiss),'Reforge review')
+  assert.equal(action(miss+'\nUnknown modifier'),'Manual review')
+  for(let n=5;n<=10;n++){
+   const hit=one+'\n'+phrase(byId[195],n),rare=hit.replace('Magic','Rare')+'\n'+phrase(byId[161])
+   const full=rare+'\n'+phrase(byId[194])
+   const single='Rarity: Magic\nTemple Tablet\n'+phrase(byId[195],n)
+   for(const row of [separate,regal])check(row,[hit,single],[rare,miss,hit+corrupt])
+   check(exalt,[rare],[hit,rareMiss,rare+corrupt])
+   check(risk,[hit,rare],[miss,hit+corrupt])
+   assert.ok(!matches(alch.query,hit)&&!matches(alch.query,single))
+   assert.ok(!matches(reforge.query,rare)&&!matches(discard.query,rare+corrupt))
+   assert.equal(action(single),'Orb of Augmentation')
+   assert.equal(action(hit),budget&&n>=8?'Regal Orb':'Keep as magic')
+   assert.equal(action(rare),budget&&n>=8?'Exalted Orb':'Keep for farming')
+   assert.equal(action(full),'Keep for farming')
+   assert.equal(action(rare+corrupt),'Keep candidate')
+   for(const lock of ['Mirrored','Unidentified','Split','Unmodifiable']){
+    assert.ok(!matches(alch.query,miss+'\n'+lock))
+    assert.ok(!matches(regal.query,hit+'\n'+lock))
+   }
+  }
+ }
+ for(const divine of [false,true])for(const exceptional of [false,true]){
+  const s={...settings,divine,exceptional},steps=pipeline(p,s,false)
+  assert.equal(steps[3].ok,divine&&exceptional)
+  assert.equal(steps[4].ok,divine||exceptional)
+  assert.equal(steps[5].ok,divine&&exceptional)
+  assert.equal(parse(miss,p,s).action,divine&&exceptional?'Orb of Alchemy':'Set aside')
+  assert.equal(parse(sample(p),p,s).action,divine||exceptional?'Regal Orb':'Keep as magic')
+ }
 })

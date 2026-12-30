@@ -1,5 +1,6 @@
 const db='https://poe2db.tw/us/'
 const refs=[
+ ['DTG Reviews · Rare Tablet upgrades','https://www.dtgre.com/2026/12/poe-2-cant-upgrade-tablets-rare-atlas-passive-fix.html','26 Dec 2026','Community guide for 1.0, checked 30 Dec 2026. Regal preserves magic rolls. Alchemy rerolls them. Use both Atlas unlocks for four modifiers.'],
  ['Reddit · Sorting corrupted Waystones','https://www.reddit.com/r/PathOfExile2/comments/1wy1e5t/waystone_crafting_easy_money/','','Community reports, 2026. Drop chance cannot reliably isolate eight modifiers. Checked 30 Dec 2026.'],
  ['Waystone revives','https://karuipolska.pl/poe2/regex/waystone','','Zero revives can mean six or more modifiers. Checked 30 Dec 2026. Confirm counts on the item.'],
  ['Reddit · Waystone sorting','https://www.reddit.com/r/PathOfExile2/comments/1vsv8qg/','','Community resale screens from 2026, checked 29 Dec 2026. Thresholds in this tool are adjustable suggestions, not current price data.'],
@@ -11,7 +12,7 @@ const refs=[
  ['PoE2DB · Corruption',db+'Corrupted','','Ancient Infuser for Tablets and Vaal Orb for Waystones. Checked 29 Dec 2026.'],
  ['PoE2Way · Waystone totals','https://www.poe2way.com/waystone','24 Dec 2026','Community reference for filters in 1.0.1. Checked 29 Dec 2026. Finder thresholds are editorial.'],
  ['Community · Stash search','https://www.pathofexile2guide.com/regex/','','Quoted groups, exclusions and a reported 250 character limit. Checked 29 Dec 2026.'],
- ['Exiles Base · Temple refills','https://exilesbase.com/blog/poe2-atziri-temple-farm-1-0','','Community suggestion for 1.0, checked 29 Dec 2026. Stack Temple Tablets on City maps.'],
+ ['Exiles Base · Temple refills','https://exilesbase.com/blog/poe2-atziri-temple-farm-1-0','','Community route for 1.0, checked 30 Dec 2026. Stack Temple Tablets on City maps. Keep even 5% additional Crystal. The 8% upgrade suggestion is a local spending preference.'],
  ['GAMES.GG · Mixed Temple setup','https://games.gg/path-of-exile-2/guides/path-of-exile-2-temple-crystals-how-to-get-and-use-them/','','Checked 29 Dec 2026. Hilda trial only. The multiplier in the guide conflicts with the current Master table.'],
  ['GGG · 1.0.1','https://pathofexile2.com/community/post/24252','23 Dec 2026','Atlas changes and rounding.'],
  ['GGG · Hotfix 5','https://pathofexile2.com/community/post/26966','25 Dec 2026','The new extra Restricted Room bonus from Secrets of the Ancients was disabled.'],

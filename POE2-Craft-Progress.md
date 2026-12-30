@@ -99,3 +99,11 @@ Publishing the Finder, batch crafting and resale screens on main. The static bui
 - Step 4 now highlights corrupted rare T15/T16 candidates with zero revives. It ignores personal risks and reward floors. Paste a batch to isolate eight recognized explicit modifiers and review the rest separately. Synthetic T16 eight-mod test data does not establish an in-game crafting outcome.
 - Exalt searches require positive revives and batch Corrupt searches require zero revives. The item checker flags conflicting counts. Community evidence and limitations are linked in Sources.
 - All 87 local tests passed. Rebuilt the static site and standalone preview. In-game syntax verification remains open. See [GitHub Actions](https://github.com/AbGoudimi/poe2bp/actions/workflows/pages.yml) for the Pages deployment and browser checks.
+
+## 30 Dec 2026 · Temple Crystal Tablet correction
+
+- Updated Craft Tablets and the workbench for Temple → Crystal farming. Transmute normal bases, Augment single rolls, separate every Crystal hit, then Alchemy only magic misses with two modifiers. Regal and Exalt are optional for keepers. No Waystone rule changed.
+- Keep the full indexed 5–10% range. Finder presets screen 5+, 8+ and 9+ independently of support rolls. The 8% optional upgrade threshold is a spending preference. Budget saves currency. The four-modifier route requires both rare Tablet passives in the helper.
+- Checked 30 Dec 2026 for 1.0 against [Exiles Base](https://exilesbase.com/blog/poe2-atziri-temple-farm-1-0) and [rare Tablet upgrade guide](https://www.dtgre.com/2026/12/poe-2-cant-upgrade-tablets-rare-atlas-passive-fix.html). Community recommendations, using the indexed 1.0.1 modifier and Atlas data. Exiles Base mentions Divine Power alone. The more specific affix-limit guide supports requiring both unlocks for four rolls.
+- Passed 88 Node tests, static assembly and standalone HTML checks. English fixtures cover all ten steps, passive combinations and all six Crystal values on all presets. Stash regex cannot reliably count affixes. Confirm pairs and open slots by pasting or inspecting each item.
+- Approved for publication to main. GitHub Actions builds Nuxt, checks the generated site in Chrome and deploys to Pages. In-game client validation remains pending.

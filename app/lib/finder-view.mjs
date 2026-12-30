@@ -18,6 +18,7 @@ export function eightResults(raw,p,s,esc){
 }
 export function renderFinder({page,p,s,override,inputs,eightText='',esc,btn,icon,pick,art,tabletImage}){
  const way=page==='waystones'
+ const temple=page==='tablets'&&crystalFarm(p)
  const automatic=crystalFarm(p)&&!override&&page!=='tablets'
  const objective=pick('reward','Waystone target',['Auto · '+goal(p)[0],...metrics.map(m=>m[0])],override)
  const flags=riskIds(s)
@@ -38,12 +39,12 @@ export function renderFinder({page,p,s,override,inputs,eightText='',esc,btn,icon
  const heading=w=>`<div class="head"><h2>${w?art('way'):tabletImage(p.base)}${w?'Waystones':p.base+' Tablets'}</h2>
  <a href="#${w?'waystones':'tablets'}">Craft ${w?'Waystones':'Tablets'} →</a></div>`
  const subtitle=`<div class="finder-intro"><div><small>${p.base} · ${esc(p.name)}</small><h2>${page==='finder'?'Compare stash searches':presets[s.budget]+' crafting steps'}</h2>
- <p>Copy a search into your English stash with Ctrl+F. ${automatic?'The search checks tier and build risks. Paste a Waystone to count its modifiers.':page==='finder'?'Higher presets include stricter targets.':'Check each candidate before spending currency.'}</p></div>
+ <p>Copy a search into your English stash with Ctrl+F. ${temple?'Transmute, then Augment. Separate Crystal hits before using Alchemy on misses. Regal and Exalt are optional upgrades for keepers.':automatic?'The search checks tier and build risks. Paste a Waystone to count its modifiers.':page==='finder'?'Higher presets include stricter targets.':'Check each candidate before spending currency.'}</p></div>
  ${page!=='tablets'?objective:'<a href="#finder">Compare all presets →</a>'}</div>`
  const notes=automatic?`<p class="hint finder-notes">${crystalCaveat} English fixture tests only. ${btn('sources','Sources & limits','text')}</p>`:`<p class="hint finder-notes">${crystalFarm(p)&&override&&way?'Custom reward filter. ':''}Suggested thresholds for this farm. “Best” is the strictest screen, with no price or profit guarantee. Tested against English fixtures only. ${btn('sources','Sources & limits','text')}</p>`
  if(page==='finder'){
   const panel=w=>`<section class="panel">${heading(w)}${presets.map((_,i)=>row(finder(p,s,w,i,override),i,(w?'w':'t')+i,i===s.budget)).join('')}
-  <div class="filter-foot">${w?risks:'Best requires a second roll. Includes matching corrupted items.'}</div></section>`
+  <div class="filter-foot">${w?risks:crystalFarm(p)?'Keep any additional Crystal roll. Best highlights 9–10%.':'Best requires a second roll. Includes matching corrupted items.'}</div></section>`
   return `<div class="finder">${subtitle}<div class="finder-grid">${panel(false)}${panel(true)}</div>${notes}</div>`
  }
  const eightPanel=way?`<section id="eight-screen" aria-label="Find eight-modifier Waystones">
@@ -78,7 +79,7 @@ export function renderFinder({page,p,s,override,inputs,eightText='',esc,btn,icon
   <section class="panel"><div class="head"><h2>${way?art('way'):tabletImage(p.base)}Batch searches</h2><small>${presets[s.budget]}</small></div>
    ${rows.map((q,i)=>(i===3?eightPanel+salePanel:'')+row(q,i+(way&&i>=3?(resale?3:1):0),'b'+i,false)).join('')}</section>
   <aside class="panel batch-check"><div class="head"><h2>${icon('paste')}Check one ${way?'Waystone':'Tablet'}</h2>${btn('batch-clear','Clear','text')}</div>
-   <div class="body">${resale?'<button class="sale-jump text" type="button" data-act="jump-resale">Check for resale after corruption ↓</button>':''}<small>Keep target</small><p class="keep-goal">${esc(target.note)}</p>
+   <div class="body">${resale?'<button class="sale-jump text" type="button" data-act="jump-resale">Check for resale after corruption ↓</button>':''}<small>Keep target</small><p class="keep-goal">${temple?'Keep every 5–10% additional Crystal roll. Save currency on 5–7%. Consider upgrading 8% or higher if you have the Atlas passives.':esc(target.note)}</p>
    <form id="batch-check"><label>Copied item text<textarea name="batch" id="batch-text" maxlength="12000" required placeholder="Hover over your item in game, press Ctrl+C and paste here.">${esc(input)}</textarea></label>
    <div class="batch-actions"><button class="gold">Check item</button><button type="button" data-act="batch-sample" class="text">Load example</button></div></form>
    <div aria-live="polite" id="item-result">${check?`<div class="batch-result ${check[0]==='Check for resale'?'sell-first':''}"><small>${esc(check[2]||'Review')}</small><h3>${esc(check[0])}</h3><p>${esc(check[1])}</p>${check[0]==='Check for resale'?trade:''}</div>`:''}</div>

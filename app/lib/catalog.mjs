@@ -4,7 +4,7 @@ export const catalog=[
  ['formation','Battle planner','Import an enemy lineup and plan a formation with your own troops.','swords','Battles','deployment battle power fit screenshot army roster'],
  ['finder','Tablet Finder','Find Tablets and Waystones by farm, build and budget. Copy stash regex for each preset.','finder','Crafting','search filter best medium'],
  ['waystones','Waystone crafting','Check Waystone rolls and sort batches before and after corruption.','stone','Crafting','alchemy exalt vaal regex discard'],
- ['tablets','Tablet crafting','Sort Tablets for Alchemy, Exalted Orbs and Ancient Infusers. Review corrupted rolls.','hammer','Crafting','regex discard corruption'],
+ ['tablets','Tablet crafting','Find bases, protect Crystal rolls and check upgrades before corruption.','hammer','Crafting','regex discard corruption'],
  ['guide','Farming strategies','Compare Tablet setups, Atlas priorities and build risks.','map','Crafting','waystones passives master strategies'],
  ['codex','Troop codex','Find troop stats, counters and resistances.','book','Battles','units allies codex ranks'],
  ['ledger','Profit tracker','Log crafting sessions, sales and returns per hour.','chart','Economy','roi net profit history'],

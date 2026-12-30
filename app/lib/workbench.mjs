@@ -2,7 +2,7 @@ import {defaultCuts,resaleStats,validCuts} from './resale.mjs'
 import {finderPages,finderTabs,renderFinder,eightResults} from './finder-view.mjs'
 import {presets,goal} from './finder.mjs'
 import {plans,bases,builds,levels,loadout,refill,crystalFarm,crystalTargets,crystalCaveat} from './strategy.mjs'
-import {mods,byId,parse,sample,crystalExample,search,stages,target,grade,totals,exchange,batchCost,exclusive} from './engine.mjs'
+import {mods,byId,parse,sample,crystalExample,crystalSteps,search,stages,target,grade,totals,exchange,batchCost,exclusive} from './engine.mjs'
 import {references} from './sources.mjs'
 import {battleIds,linkTo,navigation,directory} from './catalog.mjs'
 
@@ -79,7 +79,7 @@ export function mount(root,url){
  }
  const $=k=>root.querySelector('#'+k), modal=$('modal')
  const key='atlas-forge/v1/'+location.pathname.replace(/index\.html$/,'')
- let s=structuredClone(defaults),page='craft',raw='',way=false,stage=1,group='All',timer,controller=new AbortController()
+ let s=structuredClone(defaults),page='craft',raw='',way=false,stage=1,crystalStage=0,group='All',timer,controller=new AbortController()
  const on=(el,name,fn)=>el.addEventListener(name,fn,{signal:controller.signal})
  const notify=t=>{const toast=$('toast');(modal.open?modal:root).append(toast);toast.textContent=t;clearTimeout(timer);timer=setTimeout(()=>toast.textContent='',3500)}
  let writable=true
@@ -113,7 +113,8 @@ export function mount(root,url){
  }
  function craft(){
   const p=plan(),e=evaluate(),list=e.matched,ok=!e.bad.length&&!e.danger
-  const query=search(p,s.budget,way,stage)
+  const steps=!way&&crystalFarm(p)?[...crystalSteps(s),{...search(p,s.budget,false,3),title:'Selling',note:'Compare paired rolls matching this preset before selling.'}]:null
+  const query=steps?steps[crystalStage]:search(p,s.budget,way,stage,s)
   return `<div class="grid">
    <section class="panel item">${head('paste','Item evaluator',toggle('type',['Tablet','Waystone'],+way))}
    <div class="body">
@@ -136,8 +137,8 @@ export function mount(root,url){
     <div class="next ${ok?'':'danger'}">${art('coin')}<div><small>Suggested next step</small><h3>${e.action}</h3><p>${esc(e.why)}</p></div></div>
     <div class="spread hint"><span>${way?'Check map tier before rolling':(e.cap-2)+' / 2 rare passives selected'}</span>${e.sale?'<a href="#waystones">Review resale filters →</a>':s.resale?'<a href="#market">Check prices →</a>':'<a href="#guide">View strategy →</a>'}</div>
     </div></section></div>
-    <section class="panel regex">${head('search','Stash regex',toggle('stage',stages,stage))}
-    <div class="body">${query.ok?`<div class="copyline"><code id="query">${esc(query.query)}</code>${btn('copy',icon('copy')+'Copy regex','gold')}</div>`:'Search failed its fixture checks. Copy disabled.'}
+    <section class="panel regex">${head('search','Stash regex',steps?pick('crystal-stage','Step',steps.map(r=>r.title),crystalStage):toggle('stage',stages,stage))}
+    <div class="body">${query.ok?`<div class="copyline"><code id="query">${esc(query.query)}</code>${btn('copy',icon('copy')+'Copy regex','gold')}</div>`:query.blocked||'Search failed its fixture checks. Copy disabled.'}
     <div class="spread hint"><a href="#finder">Tablet Finder →</a><a href="#${way?'waystones':'tablets'}">Batch crafting &amp; corruption →</a></div>
     <div class="hint">${query.note||(['Find normal bases','Find magic items with the priority roll','Find rare items with the priority roll','Find priority rolls for comparison'][stage]+'. Verify open slots and restrictions in game.')} ${!query.note&&stage===3&&way?'Includes Chilled Ground as a secondary rarity roll. ':''}${query.query.length}/250 characters.</div></div></section>`
  }
@@ -145,7 +146,7 @@ export function mount(root,url){
  function guide(){
   const p=plan(),w=byId[p.way],slots=loadout(p,s)
   return `<div class="grid"><section class="panel">${head('guide',p.name)}<div class="body">
-   <small>${s.resale?'Resale screening':'Suggested farming plan'} · ${levels[s.budget]}</small><p>${s.resale?'Check price differences between the primary roll alone and a paired support roll. Use actual sales in the tracker. ':''}${p.why}</p><p class="hint">${['Keep magic pairs and skip extra rolls.','Regal strong pairs if the rare upgrade is unlocked.','Check both rare passives and price the next roll before adding modifiers.'][s.budget]}</p>
+   <small>${s.resale?'Resale screening':'Suggested farming plan'} · ${levels[s.budget]}</small><p>${s.resale?'Check price differences between the primary roll alone and a paired support roll. Use actual sales in the tracker. ':''}${p.why}</p><p class="hint">${crystalFarm(p)?'Transmute and Augment first. Keep every additional Crystal roll. Alchemy is for misses only. <a href="#tablets">Craft Tablets →</a>':['Keep magic pairs and skip extra rolls.','Regal strong pairs if the rare upgrade is unlocked.','Check both rare passives and price the next roll before adding modifiers.'][s.budget]}</p>
    <h3>${slots.length} Tablet${slots.length===1?'':'s'} to try</h3>
    ${refill(p)?'<p>For a fast refill, stack Temple Tablets. Aim for 9–10% on each. A 5% roll still helps. In a four-slot City map you can also try three Temple plus one Irradiated with Hilda for a mixed run.</p>':''}
    ${slots.map(({base,stat,extra},i)=>`<div class="entry"><img alt="" width="55" height="55" src="${url}tablets/${base}.png"><div><b>${i+1}. ${base} Tablet</b><p>${target(byId[stat],s.budget)}</p>${byId[extra].kind!==byId[stat].kind?`<p>Optional support · ${target(byId[extra],s.budget)}</p>`:''}</div></div>`).join('')}
@@ -376,6 +377,7 @@ export function mount(root,url){
     root.querySelector('[data-field="'+f+'"]')?.focus?.({preventScroll:true})
     return
    }
+   if(f==='crystal-stage')crystalStage=i
    if(f==='reward')override=i
    if(f==='plan')override=0
    if(f==='plan')s.plan=plans.filter(p=>p.base===plan().base)[i].id

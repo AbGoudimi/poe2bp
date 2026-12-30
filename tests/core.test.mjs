@@ -8,6 +8,14 @@ test('all 624 outputs include the right class, rarity and priority roll',()=>{
  let count=0
  for(const plan of plans)for(const w of [false,true])for(let b=0;b<3;b++)for(let stage=0;stage<4;stage++){
   const q=search(plan,b,w,stage),base=w?'Waystone (Tier 15)':plan.base+' Tablet'
+  if(!w&&plan.name==='Crystal farming'&&stage<3){
+   const hit=stage===2?item.replace('Magic','Rare'):item
+   const miss=hit.replace(phrase(byId[195],10),phrase(byId[194],15))
+   assert.ok(q.ok&&q.matches(stage?hit:miss))
+   assert.ok(!q.matches(stage?miss:hit))
+   assert.ok(!q.matches((stage?hit:miss)+'\nCorrupted'))
+   count++;continue
+  }
   if(w&&plan.name==='Crystal farming'){
    const tier=stage===3&&b===2?16:15
    const text='Rarity: '+['Normal','Magic','Rare','Rare'][stage]+'\nWaystone (Tier '+tier+')'+(stage===2?'\nRevives Available: 1':'')
@@ -67,7 +75,7 @@ test('currency actions and passive changes',()=>{
  const rare=item.replace('Magic','Rare')+'\n12% increased Rarity of Items found in Map'
  assert.equal(parse(rare,p,s).action,'Exalted Orb')
  assert.equal(parse(rare,p,{...s,divine:false}).action,'Keep for farming')
- assert.equal(parse('Rarity: Normal\nTemple Tablet',p,s).action,'Orb of Alchemy')
+ assert.equal(parse('Rarity: Normal\nTemple Tablet',p,s).action,'Orb of Transmutation')
 })
 test('cash basis and missing denominators',()=>{
  assert.equal(totals([]).roi,null)

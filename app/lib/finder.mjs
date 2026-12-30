@@ -1,4 +1,4 @@
-import {byId,escapeRE,limit,parse,phrase} from './engine.mjs'
+import {byId,crystalSteps,escapeRE,limit,parse,phrase} from './engine.mjs'
 import {builds,crystalFarm,crystalTargets} from './strategy.mjs'
 
 export const presets=['Budget','Medium','Best']
@@ -71,7 +71,7 @@ function targets(plan,way,b,override){
   return [{term:header+': *\\+?('+digits(cut,99).replaceAll('[0-9]','\\d')+'|\\d{3,})%',label:name+' ≥ '+cut+'%'}]
  }
  const list=[roll(plan.first,b)]
- if(b===2)list.push(roll(byId[plan.first].kind==='Prefix'?231:plan.prefix,1))
+ if(b===2&&!crystalFarm(plan))list.push(roll(byId[plan.first].kind==='Prefix'?231:plan.prefix,1))
  return list
 }
 // Execute the same serialized groups exposed by the copy buttons.
@@ -100,6 +100,7 @@ export function finder(plan,s,way,b,override=0){
  return pack(presets[b],terms,wants.map(x=>x.label).join(' + '))
 }
 export function pipeline(plan,s,way,override=0){
+ if(!way&&crystalFarm(plan))return crystalSteps(s)
  const b=s.budget,root=base(plan,way),rare=rarity('rare')
  const avoid=way?riskIds(s).map(id=>risks[id]).join('|'):''
  const safe=avoid?['!'+avoid]:[]
@@ -139,6 +140,11 @@ export function inspectBatch(text,plan,s,way,override=0){
  const details=item.matched.length+' recognized modifiers · '+item.pre+' prefix · '+item.suf+' suffix'
  if(way!==item.way||(!way&&item.base!==plan.base))return ['Check item type','Paste a '+(way?'Waystone':plan.base+' Tablet')+' for this batch.']
  if(locked||problems.length)return ['Manual review',problems.join(' ')||'This item has a crafting restriction.',details]
+ if(!way&&crystalFarm(plan)){
+  if(!done)return [item.action,item.why,details]
+  const keep=item.matched.some(m=>m.id===195)&&!item.danger
+  return [keep?'Keep candidate':'Set aside for review',keep?'Additional Crystal preserved. No further crafting.':'Check for another use or resale.',details]
+ }
  if(item.sale||way&&crystalFarm(plan)&&!override)return [item.action,item.why,details]
  if(done)return [hit?'Keep candidate':'Set aside for review',hit?'Meets this preset. Check remaining risks before use.':item.danger?'Flagged for this build.':'Misses the selected search. Check other strategies before selling.',details]
  if(item.danger)return ['Set aside',item.why,details]
