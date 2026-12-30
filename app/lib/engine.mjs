@@ -7,15 +7,17 @@ export function search(p,budget,way,stage){
   const tier=stage===3?crystalTargets[budget].tier:15
   const quality=['normal','magic','rare','rare'][stage]
   const terms=['waystone \\(tier '+tier+'\\)','rarity: '+quality+'$']
+  if(stage===2)terms.push('revives available: [1-5]')
   const query=terms.map(x=>'"'+x+'"').join(' ')+(stage===3?'':' "!^(corrupted|mirrored|unidentified|unmodifiable|split)$"')
   const matches=t=>terms.every(x=>new RegExp(x,'im').test(t))&&(stage===3||!/^(corrupted|mirrored|unidentified|unmodifiable|split)$/im.test(t))
-  const yes='Rarity: '+quality+'\nWaystone (Tier '+tier+')'
+  const yes='Rarity: '+quality+'\nWaystone (Tier '+tier+')'+(stage===2?'\nRevives Available: 1':'')
   return {query,matches,ok:matches(yes)&&!matches(yes.replace('Waystone','Ring'))&&!matches(yes.replace(quality,'Unique')),
    note:stage===3?'Compare '+crystalTargets[budget].label+' candidates. Count modifiers manually.':'T15 crafting bases. Check open slots and build risks before spending.'}
  }
  const base=way?'Waystone (Tier':p.base+' Tablet'
  const rarity=['Normal','Magic','Rare','(Magic|Rare)'][stage]
  const terms=[escapeRE(base.toLowerCase())+'\\b','rarity: '+rarity.toLowerCase()+'\\b']
+ if(way&&stage===2)terms.push('revives available: [1-5]')
  if(stage){
   const m=byId[way?p.way:p.first]
   let values=[]
@@ -32,8 +34,9 @@ export function search(p,budget,way,stage){
   if(stage===3&&!way&&p.prefix!==p.first)terms.push(escapeRE(byId[companion(p)].t.toLowerCase()).replace('#','[0-9]+'))
   if(stage===3&&way)terms.push('area has patches of chilled ground')
  }
- const query=terms.map(x=>'"'+x+'"').join(' ')
- const matches=text=>terms.every(x=>new RegExp(x,'i').test(text))
+ const clean=way&&stage===2
+ const query=terms.map(x=>'"'+x+'"').join(' ')+(clean?' "!^(corrupted|mirrored|unidentified|unmodifiable|split)$"':'')
+ const matches=text=>terms.every(x=>new RegExp(x,'i').test(text))&&(!clean||!/^(corrupted|mirrored|unidentified|unmodifiable|split)$/im.test(text))
  const yes=stage?sample(p,way).replace('Magic',stage===2?'Rare':'Magic'):'Rarity: Normal\n'+(way?'Waystone (Tier 15)':base)
  const ok=query.length<=250&&matches(yes)&&!matches(yes.replaceAll(base,'Jewellery'))&&!matches(yes.replace(/Rarity: .+/,'Rarity: Unique'))
  return {query,ok,matches}
@@ -84,7 +87,7 @@ export function grade(id,p,s,n){
 const implicit=['Adds Vaal Beacons to a Map','Adds Abysses to a Map','Adds an Otherworldy Breach to a Map','Adds a Mirror of Delirium to a Map','Adds Ritual Altars to a Map','Adds a Kalguuran Expedition to a Map','Empowers the Map Boss of a Map','Adds Irradiated to a Map']
 const companion=p=>byId[p.first].kind==='Prefix'?231:p.prefix
 export const sample=(p,way=false)=>way?
-'Item Class: Waystones\nRarity: Magic\nWaystone (Tier 15)\n--------\nWaystone Tier: 15\n--------\n'+phrase(byId[p.way??2763],{2751:16,2763:16,2810:21}[p.way??2763])+'\nArea has patches of Chilled Ground':
+'Item Class: Waystones\nRarity: Magic\nWaystone (Tier 15)\n--------\nWaystone Tier: 15\nRevives Available: 4\n--------\n'+phrase(byId[p.way??2763],{2751:16,2763:16,2810:21}[p.way??2763])+'\nArea has patches of Chilled Ground':
 'Item Class: Tablets\nRarity: Magic\n'+p.base+' Tablet\n--------\n'+implicit[bases.indexOf(p.base)]+'\n10 uses remaining\n--------\n'+phrase(byId[companion(p)],limit(byId[companion(p)],1))+'\n'+phrase(byId[p.first],byId[p.first].max)
 
 export function crystalExample(budget){
@@ -98,7 +101,7 @@ export function exclusive(m){
  if(m.way||m.id<=178)return null
  for(const [b,re] of Object.entries({Temple:/Vaal Beacon/,Abyss:/Abyss|closed Pit/,Ritual:/Ritual|Favours/,Delirium:/Delirium|Simulacrum/,Breach:/Breach|Wombgift|Hiveblood/,Expedition:/Expedition|Verisium|Runic/,Overseer:/Map Boss/}))if(re.test(m.t))return b
 }
-export function parse(text,p,s){
+export function parse(text,p,s,countOnly=false){
  const lines=text.replace(/\r/g,'').split('\n').map(x=>x.trim().replace(/\s+/g,' ')).filter(Boolean)
  const idx=lines.findIndex(x=>/^Rarity: /i.test(x)), rarity=lines[idx]?.split(' ')[1]
  const names=lines.slice(idx+1,idx+3)
@@ -111,7 +114,7 @@ export function parse(text,p,s){
  if(lines.filter(x=>/^Rarity: /i.test(x)).length!==1)bad.push('Paste one item at a time.')
  if(way&&(tier<1||tier>16||lines.some(x=>/^Waystone Tier: /i.test(x)&&Number(x.split(':')[1])!==tier)))bad.push('Check Waystone tier.')
  const crystal=way&&crystalFarm(p)
- const readOnly=crystal&&rarity==='Rare'&&lines.some(x=>/^Corrupted$/i.test(x))
+ const readOnly=(crystal||countOnly&&way)&&rarity==='Rare'&&lines.some(x=>/^Corrupted$/i.test(x))
  const cap=way?(readOnly?8:6):2+Number(s.divine)+Number(s.exceptional)
  const lock=lines.find(x=>/^(Corrupted|Mirrored|Unidentified|Unmodifiable|Split)$/i.test(x))
  if((lock&&!readOnly)||rarity==='Unique')bad.push((lock||'Unique')+' item. Standard crafting advice is disabled.')
@@ -143,12 +146,18 @@ export function parse(text,p,s){
  const count=matched.length,pre=matched.filter(m=>m.kind==='Prefix').length,suf=count-pre
  if(count>cap||(!readOnly&&Math.max(pre,suf)>(rarity==='Magic'?1:way?3:2))||(!way&&rarity==='Rare'&&cap===2))bad.push('Check rarity, affix count and Atlas unlocks.')
  if(lines.some(x=>/^0 uses remaining|^(Uses Remaining|Tablet Uses): 0$/i.test(x)))bad.push('No uses left.')
+ if(way){
+  const revives=lines.find(x=>/^Revives Available: /i.test(x))
+  if(revives&&Number(revives.split(':')[1])===0&&count<6)bad.push('Zero revives but fewer than six modifiers recognized. Check the full item text.')
+  if(revives&&Number(revives.split(':')[1])>0&&count>=6)bad.push('Revives and modifier count disagree. Check the full item text.')
+ }
  const danger=matched.some(m=>m.rank==='D')
  const good=matched.some(m=>['S+','S','A'].includes(m.rank))
  const fit=crystal?crystalFit(tier,count):-1
  const main=crystal?fit>=s.budget:matched.some(m=>m.id===(way?p.way:p.first)&&(!m.bands.length||way||m.n>=limit(m,s.budget)))
  const sale=readOnly&&tier>=15&&!bad.length?saleReason(text,s.saleCuts):''
  let action,why
+ if(countOnly)return {way,tier,rarity,matched,bad,danger,readOnly,sale}
  if(bad.length){action='Review item';why=bad.join(' ')}
  else if(sale){
   action='Check for resale'

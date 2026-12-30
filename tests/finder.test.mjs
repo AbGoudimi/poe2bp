@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {finder,pipeline,goal,inspectBatch,matches} from '../app/lib/finder.mjs'
+import {finder,pipeline,goal,inspectBatch,matches,eightSearch,countWaystones} from '../app/lib/finder.mjs'
 import {byId,mods,phrase,limit,sample,crystalExample,parse,grade} from '../app/lib/engine.mjs'
 import {builds,plans} from '../app/lib/strategy.mjs'
 const settings={build:'General',avoid:[],divine:true,exceptional:true,budget:1}
@@ -21,7 +21,10 @@ test('Every farm, preset, metric, build and crafting stage has positive and nega
     const [alchemy,exalt,corrupt,lower,unsafe]=pipeline(p,s,true)
     const base15=crystalExample(0),blank='Rarity: Normal\nWaystone (Tier 15)'
     check(alchemy,[blank],[blank+'\nCorrupted',base15,blank.replace('15','14')])
-    for(const r of [exalt,corrupt])check(r,[base15],[blank,base15+hazard,base15+'\nCorrupted',crystalExample(2)])
+    const full=base15+'\nRevives Available: 0'
+    const open=base15.replace('Monsters are Armoured','Revives Available: 1')
+    check(exalt,[open],[blank,open+hazard,open+'\nCorrupted',full,crystalExample(2)])
+    check(corrupt,[full],[blank,full+hazard,full+'\nCorrupted',open,crystalExample(2)])
     const low=base15.replace('Tier 15','Tier 14')+'\nCorrupted'
     check(lower,[low],[base15+'\nCorrupted',crystalExample(1),crystalExample(2),low.replace('Corrupted','')])
     check(unsafe,[crystalExample(2)+hazard],[crystalExample(2),base15+hazard])
@@ -41,8 +44,9 @@ test('Every farm, preset, metric, build and crafting stage has positive and nega
    const [alchemy,exalt,corruptRow,fail,...rest]=pipeline(p,s,way,override)
    const blank=head.replace('Rare','Normal')
    check(alchemy,[blank],[blank+corrupt,blank+'\nSplit',blank+'\nMirrored',head,blank.replace(base,'Bow')])
-   check(exalt,[head+primary(Math.max(0,budget-1)),good],[good+blocked,other,good+corrupt,head,good.replace('Rare','Magic')])
-   check(corruptRow,[good],[bad,good+blocked,good+corrupt,other,good+'\nUnmodifiable'])
+   const open=way?'\nRevives Available: 2':'',full=way?'\nRevives Available: 0':''
+   check(exalt,[head+primary(Math.max(0,budget-1))+open,good+open],[good+open+blocked,other+open,good+open+corrupt,head+open,good.replace('Rare','Magic')+open,...(way?[good+full]:[])])
+   check(corruptRow,[good+full],[bad+full,good+full+blocked,good+full+corrupt,other+full,good+full+'\nUnmodifiable',...(way?[good+open]:[])])
    check(fail,[bad+corrupt],[good+corrupt,bad,other+corrupt,bad+corrupt+'\nUnidentified'])
    if(way){
     check(rest[0],[good+corrupt+blocked],[good+corrupt,good+blocked])
@@ -82,7 +86,7 @@ test('Atlas limits, full Waystones, mismatched items and corruption decisions',(
  const screen=text=>inspectBatch(text,p,s,true,1)
  const stone=sample(p,true).replace('Magic','Rare')+'\nMonster Pack Size: +18%'
  assert.equal(screen(stone)[0],'Exalted Orb')
- const full=stone+'\n'+[2751,2810,2838,2842].map(id=>phrase(byId[id])).join('\n')
+ const full=stone.replace('Available: 4','Available: 0')+'\n'+[2751,2810,2838,2842].map(id=>phrase(byId[id])).join('\n')
  assert.equal(screen(full)[0],'Keep or risk corruption')
  assert.equal(screen(full+'\nCorrupted')[0],'Keep candidate')
  assert.equal(screen(stone+'\nUnidentified\nCorrupted')[0],'Manual review')
@@ -113,4 +117,27 @@ test('Temple Crystal ratings count actual rolls independently of reward totals',
   assert.equal(inspectBatch(crystalExample(0).replace('Monsters are Armoured',''),p,s,true)[0],'Exalted Orb')
   assert.equal(inspectBatch(crystalExample(1).replace('Corrupted',''),p,s,true)[0],'Manual review')
  }
+})
+
+test('Zero revives finds full T15/T16 candidates, pasted batches isolate eight actual mods',()=>{
+ const eight=crystalExample(1)+'\nRevives Available: 0'
+ const six=crystalExample(2)+'\nRevives Available: 0'
+ const seven=eight.replace('Monsters are Armoured\n','')
+ // A synthetic T16 exercises the parser only, without implying this corruption outcome.
+ const otherTier=eight.replace('Tier 15','Tier 16').replace('Tier: 15','Tier: 16')
+ const wrong=eight.replace('Tier 15','Tier 14').replace('Tier: 15','Tier: 14')
+ const partial=eight.replace('Available: 0','Available: 1')
+ const unknown=eight+'\nUnsupported extra modifier'
+ check(eightSearch(),[six,seven,eight,otherTier],[partial,wrong,eight.replace('Corrupted',''),eight.replace('Rare','Unique'),eight+'\nUnidentified'])
+ const batch=[six,seven,eight,otherTier,wrong,partial,unknown,eight.replace('Corrupted','')].join('\n\n').replaceAll('\n','\r\n')
+ for(const p of plans){
+  const results=countWaystones(batch,p,settings)
+  assert.deepEqual(results.map(r=>r.eight),[false,false,true,true,false,false,false,false])
+  assert.equal(results[0].status,'T16 · 6 mods')
+  assert.equal(results[1].status,'T15 · 7 mods')
+ }
+ assert.equal(countWaystones(six+eight,plans[0],settings).filter(r=>r.eight).length,1)
+ const sale=countWaystones(eight+'\nItem Rarity: +75%',plans[0],settings)[0]
+ assert.equal(sale.flag,'Check for resale')
+ assert.equal(sale.eight,true)
 })

@@ -10,7 +10,8 @@ test('all 624 outputs include the right class, rarity and priority roll',()=>{
   const q=search(plan,b,w,stage),base=w?'Waystone (Tier 15)':plan.base+' Tablet'
   if(w&&plan.name==='Crystal farming'){
    const tier=stage===3&&b===2?16:15
-   const text='Rarity: '+['Normal','Magic','Rare','Rare'][stage]+'\nWaystone (Tier '+tier+')'
+   const text='Rarity: '+['Normal','Magic','Rare','Rare'][stage]+'\nWaystone (Tier '+tier+')'+(stage===2?'\nRevives Available: 1':'')
+   if(stage===2)assert.ok(!q.matches(text.replace('Available: 1','Available: 0')))
    assert.ok(q.ok&&q.matches(text),q.query)
    assert.ok(!q.matches(text.replace('Waystone','Jewellery')))
    assert.ok(!q.matches(text.replace('Tier '+tier,'Tier 14')))

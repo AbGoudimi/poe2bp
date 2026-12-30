@@ -13,6 +13,9 @@ window.addEventListener('load',()=>setTimeout(async()=>{
    await route(id)
    if(id==='waystones'){
     test($('#filter-sale0')&&$('#filter-sale1'),'Resale filters')
+    click('eight-sample')
+    test($('#eight-results').textContent.includes('1 of 2 with eight recognized modifiers'),'Eight-mod check')
+    click('eight-clear')
     click('sale-sample')
     test($('#item-result .sell-first'),'Resale takes priority')
    }

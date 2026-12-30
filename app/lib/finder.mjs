@@ -26,10 +26,30 @@ const risks={
  3083:'less cooldown',3092:'from critical',3104:'less effect of curses'
 }
 export const riskIds=s=>[...new Set([...builds[s.build],...s.avoid])]
-const lock='!^(corrupted|mirrored|unident|unmodifi|split)'
+const lock='!^(corrup|mirror|unident|unmodif|split)'
 const base=(plan,way)=>way?'waystone \\(tier ':'\\b'+plan.base.toLowerCase()+' (precursor )?tablet\\b'
 const rarity=r=>'rarity: '+r+'$'
 const corrupted='^corrupted$'
+const openSlots='revives available: [1-5]'
+const fullStone='revives available: 0'
+export function eightSearch(){
+ return pack('8-mod candidates · T15 + T16',['waystone \\(tier 1[56]\\)',rarity('rare'),corrupted,fullStone,'!^unidentified$'],
+  'Shows all corrupted rare T15 and T16 Waystones with zero revives, including six and seven mods. Paste below to isolate eight. No build or reward filters.')
+}
+export function countWaystones(raw,p,s){
+ const text=raw.replace(/\r/g,'').replace(/([^\n])(?=Item Class: Waystones?\b)/gi,'$1\n').trim()
+ if(!text)return []
+ const chunks=text.split(/^Item Class:/im.test(text)?/(?=^Item Class:)/im:/(?=^Rarity: )/im)
+ return chunks.map((chunk,i)=>{
+  const item=parse(chunk,p,s,true)
+  const title=chunk.match(/^Rarity: Rare\n([^\n]+)/im)?.[1].trim().slice(0,80)
+  const name='#'+(i+1)+' · '+(title||'Unknown item')
+  const count=item.matched.length
+  const reason=item.bad.length?'Check item text':!item.readOnly||![15,16].includes(item.tier)?'Outside search':count<6?'Check modifier count':''
+  const status=reason||('T'+item.tier+' · '+count+' mods')
+  return {name,status,eight:!reason&&count===8,flag:reason?'':item.sale?'Check for resale':item.danger?'Build risk':''}
+ })
+}
 function digits(min,max){
  const sets=[]
  for(let n=min;n<=max;){
@@ -48,7 +68,7 @@ function roll(id,b){
 function targets(plan,way,b,override){
  if(way){
   const [name,header,cuts]=goal(plan,override),cut=cuts[b]
-  return [{term:header+': *\\+?('+digits(cut,99)+'|[1-9][0-9][0-9]+)%',label:name+' ≥ '+cut+'%'}]
+  return [{term:header+': *\\+?('+digits(cut,99).replaceAll('[0-9]','\\d')+'|\\d{3,})%',label:name+' ≥ '+cut+'%'}]
  }
  const list=[roll(plan.first,b)]
  if(b===2)list.push(roll(byId[plan.first].kind==='Prefix'?231:plan.prefix,1))
@@ -87,8 +107,8 @@ export function pipeline(plan,s,way,override=0){
   const t15='waystone \\(tier 15\\)'
   return [
    pack('Alchemy',[t15,rarity('normal'),lock],'Start with a normal T15. Check the four rolls after Alchemy.'),
-   pack('Exalt',[t15,rare,lock,...safe],'Check open slots. Add one modifier at a time and stop at six.'),
-   pack('Corrupt',[t15,rare,lock,...safe],'Confirm six modifiers first. Keep a budget T15 or risk a spare with a Vaal Orb for T16 or an eight-mod T15.'),
+   pack('Exalt',[t15,rare,lock,openSlots,...safe],'One or more revives. Add one modifier at a time and stop at six.'),
+   pack('Corrupt',[t15,rare,lock,fullStone,...safe],'Confirm six modifiers first. Keep a budget T15 or risk a spare with a Vaal Orb for T16 or an eight-mod T15.'),
    pack('Discard review · tier',[root,rare,corrupted,'!waystone \\(tier 1[56]\\)'],'Below T15. Consider other farms or resale. Price-check strong T15 and T16 rolls before using the rest.'),
    pack('Discard review · build',[root,rare,corrupted,avoid],'A risky map can still sell. Check flagged modifiers before deciding.')
   ]
@@ -99,8 +119,8 @@ export function pipeline(plan,s,way,override=0){
  const exalt=way||s.divine||s.exceptional?'':'Enable a rare Tablet passive in Atlas setup first.'
  const rows=[
   pack('Alchemy',[root,rarity('normal'),lock],'Start with a normal, uncorrupted base. Roll once, then inspect the result.',gate),
-  pack('Exalt',[root,rare,lock,early.term,...safe],early.label+'. Check for an open affix before each Exalted Orb.',exalt),
-  pack('Corrupt',[root,way?rare:rarity('(magic|rare)'),lock,...wants.map(w=>w.term),...safe],
+  pack('Exalt',[root,rare,lock,...(way?[openSlots]:[]),early.term,...safe],early.label+'. Check for an open affix before each Exalted Orb.',exalt),
+  pack('Corrupt',[root,way?rare:rarity('(magic|rare)'),lock,...(way?[fullStone]:[]),...wants.map(w=>w.term),...safe],
    'Optional · '+(way?'Vaal Orb':'Ancient Infuser')+'. Finish ordinary crafting first. Only risk a replaceable item.'),
   ...wants.map((want,i)=>pack(i?'Discard review · support':'Discard review · target',
     [root,rarity('(magic|rare)'),corrupted,'!^unidentified$','!'+want.term],'Corrupted and missing '+want.label+'. Check for another use or a sale.'))
@@ -122,7 +142,7 @@ export function inspectBatch(text,plan,s,way,override=0){
  if(item.sale||way&&crystalFarm(plan)&&!override)return [item.action,item.why,details]
  if(done)return [hit?'Keep candidate':'Set aside for review',hit?'Meets this preset. Check remaining risks before use.':item.danger?'Flagged for this build.':'Misses the selected search. Check other strategies before selling.',details]
  if(item.danger)return ['Set aside',item.why,details]
- if((item.action==='Exalted Orb'||way&&crystalFarm(plan)&&override&&item.rarity==='Rare'&&item.matched.length<item.cap)&&!matches(pipeline(plan,s,way,override)[1].query,text))
+ if((item.action==='Exalted Orb'||way&&crystalFarm(plan)&&override&&item.rarity==='Rare'&&item.matched.length<item.cap)&&!matches(pipeline(plan,s,way,override)[1].query.replace('"'+openSlots+'"',''),text))
   return ['Hold currency','Below the Exalt screening target. Compare replacement cost.',details]
  if(item.rarity==='Rare'&&hit&&item.matched.length===item.cap)
   return ['Keep or risk corruption','Full and on target. Keep for farming, or risk a spare with '+(way?'a Vaal Orb.':'an Ancient Infuser.'),details]

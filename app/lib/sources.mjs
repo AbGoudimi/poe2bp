@@ -1,5 +1,7 @@
 const db='https://poe2db.tw/us/'
 const refs=[
+ ['Reddit · Sorting corrupted Waystones','https://www.reddit.com/r/PathOfExile2/comments/1wy1e5t/waystone_crafting_easy_money/','','Community reports, 2026. Drop chance cannot reliably isolate eight modifiers. Checked 30 Dec 2026.'],
+ ['Waystone revives','https://karuipolska.pl/poe2/regex/waystone','','Zero revives can mean six or more modifiers. Checked 30 Dec 2026. Confirm counts on the item.'],
  ['Reddit · Waystone sorting','https://www.reddit.com/r/PathOfExile2/comments/1vsv8qg/','','Community resale screens from 2026, checked 29 Dec 2026. Thresholds in this tool are adjustable suggestions, not current price data.'],
  ['Reddit · Waystone buyers','https://www.reddit.com/r/PathOfExile2/comments/1ul3bug/','','Community observations from 2026 on rarity, effectiveness and combined rolls. Checked 29 Dec 2026. No verified market floor.'],
  ['Reddit · Waystone filters','https://www.reddit.com/r/PathOfExile2/comments/1u6xfla/','','English header examples from 2026. Checked 29 Dec 2026 against PoE2Way 1.0.1 fields.'],

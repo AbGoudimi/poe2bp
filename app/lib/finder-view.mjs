@@ -1,4 +1,4 @@
-import {finder,pipeline,goal,metrics,presets,riskIds,inspectBatch} from './finder.mjs'
+import {finder,pipeline,eightSearch,countWaystones,goal,metrics,presets,riskIds,inspectBatch} from './finder.mjs'
 import {crystalFarm,crystalCaveat} from './strategy.mjs'
 import {defaultCuts,resaleStats,saleSearches} from './resale.mjs'
 import {byId} from './engine.mjs'
@@ -7,7 +7,16 @@ export const finderPages={finder:'Tablet Finder',tablets:'Tablet crafting',wayst
 export const finderTabs=page=>Object.keys(finderPages).map((id,i)=>
  `<a href="#${id}" ${page===id?'aria-current="page"':''}>${['Finder','Craft Tablets','Craft Waystones'][i]}</a>`).join('')
 
-export function renderFinder({page,p,s,override,inputs,esc,btn,icon,pick,art,tabletImage}){
+export function eightResults(raw,p,s,esc){
+ const list=countWaystones(raw,p,s)
+ if(!list.length)return ''
+ const hits=list.filter(x=>x.eight),other=list.filter(x=>!x.eight)
+ const render=items=>items.map(x=>`<li><span>${esc(x.name)}</span><b>${x.status}</b>${x.flag?'<em>'+x.flag+'</em>':''}</li>`).join('')
+ return `<strong>${hits.length} of ${list.length} with eight recognized modifiers</strong>
+  <ul>${render(hits)}</ul>
+  ${other.length?`<details><summary>Other results and items to review (${other.length})</summary><ul>${render(other)}</ul></details>`:''}`
+}
+export function renderFinder({page,p,s,override,inputs,eightText='',esc,btn,icon,pick,art,tabletImage}){
  const way=page==='waystones'
  const automatic=crystalFarm(p)&&!override&&page!=='tablets'
  const objective=pick('reward','Waystone target',['Auto · '+goal(p)[0],...metrics.map(m=>m[0])],override)
@@ -37,6 +46,14 @@ export function renderFinder({page,p,s,override,inputs,esc,btn,icon,pick,art,tab
   <div class="filter-foot">${w?risks:'Best requires a second roll. Includes matching corrupted items.'}</div></section>`
   return `<div class="finder">${subtitle}<div class="finder-grid">${panel(false)}${panel(true)}</div>${notes}</div>`
  }
+ const eightPanel=way?`<section id="eight-screen" aria-label="Find eight-modifier Waystones">
+  ${row(eightSearch(),3,'eight',true)}
+  <div class="eight-check">
+   <label>Count modifiers in copied Waystones<textarea id="eight-text" maxlength="120000" placeholder="Paste one or more complete English items, each starting with Item Class.">${esc(eightText)}</textarea></label>
+   <div class="sale-tools">${btn('eight-sample','Try a mixed batch','text')}${btn('eight-clear','Clear batch','text')}</div>
+   <div id="eight-results" aria-live="polite">${eightResults(eightText,p,s,esc)}</div>
+  </div>
+ </section>`:''
  const rows=pipeline(p,s,way,override)
  const resale=way&&crystalFarm(p)
  const cuts=s.saleCuts??defaultCuts
@@ -51,7 +68,7 @@ export function renderFinder({page,p,s,override,inputs,esc,btn,icon,pick,art,tab
     <div class="sale-tools"><span>Mixed rolls use 20 percentage points less for both stats.</span>${btn('sale-reset','Reset','text')}</div>
    </details>
   </div>
-  ${saleSearches(cuts).map((q,i)=>row(q,i+3,'sale'+i,true)).join('')}
+  ${saleSearches(cuts).map((q,i)=>row(q,i+4,'sale'+i,true)).join('')}
   <div class="filter-foot">Suggested cutoffs only. Compare similar listings before selling. Lower rolls can still have value.</div>
  </section>`:''
  const input=inputs[+way]
@@ -59,7 +76,7 @@ export function renderFinder({page,p,s,override,inputs,esc,btn,icon,pick,art,tab
  const target=finder(p,s,way,s.budget,override)
  return `<div class="finder">${subtitle}<div class="finder-grid batch">
   <section class="panel"><div class="head"><h2>${way?art('way'):tabletImage(p.base)}Batch searches</h2><small>${presets[s.budget]}</small></div>
-   ${rows.map((q,i)=>(i===3?salePanel:'')+row(q,resale&&i>=3?i+2:i,'b'+i,false)).join('')}</section>
+   ${rows.map((q,i)=>(i===3?eightPanel+salePanel:'')+row(q,i+(way&&i>=3?(resale?3:1):0),'b'+i,false)).join('')}</section>
   <aside class="panel batch-check"><div class="head"><h2>${icon('paste')}Check one ${way?'Waystone':'Tablet'}</h2>${btn('batch-clear','Clear','text')}</div>
    <div class="body">${resale?'<button class="sale-jump text" type="button" data-act="jump-resale">Check for resale after corruption ↓</button>':''}<small>Keep target</small><p class="keep-goal">${esc(target.note)}</p>
    <form id="batch-check"><label>Copied item text<textarea name="batch" id="batch-text" maxlength="12000" required placeholder="Hover over your item in game, press Ctrl+C and paste here.">${esc(input)}</textarea></label>

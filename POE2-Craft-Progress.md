@@ -93,3 +93,9 @@ Built on the Atlas Forge Pages source tree at 112d0fb. Three additional routes u
 ## 29 Dec 2026 - Pages release
 
 Publishing the Finder, batch crafting and resale screens on main. The static build and all 86 local Node tests passed. See [GitHub Actions](https://github.com/AbGoudimi/poe2bp/actions/workflows/pages.yml) for the Nuxt build, Chrome checks and deployment status. In-game regex verification remains open.
+
+## 30 Dec 2026 · Eight-modifier Waystone review
+
+- Step 4 now highlights corrupted rare T15/T16 candidates with zero revives. It ignores personal risks and reward floors. Paste a batch to isolate eight recognized explicit modifiers and review the rest separately. Synthetic T16 eight-mod test data does not establish an in-game crafting outcome.
+- Exalt searches require positive revives and batch Corrupt searches require zero revives. The item checker flags conflicting counts. Community evidence and limitations are linked in Sources.
+- All 87 local tests passed. Rebuilt the static site and standalone preview. In-game syntax verification remains open. See [GitHub Actions](https://github.com/AbGoudimi/poe2bp/actions/workflows/pages.yml) for the Pages deployment and browser checks.

@@ -1,5 +1,5 @@
 import {defaultCuts,resaleStats,validCuts} from './resale.mjs'
-import {finderPages,finderTabs,renderFinder} from './finder-view.mjs'
+import {finderPages,finderTabs,renderFinder,eightResults} from './finder-view.mjs'
 import {presets,goal} from './finder.mjs'
 import {plans,bases,builds,levels,loadout,refill,crystalFarm,crystalTargets,crystalCaveat} from './strategy.mjs'
 import {mods,byId,parse,sample,crystalExample,search,stages,target,grade,totals,exchange,batchCost,exclusive} from './engine.mjs'
@@ -56,7 +56,7 @@ export function mount(root,url){
    </div>
   </div>`
  }
- let override=0
+ let override=0,eightText=''
  const inputs=['','']
  let highlighted=0
  function setMenu(open,index=bases.indexOf(plan().base)){
@@ -109,7 +109,7 @@ export function mount(root,url){
   const finding=Object.hasOwn(finderPages,page)
   $('modes').innerHTML=finding?finderTabs(page):['craft','guide'].includes(page)?[btn('mode0',icon('shield')+'Personal farming',!s.resale?'on':''),btn('mode1',icon('ledger')+'Profit & resale',s.resale?'on':'')].join(''):btn('backup',icon('copy')+'Backup & restore')
   $('controls').innerHTML=finding||['craft','guide'].includes(page)?`<section class="bar">${mechanic(p.base)}${pick('plan','Strategy',choices.map(x=>x.name),choices.indexOf(p))}${pick('budget',finding?'Preset':'Investment',finding?presets:levels,s.budget)}${pick('build','Build profile',Object.keys(builds),Object.keys(builds).indexOf(s.build))}${btn('atlas',icon('gear')+'Atlas setup','quiet atlas')}</section>`:''
-  $('view').innerHTML=finding?renderFinder({page,p,s,override,inputs,esc,btn,icon,pick,art,tabletImage}):({craft,guide,ledger,market})[page]()
+  $('view').innerHTML=finding?renderFinder({page,p,s,override,inputs,eightText,esc,btn,icon,pick,art,tabletImage}):({craft,guide,ledger,market})[page]()
  }
  function craft(){
   const p=plan(),e=evaluate(),list=e.matched,ok=!e.bad.length&&!e.danger
@@ -279,6 +279,10 @@ export function mount(root,url){
   }
   if(a==='inspect'){paste();modal.querySelector('textarea').value=raw||example();return}
   if(a==='reset'){raw='';draw();return}
+  if(a==='eight-sample'||a==='eight-clear'){
+   eightText=a==='eight-clear'?'':[crystalExample(1),crystalExample(2)].join('\n\n')
+   draw();return
+  }
   if(a==='jump-resale'){$('resale-screen')?.scrollIntoView({block:'start'});return}
   if(a==='sale-reset'){s.saleCuts=[...defaultCuts];save();draw();const box=root.querySelector('.sale-settings');if(box)box.open=true;return}
   if(a==='sale-sample'){
@@ -440,6 +444,10 @@ export function mount(root,url){
   if(t){e.preventDefault();accept(t)}
  }})
  on(root,'input',e=>{
+  if(e.target.id==='eight-text'){
+   eightText=e.target.value
+   $('eight-results').innerHTML=eightResults(eightText,plan(),s,esc)
+  }
   if(e.target.id==='batch-text'){inputs[+(page==='waystones')]=e.target.value;$('item-result').innerHTML=''}
   if(e.target.id==='find-tool')$('view').innerHTML=directory(url,e.target.value)
  })
