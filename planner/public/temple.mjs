@@ -2,6 +2,7 @@ import {esc,fmt,icon,tell} from './ui.mjs'
 import {run as recognize} from './work.mjs'
 import {newSession,newRun,progress,removeShot,loadSessions,loadImage,saveSession,currencyKey,divineValue,valuation} from './temple-store.mjs'
 import {currencyNames} from './currency.mjs'
+import {leagues,loadMarket,effectiveRates} from './temple-prices.mjs'
 
 const root=document.querySelector('#temple')
 let sessions,session,current,category='inventory',busy=false
@@ -54,15 +55,15 @@ function persist(options){
 
 const divFormat=new Intl.NumberFormat('en-US',{maximumFractionDigits:4})
 const divText=value=>(value>0&&value<.0001?'&lt;0.0001':divFormat.format(value))+' div'
-function price(items){
-  const {value,missing}=valuation(items,session.rates)
+function price(items,rates){
+  const {value,missing}=valuation(items,rates)
   const amount=missing&&missing===items.length?'Unpriced':divText(value)
   return `<b>${amount}</b>${missing?`<small class="warn">${missing} missing rate${missing===1?'':'s'}</small>`:''}`
 }
-function summary(items,observed=false){
+function summary(items,rates,observed=false){
   if(!items.length)return `<p class="quiet">${observed?'No new currency this run.':'No currency recorded yet.'}</p>`
   return items.map(({name,count,before})=>{
-    const value=divineValue({name,count},session.rates)
+    const value=divineValue({name,count},rates)
     return `<div><span>${esc(name)}${before===undefined?'':` <small>${fmt(before)} → ${fmt(before+count)}</small>`}</span>
       <span class="stack-value"><strong>${before===undefined?'':'+'}${fmt(count)}</strong>
       ${value===null?`<button class="plain" data-temple="rates" data-rate="${esc(name)}" aria-label="Set rate for ${esc(name)}">Set rate</button>`:'<small>'+divText(value)+'</small>'}</span></div>`
@@ -70,19 +71,31 @@ function summary(items,observed=false){
 }
 function refreshTotals(){
   const {earned,selected,observed,lower,byRun}=progress(session,current)
-  root.querySelector('#session-value').innerHTML=price(earned)
-  root.querySelector('#run-value').innerHTML=price(selected)
+  const rates=effectiveRates(session)
+  root.querySelector('#session-value').innerHTML=price(earned,rates)
+  root.querySelector('#run-value').innerHTML=price(selected,rates)
+  root.querySelector('#market-info').textContent=marketInfo(session.market)
   for(const el of root.querySelectorAll('[data-run-price]')){
-    el.innerHTML=price(byRun.get(+el.dataset.runPrice))
+    el.innerHTML=price(byRun.get(+el.dataset.runPrice),rates)
   }
-  root.querySelector('#session-sum').innerHTML=summary(earned)
-  root.querySelector('#run-sum').innerHTML=summary(selected,observed)+(lower.length?
+  root.querySelector('#session-sum').innerHTML=summary(earned,rates)
+  root.querySelector('#run-sum').innerHTML=summary(selected,rates,observed)+(lower.length?
     `<p class="quiet warn">Lower than an earlier count for ${esc(lower.join(', '))}. Check the stacks. The higher count is retained.</p>`:'')
+}
+function marketInfo(market){
+  if(!market)return 'Manual rates only'
+  const stale=Date.now()-Date.parse(market.updatedAt)>(market.league==='Standard'||market.league==='Hardcore'?36:3)*3600000
+  return market.league+' · '+new Date(market.updatedAt).toLocaleString()+(stale?' · Older prices':'')
+}
+function leagueField(selected){
+  return `<label>Price source<select name="priceLeague">${[...leagues,''].map(league=>
+    `<option value="${league}" ${selected===league?'selected':''}>${league||'Manual only'}</option>`).join('')}</select></label>`
 }
 function sessionForm(rename=false){
   const suggested=rename?session.name:'Temple · '+date(Date.now())
   return `<form id="session-form">
     <label>Session name<input required name="sessionName" maxlength="80" value="${esc(suggested)}"></label>
+    ${rename?'':leagueField(session?session.market?.league||'':leagues[0])}
     <button class="primary">${rename?'Save name':'Start session'}</button></form>`
 }
 
@@ -143,6 +156,7 @@ function workspace(){
       <div><small>Session earnings</small><div id="session-value"></div></div>
       ${button('rates','Exchange rates','edit')}
     </div>
+    <div class="market-strip quiet"><span id="market-info"></span><a href="https://poe2economy.com/" target="_blank" rel="noopener">Price data from POE 2 Economy</a></div>
     <div class="run-body">
       <div class="run-images">${gallery()}
         <h3>${starting?'Starting amounts':snapshot?'Full-session inventory':'Gained this run'}</h3>
@@ -201,11 +215,40 @@ function dialog(content){
 }
 
 let catalog
+async function loadCatalog(){
+  catalog??=currencyNames(await (await fetch(new URL('./currency.json',import.meta.url))).json())
+  return catalog
+}
+function showQuotes(form,market){
+  form.quote=market
+  form.querySelector('[role=status]').textContent=marketInfo(market)
+  for(const row of form.querySelectorAll('[data-currency]')){
+    const quote=market?.rates.get(currencyKey(row.dataset.currency))
+    const label=row.querySelector('small')
+    label.textContent=quote?quote.divines+' div each'+(quote.thin?' · Thin market':''):(market?'No quote':'')
+    label.classList.toggle('warn',!!quote?.thin)
+  }
+}
+async function refreshQuotes(form){
+  const league=form.priceLeague.value
+  const status=form.querySelector('[role=status]')
+  status.textContent='Checking market prices…'
+  form.querySelectorAll('select,button').forEach(field=>field.disabled=true)
+  const market=await loadMarket(league,catalog||[],session.market)
+  if(!form.isConnected)return
+  form.querySelectorAll('select,button').forEach(field=>field.disabled=false)
+  if(league&&!market){
+    form.priceLeague.value=form.quote?.league||''
+    status.textContent='No prices available for '+league+'. Kept '+marketInfo(form.quote)+'.'
+    return
+  }
+  showQuotes(form,market)
+}
 async function editRates(focusName){
   const el=dialog({title:'Exchange rates',body:'<p class="body">Loading currencies…</p>'})
   const loading=el.querySelector('.body')
   try{
-    catalog??=currencyNames(await (await fetch(new URL('./currency.json',import.meta.url))).json())
+    await loadCatalog()
   }catch{tell('Catalog unavailable. Showing saved currencies only.')}
   if(!el.open||!loading.isConnected)return
   const names=new Map()
@@ -219,19 +262,22 @@ async function editRates(focusName){
   for(const name of catalog||[])include(name)
   const rows=[...names].sort(([a,x],[b,y])=>Number(used.has(b))-Number(used.has(a))||x.localeCompare(y))
   loading.outerHTML=`<form id="rates-form">
-    <p class="quiet">Enter the trade ratio for this session. For example, enter 200 units for 1 Divine Orb or 1 unit for 2.5 Divine Orbs. Leave units blank to skip a currency. New sessions copy these rates.</p>
+    <div class="temple-line">${leagueField(session.market?.league||'')}${button('refresh-prices','Refresh prices')}</div>
+    <p role="status" class="quiet"></p>
+    <p class="quiet">Leave units blank to use market estimates. Enter a ratio to override a quote, such as 200 units for 1 Divine. Saving revalues this session.</p>
     <div class="rate-row"><span>Currency</span><span>Units</span><span>Divines</span></div>
     <div class="rates-list">
       <div class="rate-row"><span>Divine Orb</span><span>1</span><span>1</span></div>
       ${rows.map(([key,name])=>{
         const rate=session.rates.get(key)
-        return `<div class="rate-row" data-currency="${esc(name)}"><span>${esc(name)}</span>
+        return `<div class="rate-row" data-currency="${esc(name)}"><span>${esc(name)}<small></small></span>
           <input type="number" min="0.00000001" step="any" aria-label="${esc(name)} units" placeholder="—" value="${rate?.units??''}">
           <input type="number" min="0.00000001" step="any" aria-label="${esc(name)} divines" placeholder="1" value="${rate?.divines??1}"></div>`
       }).join('')}
     </div>
     <div class="temple-line">${button('close','Cancel',null,'plain')}<button class="primary">Save rates</button></div>
   </form>`
+  showQuotes(el.querySelector('form'),session.market)
   if(focusName){
     const row=[...el.querySelectorAll('[data-currency]')].find(row=>currencyKey(row.dataset.currency)===currencyKey(focusName))
     row?.querySelector('input').focus()
@@ -248,6 +294,7 @@ async function submit(e){
       if(units>0)rates.set(currencyKey(name),{name,units,divines:divines||1})
     }
     session.rates=rates
+    session.market=e.target.quote
     e.target.closest('dialog').close()
     refreshTotals()
     await persist()
@@ -258,7 +305,25 @@ async function submit(e){
   const rename=e.target.closest('dialog')?.dataset.rename
   if(rename)session.name=name
   else{
-    select(newSession(name,session?.rates))
+    const league=e.target.priceLeague.value
+    const next=newSession(name,session?.rates)
+    if(league){
+      const form=e.target
+      form.querySelectorAll('input,select,button').forEach(field=>field.disabled=true)
+      form.querySelector('button').textContent='Loading prices…'
+      const market=await loadMarket(league,await loadCatalog().catch(()=>[]),session?.market)
+      if(!form.isConnected||form.closest('dialog:not([open])'))return
+      if(!market){
+        form.querySelectorAll('input,select,button').forEach(field=>field.disabled=false)
+        form.querySelector('button').textContent='Start session'
+        let note=form.querySelector('[role=status]')
+        if(!note){note=document.createElement('p');note.role='status';note.className='warn';form.append(note)}
+        note.textContent='No quotes available for '+league+'. Choose another league or Manual only.'
+        return
+      }
+      next.market=market
+    }
+    select(next)
     sessions.unshift(session)
   }
   draw()
@@ -266,6 +331,7 @@ async function submit(e){
 }
 function change(e){
   const field=e.target
+  if(field.name==='priceLeague'&&field.form.id==='rates-form')return refreshQuotes(field.form)
   if(field.id==='temple-files'){
     const files=[...field.files]
     field.value=''
@@ -298,6 +364,10 @@ async function click(e){
   if(action==='close')return root.querySelector('dialog').close()
   if(busy)return tell('Wait for the screenshots to finish saving.')
   if(action==='rates')return editRates(b.dataset.rate)
+  if(action==='refresh-prices'){
+    if(!b.form.priceLeague.value)b.form.priceLeague.value=leagues[0]
+    return refreshQuotes(b.form)
+  }
   if(action==='new'||action==='rename'){
     const rename=action==='rename'
     const el=dialog({title:rename?'Rename session':'New session',body:sessionForm(rename)})

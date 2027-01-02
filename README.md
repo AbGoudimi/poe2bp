@@ -2,7 +2,9 @@
 
 One GitHub Pages site, fourteen searchable destinations. The home page routes to the crafting workbench, farming strategies, profit tracker, market, Battle Planner, troop codex, enemy forces, castle, temple farming, journal and army profiles.
 
-Choose **Temple** in the main navigation to open [Temple farming](planner/README.md#temple-farming) at `temple/`. It tracks cumulative loot across runs and converts it to Divine Orbs using your exchange rates. Old `#temple` and `battles/#temple` links redirect to the new page. Temple data stays in this browser and is excluded from profile backups.
+Choose **Temple** in the main navigation to open [Temple farming](planner/README.md#temple-farming) at `temple/`. It tracks cumulative loot across runs and converts it to Divine Orbs using league prices and manual overrides. Old `#temple` and `battles/#temple` links redirect to the new page. Temple data stays in this browser and is excluded from profile backups.
+
+[Price data from POE 2 Economy](https://poe2economy.com/). The **Cache Temple exchange rates** workflow checks the [public price files](https://poe2economy.com/developers/) hourly and publishes tracked currency quotes on the separate `temple-prices` branch when prices change. The tracker fetches that snapshot, with a bundled fallback. Sessions keep their snapshot until refreshed. Prices reflect completed trades and can lag the game.
 
 ## Run the combined website
 

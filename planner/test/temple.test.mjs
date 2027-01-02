@@ -3,9 +3,35 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {inventoryGrid,readInventory} from '../public/currency.mjs'
 import {newSession,newRun,removeShot,progress,valuation} from '../public/temple-store.mjs'
+import {snapshot,latest,effectiveRates} from '../public/temple-prices.mjs'
 
 const json=name=>JSON.parse(readFileSync(new URL('../public/'+name+'.json',import.meta.url)))
 const catalog=json('currency'),{digits}=json('calibration')
+
+test('price snapshots filter invalid, unknown and cross-league prices and retain newer observations',()=>{
+  const names=['Exalted Orb','Divine Orb','Chaos Orb','Greater Exalted Orb','Chance Shard']
+  const league='Standard'
+  const feed={league,updatedAt:'2025-01-01T00:00:00Z',items:[
+    {name:'Exalted Orb',divine:.005},{name:'Divine Orb',divine:500},
+    {name:'Unknown',divine:1},{name:'Chance Shard',divine:-1},
+    {name:'Chaos Orb',divine:'0.01'},{name:'Greater Exalted Orb',divine:.12,thinMarket:true}
+  ]}
+  const market=snapshot(feed,league,names)
+  assert.equal(market.rates.size,2)
+  assert.equal(market.rates.get('greater exalted orb').thin,true)
+  assert.equal(snapshot(feed,'Hardcore',names),null)
+  assert.equal(snapshot({...feed,updatedAt:null},league,names),null)
+  const stale=snapshot({...feed,updatedAt:'2024-12-31T00:00:00Z'},league,names)
+  assert.equal(latest(league,stale,null,market),market)
+  assert.equal(latest('Hardcore',market),null)
+  const session=newSession('Prices')
+  session.market=market
+  const items=[{name:'Exalted Orb',count:100},{name:'Divine Orb',count:2}]
+  assert.equal(valuation(items,effectiveRates(session)).value,2.5)
+  session.rates.set('exalted orb',{units:100,divines:1})
+  assert.equal(valuation(items,effectiveRates(session)).value,3)
+  assert.equal(market.rates.get('exalted orb').divines,.005)
+})
 
 test('session gains use cumulative bags, grouping stacks by image, name and tier',()=>{
   const session=newSession('Morning')

@@ -12,7 +12,7 @@ http.createServer(async(req,res)=>{
     const type=types[extname(file)]
     if(!file.startsWith(root)||file.slice(root.length).split(sep).includes('..')||!type)throw Error()
     const body=await readFile(file)
-    res.writeHead(200,{'Content-Type':type,'Cache-Control':'no-cache','Content-Security-Policy':"default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-ancestors 'none'"})
+    res.writeHead(200,{'Content-Type':type,'Cache-Control':'no-cache','Content-Security-Policy':"default-src 'self'; connect-src 'self' https://raw.githubusercontent.com/AbGoudimi/poe2bp/temple-prices/prices.json; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-ancestors 'none'"})
     res.end(body)
   }catch{res.writeHead(404).end('Not found')}
 }).listen(port,'127.0.0.1',()=>console.log('Battle planner at http://127.0.0.1:'+port))

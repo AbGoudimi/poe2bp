@@ -13,6 +13,14 @@
 #temple .temple-values>div{flex:1}
 #temple .temple-values b{color:var(--mint);font-weight:600;font-size:22px;font-variant-numeric:tabular-nums}
 #temple .temple-values small{display:block}
+#temple .market-strip{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;padding:6px 20px 10px;border-bottom:1px solid var(--line)}
+#temple #rates-form .temple-line{flex-wrap:wrap}
+#temple #rates-form label{flex:1}
+#temple #rates-form select,#temple #session-form select{width:100%;padding:11px 6px}
+#temple #rates-form small{display:block}
+#temple #rates-form [data-temple=refresh-prices]{align-self:end;padding:11px}
+#temple #rates-form .rates-list{max-height:44vh}
+#temple #session-form{width:min(660px,100%)}
 #temple .stack-value{text-align:right;display:grid;flex:none}
 #temple .stack-value button{font-size:12px;padding:0;color:var(--gold)}
 #temple #rates-form{display:flex;flex-direction:column;flex-wrap:nowrap;gap:10px;align-items:stretch;min-height:0}
@@ -69,6 +77,10 @@
   #temple .run-images .currency-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));column-gap:18px}
 }
 @media(max-width:760px){
+  #temple #rates-form label{flex-basis:100%}
+  #temple #rates-form{padding:10px;gap:5px;overflow:auto;justify-content:flex-start}
+  #temple #rates-form .rates-list{min-height:110px}
+  #temple #rates-form [data-temple=refresh-prices]{width:100%;padding:6px}
   #temple .temple-values{padding:12px;gap:8px}
   #temple .temple-values button{width:100%}
   #temple .temple-values b{font-size:18px}

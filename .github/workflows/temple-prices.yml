@@ -1,0 +1,45 @@
+name: Cache Temple exchange rates
+on:
+  schedule:
+    - cron: '20 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/temple-prices.yml', 'planner/public/temple-prices.json']
+permissions:
+  contents: write
+concurrency: temple-prices
+jobs:
+  prices:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Update the data-only branch without redeploying the site
+        run: |
+          branch=temple-prices
+          previous=planner/public/temple-prices.json
+          if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
+            git fetch --depth=1 origin "$branch"
+            previous="$RUNNER_TEMP/previous.json"
+            git show FETCH_HEAD:prices.json > "$previous"
+          fi
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            # Bootstrap from the checked-in snapshot. Scheduled runs contact the provider.
+            cp "$previous" "$RUNNER_TEMP/prices.json"
+          else
+            node scripts/temple-prices.mjs "$RUNNER_TEMP/prices.json" "$previous"
+          fi
+          if [ -f "$RUNNER_TEMP/previous.json" ]; then
+            git switch -c "$branch" FETCH_HEAD
+          else
+            git switch --orphan "$branch"
+          fi
+          cp "$RUNNER_TEMP/prices.json" prices.json
+          git add -- prices.json
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh Temple price snapshot'
+            git push origin "HEAD:refs/heads/$branch"
+          fi
