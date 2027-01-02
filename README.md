@@ -2,14 +2,14 @@
 
 One GitHub Pages site, fourteen searchable destinations. The home page routes to the crafting workbench, farming strategies, profit tracker, market, Battle Planner, troop codex, enemy forces, castle, temple farming, journal and army profiles.
 
-[Temple farming](planner/README.md#temple-farming) tracks cumulative loot across runs and converts it to Divine Orbs using your exchange rates. Temple data stays in this browser and is excluded from profile backups.
+Choose **Temple** in the main navigation to open [Temple farming](planner/README.md#temple-farming) at `temple/`. It tracks cumulative loot across runs and converts it to Divine Orbs using your exchange rates. Old `#temple` and `battles/#temple` links redirect to the new page. Temple data stays in this browser and is excluded from profile backups.
 
 ## Run the combined website
 
 Extract the source archive and run `npm start` in the folder containing package.json with Node 24. No dependency download is needed for this preview. Visit http://127.0.0.1:4187/ and stop with Ctrl+C. If that port is in use, set PORT to another free port. Opening index.html directly does not support the planner's JSON, module worker and OCR requests.
 
 - Run `npm test` for both projects and the integration tests. This also works without npm install.
-- Run `npm run build:static` for the standalone static files in dist/. The separate Pages archive contains these same files. Serve them at a site root or a GitHub Pages project subdirectory, preserving battles/ and all file paths.
+- Run `npm run build:static` for the standalone static files in dist/. The separate Pages archive contains these same files. Serve them at a site root or a GitHub Pages project subdirectory, preserving battles/, temple/ and all file paths.
 - For Nuxt development, run `npm install` then `npm run dev`. For a Nuxt static build use `npm run generate` then `npm run preview`. Set NUXT_APP_BASE_URL to /repository-name/ for a manual project-site build. The workflow sets it from GitHub Pages. The generated Nuxt output is .output/public/.
 - The static and Nuxt builds use the same app template, local assets, navigation registry and client modules. The standalone route skips Nuxt hydration. Run `node tests/smoke.mjs dist` or `node tests/smoke.mjs .output/public` with Chrome installed. Set CHROME to the executable path if needed. SITE_PATH must match the generated base URL, including both slashes.
 

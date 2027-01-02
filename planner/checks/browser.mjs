@@ -155,7 +155,7 @@ try{
   await p.keyboard.press('Escape')
   await click('abandon')
   await wait('track')
-  await nav('temple')
+  await p.locator('header a[href="./temple.html"]').click()
   const temple=name=>p.locator('[data-temple="'+name+'"]').first().click()
   const startSession=async name=>{
     await p.locator('[name=sessionName]').fill(name)
@@ -247,7 +247,9 @@ try{
   assert.equal(await p.locator('#run-value').innerText(),'0.5 div')
   await capture('temple')
   await p.setViewportSize({width:375,height:812})
-  for(const name of ['formation','codex','enemies','journal','economy','profiles','temple']){
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=375),'Temple overflow')
+  await p.getByRole('link',{name:'Battles',exact:true}).click()
+  for(const name of ['formation','codex','enemies','journal','economy','profiles']){
     await nav(name)
     await p.waitForFunction(name=>document.querySelector('nav a.active')?.hash==='#'+name,name)
     if(name==='formation')await capture('mobile')

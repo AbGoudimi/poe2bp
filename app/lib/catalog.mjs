@@ -2,6 +2,7 @@
 export const catalog=[
  ['craft','Crafting workbench','Check a Tablet or Waystone, rank its rolls and choose the next craft.','hammer','Crafting','modifiers item evaluation regex atlas farming tier tablet waystone'],
  ['formation','Battle planner','Import an enemy lineup and plan a formation with your own troops.','swords','Battles','deployment battle power fit screenshot army roster'],
+ ['temple','Temple farming','Track inventory screenshots, currency gains and Divine Orb earnings by run and session.','temple','Temple','loot exchange rates Atziri temple layouts'],
  ['finder','Tablet Finder','Find Tablets and Waystones by farm, build and budget. Copy stash regex for each preset.','finder','Crafting','search filter best medium'],
  ['waystones','Waystone crafting','Check Waystone rolls and sort batches before and after corruption.','stone','Crafting','alchemy exalt vaal regex discard'],
  ['tablets','Tablet crafting','Find bases, protect Crystal rolls and check upgrades before corruption.','hammer','Crafting','regex discard corruption'],
@@ -11,13 +12,19 @@ export const catalog=[
  ['enemies','Enemy forces','Review enemy troops and their weaknesses.','shield','Battles','matchup enemies'],
  ['market','Market prices','Check exchange rates and estimate resale margins.','coin','Economy','currency budget market'],
  ['economy','Castle','Plan upgrades, siege capacity and mission costs.','castle','Battles','economy castle'],
- ['temple','Temple farming','Track inventory screenshots, currency gains and Divine Orb earnings by run and session.','coin','Battles','loot exchange rates Atziri temple layouts'],
  ['journal','Battle journal','Review previous deployments, losses and trends.','journal','Battles','history results csv'],
  ['profiles','Army profiles','Switch rosters and manage your planner backups.','people','Battles','save restore import export']
 ].map(([id,title,description,symbol,group,keywords])=>({id,title,description,symbol,group,keywords}))
 export const battleIds=catalog.filter(x=>x.group==='Battles').map(x=>x.id)
-export const linkTo=(id,inBattle=false)=>battleIds.includes(id)?(inBattle?'':'./battles/')+'#'+id:(inBattle?'../':'')+'#'+id
+export function linkTo(id,from='tools'){
+ const inBattle=battleIds.includes(from)
+ const root=inBattle||from==='temple'?'../':'./'
+ if(id==='temple')return from==='temple'?'./':root+'temple/'
+ if(battleIds.includes(id))return (inBattle?'':root+'battles/')+'#'+id
+ return (root==='./'?'':root)+'#'+id
+}
 const glyphs={
+ temple:'M2 21h20M3 18h18L19 12h-3V8h-1V3H9v5H8v4H5zM8 8h8M8 12h8M10 18l1-6h2l1 6',
  finder:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',
  stone:'M12 2l9 10-9 10L3 12zM12 6l5 6-5 6-5-6z',
  tools:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
@@ -34,9 +41,8 @@ const glyphs={
 }
 const glyph=name=>`<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${glyphs[name]}"/></svg>`
 export function navigation(active){
- const battle=battleIds.includes(active)
- return [['tools','All tools','tools'],['craft','Crafting','hammer'],['finder','Finder','finder'],['guide','Strategies','map'],['formation','Battles','swords'],['ledger','Profit tracker','chart'],['market','Market','coin']].map(([id,label,k])=>
-  `<a href="${linkTo(id,battle)}" ${(id===active||id==='finder'&&['tablets','waystones'].includes(active))?'aria-current="page"':''}>${glyph(k)}${label}</a>`).join('')
+ return [['tools','All tools','tools'],['craft','Crafting','hammer'],['finder','Finder','finder'],['guide','Strategies','map'],['formation','Battles','swords'],['temple','Temple','temple'],['ledger','Profit tracker','chart'],['market','Market','coin']].map(([id,label,k])=>
+  `<a href="${linkTo(id,active)}" ${(id===active||id==='finder'&&['tablets','waystones'].includes(active))?'aria-current="page"':''}>${glyph(k)}${label}</a>`).join('')
 }
 export function toolSearch(term=''){
  const words=term.trim().toLowerCase().split(/\s+/)

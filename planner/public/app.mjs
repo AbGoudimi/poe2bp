@@ -8,27 +8,8 @@ import {run,cancel} from './work.mjs'
 import {evaluate,powerFitTarget,total,targetFor,approach,rankGap} from './planner.mjs'
 import {identity,rankOf,ranks,mergeReadings,suggestRank,patchData,card,usable} from './rules.mjs'
 import {applyLosses,permanent} from './roster.mjs'
-import {temple} from './temple.mjs'
+import {esc,fmt,icon,tell} from './ui.mjs'
 const $=s=>document.querySelector(s)
-const icons={
-  temple:'M2 21h20M3 18h18L19 12h-3V8h-1V3H9v5H8v4H5zM8 8h8M8 12h8M10 18l1-6h2l1 6',
-  grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
-  army:'M16 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8M17 4a4 4 0 0 1 0 7M22 21v-2q0-4-5-5',
-  book:'M12 6Q8 3 2 5v15q6-2 10 0 4-2 10 0V5q-6-2-10 1v14',
-  upload:'M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6',
-  edit:'m15 5 4 4M4 16l-1 5 5-1L21 7l-4-4Z',
-  swords:'M3 3l5 1 12 14-2 2L4 8ZM14 20l6-6m-1 5 3 3M14 8l2-4 5-1-1 5-4 3M4 14l6 6m-5-1-3 3m7-9-5 5 2 2 5-5',
-  shield:'M12 2Q8 5 3 5v6q1 7 9 11 8-4 9-11V5q-5 0-9-3ZM12 6v12M6 9h12',
-  power:'m13 2-10 12h8l-1 8 11-13h-9z',
-  check:'m4 12 5 5L20 6',close:'M5 5l14 14M19 5 5 19',
-  info:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 11v5M12 8v.1',
-  map:'M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17',
-  plus:'M4 12h16M12 4v16',arrow:'m6 9 6 6 6-6',bow:'M3 4q17 0 17 17L3 4ZM3 21 20 4M15 4h5v5',
-  eye:'M2 12Q12-3 22 12 12 27 2 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6'
-}
-const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>'
-const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-const fmt=n=>n==null?'—':n.toLocaleString('en-US')
 // Keep a narrow hold visibly below the 100% warning threshold.
 const pressureText=n=>n>.99&&n<1?(n>=.999?'>99.9':Math.ceil(n*1000)/10)+'%':Math.ceil(n*100)+'%'
 const btn=(action,label,k,cls='')=>`<button class="${cls}" data-action="${action}" ${!label?'aria-label="'+(action==='cancel'?'Close':'Remove entry')+'"':''}>${k?icon(k):''}${label}</button>`
@@ -37,11 +18,10 @@ const num=(name,v,min=0,placeholder='')=>`<input aria-label="${name}" name="${na
 const link=(url,t)=>`<a target="_blank" rel="noopener" href="${url}">${t} ↗</a>`
 const pos=i=>(i<4?'II':'I')+' · '+(i%4+1)
 const modal=$('#modal')
-let db,units,ref,example,state,draft,mode,page,rank=0,choice=9,output,query='',notice='',timer
+let db,units,ref,example,state,draft,mode,page,rank=0,choice=9,output,query='',notice=''
 let ownedOnly=false,enemyChoice=null,enemyQuery='',enemyFilter='all'
 const key='poe2bp-profiles-v2'
 let profiles=[],active=0,demo=false
-function tell(message){$('#toast').textContent=message;$('#toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('#toast').hidden=true,4400)}
 async function pixels(source){
   const bmp=await createImageBitmap(typeof source==='string'?await (await fetch(source)).blob():source)
   const canvas=document.createElement('canvas')
@@ -113,14 +93,9 @@ function compute(){
 }
 function render(){
   page=location.hash.slice(1)||'formation'
-  $('#nav').innerHTML=[['formation','Formation','grid'],['codex','Troop codex','book'],['enemies','Enemy forces','swords'],['economy','Castle','map'],['temple','Temple','temple'],['journal','Journal','book'],['profiles','Profiles','army']].map(([p,t,k])=>
+  if(page==='temple')return location.replace($('#battle-tabs')?'../temple/':'./temple.html')
+  $('#nav').innerHTML=[['formation','Formation','grid'],['codex','Troop codex','book'],['enemies','Enemy forces','swords'],['economy','Castle','map'],['journal','Journal','book'],['profiles','Profiles','army']].map(([p,t,k])=>
     `<a href="#${p}" class="${page===p?'active':''}">${icon(k)}${t}</a>`).join('')
-  if(page==='temple'){
-    $('#main').innerHTML='<div id="temple"></div>'
-    temple.mount($('#temple'),{esc,fmt,icon,tell})
-    return
-  }
-  temple.leave()
   $('#main').innerHTML=(demo?'<div class="practice">Practice roster · changes stay in this demo. '+btn('demo','Return to profile')+'</div>':'')+(page==='economy'?economyPage():page==='profiles'?profilePage():page==='journal'?journalPage():page==='enemies'?enemyCodex():page==='codex'?codex():formation())+
     `<footer>Path of Exile 2 · v${db.version}<span>Runs in your browser · ${db.date}</span>${btn('patch','Patch notes',null,'plain')}${btn('reset','Restore sample',null,'plain')}</footer>`
 }
@@ -469,7 +444,6 @@ function finishBattleEdit(message){
 }
 let importVersion=0
 async function importImages(files){
-  if(page==='temple')return temple.importImages(files)
   if(!files.length)return
   if(!modal.open)open('import')
   alertDraft('Reading screenshots…')

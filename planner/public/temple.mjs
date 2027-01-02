@@ -1,8 +1,10 @@
+import {esc,fmt,icon,tell} from './ui.mjs'
 import {run as recognize} from './work.mjs'
 import {newSession,newRun,progress,removeShot,loadSessions,loadImage,saveSession,currencyKey,divineValue,valuation} from './temple-store.mjs'
 import {currencyNames} from './currency.mjs'
 
-let root,esc,fmt,icon,tell,sessions,session,current,category='inventory',busy=false
+const root=document.querySelector('#temple')
+let sessions,session,current,category='inventory',busy=false
 let writes=Promise.resolve()
 const urls=new Map()
 const date=t=>new Date(t).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})
@@ -13,10 +15,6 @@ const photos=()=>current.shots.filter(s=>s.type===category)
 function release(){
   for(const url of urls.values())URL.revokeObjectURL(url)
   urls.clear()
-}
-function leave(){
-  release()
-  root=null
 }
 function select(s,r=s?.runs.at(-1)||s?.snapshot){
   session=s
@@ -29,18 +27,16 @@ async function reload(){
   const selected=sessions.find(s=>s.id===session?.id)||sessions[0]
   select(selected,selected?.runs.find(r=>r.number===current?.number))
 }
-async function mount(node,helpers){
-  root=node
-  ;({esc,fmt,icon,tell}=helpers)
-  node.onclick=click
-  node.onchange=change
-  node.onsubmit=submit
-  node.innerHTML='<p class="wrapCard">Loading temple sessions…</p>'
+async function mount(){
+  root.onclick=click
+  root.onchange=change
+  root.onsubmit=submit
+  root.innerHTML='<p class="wrapCard">Loading temple sessions…</p>'
   try{
-    if(!sessions)await reload()
+    await reload()
     draw()
   }catch{
-    node.innerHTML='<p class="wrapCard">Temple storage is unavailable. Enable site storage and reload to save sessions.</p>'
+    root.innerHTML='<p class="wrapCard">Temple storage is unavailable. Enable site storage and reload to save sessions.</p>'
   }
 }
 
@@ -162,7 +158,6 @@ function workspace(){
   </section>`
 }
 function draw(){
-  if(!root)return
   root.innerHTML=`<section class="hero"><div><div class="league"><i></i>Atziri’s Temple</div><h1>Temple farming</h1></div>
     ${session?button('new','New session','plus','primary'):''}</section>
     ${session?`<div class="temple-layout">${sidebar()}${workspace()}</div>`:
@@ -391,7 +386,7 @@ async function attach(file){
 }
 
 async function importImages(files){
-  if(!root||root.querySelector('dialog[open]'))return
+  if(root.querySelector('dialog[open]'))return
   if(!current)return tell('Start a session before adding screenshots.')
   if(busy)return tell('Wait for the screenshots to finish saving.')
   busy=true
@@ -407,4 +402,9 @@ async function importImages(files){
   }
 }
 
-export const temple={mount,leave,importImages}
+document.addEventListener('paste',e=>{
+  if(e.clipboardData.files.length){e.preventDefault();importImages([...e.clipboardData.files])}
+})
+document.addEventListener('dragover',e=>e.preventDefault())
+document.addEventListener('drop',e=>{e.preventDefault();importImages([...e.dataTransfer.files])})
+mount()

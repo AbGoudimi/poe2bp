@@ -11,12 +11,17 @@ import {catalog,battleIds,linkTo,toolSearch,navigation} from '../app/lib/catalog
 
 test('fourteen distinct destinations, one navigation model',()=>{
  assert.equal(new Set(catalog.map(tool=>linkTo(tool.id))).size,14)
- assert.equal(linkTo('temple'),'./battles/#temple')
+ assert.equal(linkTo('temple'),'./temple/')
+ assert.equal(linkTo('temple','formation'),'../temple/')
+ assert.equal(linkTo('formation','temple'),'../battles/#formation')
+ assert.equal(linkTo('craft','temple'),'../#craft')
+ assert.ok(!battleIds.includes('temple'))
+ assert.match(navigation('tools'),/href="\.\/temple\/"/)
  assert.deepEqual(toolSearch('power fit').map(t=>t.id),['formation'])
  assert.ok(toolSearch('Waystone').some(t=>t.id==='craft'))
  assert.match(navigation('formation'),/href="\.\.\/#craft"/)
  assert.match(navigation('tools'),/href="\.\/battles\/#formation"/)
- for(const id of battleIds)assert.equal(linkTo(id,true),'#'+id)
+ for(const id of battleIds)assert.equal(linkTo(id,'formation'),'#'+id)
 })
 test('static bundle serves every file under a project prefix and renders all planner sections',async t=>{
  const out=fs.mkdtempSync(path.join(os.tmpdir(),'atlas-suite-'))
@@ -33,6 +38,12 @@ test('static bundle serves every file under a project prefix and renders all pla
  assert.match(html,/id="suite-header"/)
  assert.match(html,/id="battle-tabs"/)
  assert.match(html,/href="\.\.\/#ledger"/)
+ assert.ok(html.includes('href="../temple/"'))
+ const temple=await (await fetch(base+'temple/')).text()
+ assert.ok(temple.includes('href="./" aria-current="page"'))
+ assert.ok(temple.includes('href="../battles/#formation"'))
+ assert.ok(!temple.includes('id="battle-tabs"'))
+ assert.ok(temple.includes('src="../battles/temple.mjs"'))
  assert.equal((html.match(/id="nav"/g)||[]).length,1)
  assert.equal((await fetch(base)).status,200)
  assert.equal((await fetch(base+'../planner/public/data.json')).status,404)
@@ -46,7 +57,7 @@ test('static bundle serves every file under a project prefix and renders all pla
  const wasm=await fetch(battle+'vendor/ocr/tesseract-core-fallback.wasm')
  assert.ok(WebAssembly.validate(await wasm.arrayBuffer()))
  // Exercise the shipped code with the Node fallback for the planner worker.
- const nodes={'#main':{},'#temple':{},'#nav':{},'#files':{},'#modal':{addEventListener(){}}}
+ const nodes={'#main':{},'#battle-tabs':{},'#nav':{},'#files':{},'#modal':{addEventListener(){}}}
  const store=new Map([['atlas-forge/v1//test-site/','craft-data']])
  const hooks={
   fetch:file=>originalFetch(new URL(file,battle)),
@@ -66,8 +77,12 @@ test('static bundle serves every file under a project prefix and renders all pla
  for(const key of battleIds){
   location.hash='#'+key;window.onhashchange()
   assert.ok(nodes['#nav'].innerHTML.includes('href="#'+key+'" class="active"'),key)
-  if(key==='temple')assert.match(nodes['#temple'].innerHTML,/Loading temple sessions/)
-  else assert.ok(main.innerHTML.includes('<h1>'),key)
+  assert.ok(!nodes['#nav'].innerHTML.includes('#temple'))
+  assert.ok(main.innerHTML.includes('<h1>'),key)
  }
+ let redirect
+ location.replace=url=>{redirect=url}
+ location.hash='#temple';window.onhashchange()
+ assert.equal(redirect,'../temple/')
  assert.equal(store.get('atlas-forge/v1//test-site/'),'craft-data')
 })

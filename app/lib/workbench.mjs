@@ -455,7 +455,7 @@ export function mount(root,url){
  })
  const route=()=>{
   const id=location.hash.slice(1)
-  if(battleIds.includes(id)){location.replace(linkTo(id));return}
+  if(id==='temple'||battleIds.includes(id)){location.replace(linkTo(id));return}
   page=Object.hasOwn(pageNames,id)?id:'tools'
   draw()
  }

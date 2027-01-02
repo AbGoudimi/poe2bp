@@ -74,7 +74,6 @@
   #temple .temple-values b{font-size:18px}
   #temple .rates-list .rate-row{font-size:12px}
   #temple .rate-row{gap:4px;font-size:13px}
-  .bar nav{grid-template-columns:repeat(4,minmax(0,1fr))}
   #temple .temple-layout{grid-template-columns:minmax(0,1fr);gap:12px}
   #temple .run-list{max-height:135px}
   #temple .temple-side,#temple .run-images,#temple .run-loot,#temple .run-head{padding:13px}

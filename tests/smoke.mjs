@@ -11,9 +11,18 @@ const battleCheck=`window.addEventListener('load',()=>setTimeout(()=>{
  const main=document.querySelector('#main')
  const nav=document.querySelector('#battle-tabs #nav')
  const link=document.querySelector('#suite-header a[href="../#craft"]')
- document.body.dataset.result=main?.querySelector('h1')&&link&&nav?.querySelectorAll('a').length===7&&nav.querySelector('a[href="#temple"]')?'pass':'Battle planner startup failed'
+ const temple=document.querySelector('#suite-header a[href="../temple/"]')
+ document.body.dataset.result=main?.querySelector('h1')&&link&&temple&&nav?.querySelectorAll('a').length===6&&!nav.querySelector('a[href="#temple"]')?'pass':'Battle planner startup failed'
 },700))`
-const pages=[['',check],['battles/',battleCheck]]
+// Check navigation independently of IndexedDB, which runs outside Chrome's virtual clock.
+// The Playwright suite waits for the session editor and verifies storage across reloads.
+const templeCheck=`window.addEventListener('load',()=>{
+ const active=document.querySelector('#suite-header [aria-current="page"]')
+ const main=document.querySelector('#temple')
+ const mounted=main?.querySelector('h1')||main?.textContent.includes('Loading temple sessions')
+ document.body.dataset.result=active?.textContent.trim()==='Temple'&&!document.querySelector('#battle-tabs')&&mounted&&document.documentElement.scrollWidth<=innerWidth?'pass':'Temple navigation failed'
+})`
+const pages=[['',check],['battles/',battleCheck],['temple/',templeCheck]]
 const files=serve(dir,base)
 const server=http.createServer((req,res)=>{
  const name=decodeURIComponent(new URL(req.url,'http://localhost').pathname)
@@ -29,7 +38,7 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r))
 const temp=fs.mkdtempSync(path.join(os.tmpdir(),'forge-test-'))
 try{
  for(const [sub] of pages)for(const width of [1440,390]){
-  const args=['--headless=new','--disable-gpu','--no-first-run','--disable-extensions','--disable-background-networking','--user-data-dir='+path.join(temp,(sub?'battle':'hub')+width),'--window-size='+width+',1150','--virtual-time-budget=6500','--dump-dom','http://127.0.0.1:'+server.address().port+base+sub]
+  const args=['--headless=new','--disable-gpu','--no-first-run','--disable-extensions','--disable-background-networking','--user-data-dir='+path.join(temp,(sub.slice(0,-1)||'hub')+width),'--window-size='+width+',1150','--virtual-time-budget=6500','--dump-dom','http://127.0.0.1:'+server.address().port+base+sub]
   const child=spawn(process.env.CHROME||(process.platform==='win32'?'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe':'google-chrome'),args,{timeout:40000,windowsHide:true})
   let out='',err=''
   child.stdout.on('data',chunk=>out+=chunk);child.stderr.on('data',chunk=>err+=chunk)

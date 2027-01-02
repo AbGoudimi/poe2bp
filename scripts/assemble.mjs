@@ -12,21 +12,28 @@ const template=read('app/app.vue').split('<template>')[1].split('</template>')[0
 export function assemble(target){
  const at=file=>path.join(target,file)
  fs.mkdirSync(at('art'),{recursive:true})
- fs.cpSync(src('planner/public'),at('battles'),{recursive:true})
+ fs.cpSync(src('planner/public'),at('battles'),{recursive:true,filter:file=>file!==src('planner/public/temple.html')})
  const portraits=JSON.parse(read('planner/public/portraits.json'))
  for(const id of [13,14,75]){
   const data=portraits[id].src
   if(!data.startsWith('data:image/webp;base64,'))throw Error('Missing portrait '+id)
   fs.writeFileSync(at('art/'+id+'.webp'),Buffer.from(data.split(',')[1],'base64'))
  }
- const header=template.match(/<header id="suite-header">[\s\S]+?<\/header>/)[0]
+ const header=(active,anchor)=>template.match(/<header id="suite-header">[\s\S]+?<\/header>/)[0]
   .replace('href="#tools"','href="../#tools"')
-  .replace(/<nav id="nav".*?<\/nav>/,'<nav class="site-links" aria-label="Main">'+navigation('formation')+'</nav>')
-  .replace(/<button data-act="sources".*?<\/button>/,'<a id="book" href="#battle-sources">Sources</a>')
+  .replace(/<nav id="nav".*?<\/nav>/,'<nav class="site-links" aria-label="Main">'+navigation(active)+'</nav>')
+  .replace(/<button data-act="sources".*?<\/button>/,'<a id="book" href="#'+anchor+'">Sources</a>')
+ // Share the reader and UI assets, but give Temple its own entry point and navigation.
+ const temple=read('planner/public/temple.html')
+  .replaceAll('"./','"../battles/')
+  .replace('</head>','<link rel="stylesheet" href="../battles/suite.css"></head>')
+  .replace(/<header>[\s\S]*?<\/header>/,()=>header('temple','temple-sources'))
+ fs.mkdirSync(at('temple'),{recursive:true})
+ fs.writeFileSync(at('temple/index.html'),temple)
  const html=read('planner/public/index.html')
   .replace(/<title>.*?<\/title>/,'<title>Battle Planner · Atlas Forge</title>')
   .replace('</head>','<link rel="stylesheet" href="./suite.css"></head>')
-  .replace(/<header>[\s\S]*?<\/header>/,()=>header+'<div id="battle-tabs"><div class="wrap bar"><nav id="nav" aria-label="Battle tools"></nav></div></div>')
+  .replace(/<header>[\s\S]*?<\/header>/,()=>header('formation','battle-sources')+'<div id="battle-tabs"><div class="wrap bar"><nav id="nav" aria-label="Battle tools"></nav></div></div>')
   .replace('<aside class="wrap project-credits"','<aside id="battle-sources" class="wrap project-credits"')
   .replace('href="#battle-sources"','href="#battle-sources" data-credits')
   .replace('</body>','<script type="module" src="./suite.mjs"></script></body>')
@@ -42,7 +49,7 @@ export function assemble(target){
 // The same HTML, styles and modules can be served without installing npm dependencies.
 export function buildStatic(out=src('dist')){
  fs.mkdirSync(out,{recursive:true})
- fs.cpSync(src('public'),out,{recursive:true,filter:file=>![src('public/art'),src('public/battles')].includes(file)})
+ fs.cpSync(src('public'),out,{recursive:true,filter:file=>![src('public/art'),src('public/battles'),src('public/temple')].includes(file)})
  assemble(out)
  fs.cpSync(src('app/lib'),path.join(out,'lib'),{recursive:true})
  fs.cpSync(src('app/assets'),path.join(out,'styles'),{recursive:true})
