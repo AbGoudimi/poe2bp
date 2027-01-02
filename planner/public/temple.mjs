@@ -6,7 +6,7 @@ import {leagues,loadMarket,effectiveRates} from './temple-prices.mjs'
 
 const root=document.querySelector('#temple')
 let sessions,session,current,category='inventory',busy=false
-let writes=Promise.resolve()
+let writes=Promise.resolve(),pending=0
 const urls=new Map()
 const date=t=>new Date(t).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})
 const button=(action,text,symbol,cls='')=>`<button type="button" class="${cls}" data-temple="${action}">${symbol?icon(symbol):''}${text}</button>`
@@ -41,14 +41,28 @@ async function mount(){
   }
 }
 
+function storageStatus(){
+  const note=root.querySelector('.storage-note')
+  if(note)note.textContent=busy?'Saving screenshots…':pending?'Saving changes…':'Saved in this browser · Shared across profiles · Excluded from profile backups'
+}
+window.addEventListener('beforeunload',event=>{
+  if(!pending&&!busy)return
+  event.preventDefault()
+  event.returnValue=true
+})
 function persist(options){
   const target=session
+  pending++
+  storageStatus()
   // Keep successive text edits ordered, even when a field loses focus to a button.
   writes=writes.then(()=>saveSession(target,options)).then(()=>true).catch(async error=>{
     tell(error.name==='QuotaExceededError'?'Storage full. The last change was not saved.':'Could not save. '+error.message)
     await reload()
     draw()
     return false
+  }).finally(()=>{
+    pending--
+    storageStatus()
   })
   return writes
 }
@@ -178,8 +192,9 @@ function draw(){
       `<section class="panel temple-start">${icon('temple')}<h2>Start a farming session</h2>
       <p>Keep your temple layouts and count currency from inventory screenshots, run by run.</p>
       ${sessionForm()}</section>`}
-    <p class="quiet storage-note" role="status">${busy?'Saving screenshots…':'Saved in this browser · Shared across profiles · Excluded from profile backups'}</p>
+    <p class="quiet storage-note" role="status"></p>
     <dialog id="temple-dialog"></dialog>`
+  storageStatus()
   if(!current)return
   refreshTotals()
   if(busy)root.querySelectorAll('#session-choice,.loot-row input').forEach(field=>field.disabled=true)
