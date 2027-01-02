@@ -3,7 +3,8 @@ window.addEventListener('load',()=>setTimeout(async()=>{
  const test=(x,t)=>{if(!x)throw Error(t)}
  const route=async v=>{location.hash=v;await new Promise(r=>setTimeout(r,60))}
  try{
-  test($('#find-tool')&&document.querySelectorAll('.tool-card').length===13,'Hub did not boot')
+  test($('#find-tool')&&document.querySelectorAll('.tool-card').length===14,'Hub did not boot')
+  test($('.tool-card[href="./battles/#temple"]'),'Temple farming route')
   test($('.formation').href.includes('battles/#formation'),'Battle route')
   test(document.documentElement.scrollWidth<=innerWidth,'Directory overflow')
   await route('finder')

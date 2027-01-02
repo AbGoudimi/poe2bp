@@ -1,0 +1,87 @@
+#temple .hero:before{bottom:0}
+#temple .temple-layout{display:grid;grid-template-columns:clamp(245px,21vw,300px) minmax(0,1fr);gap:18px;align-items:start}
+#temple .temple-side{padding:18px}
+#temple .temple-line{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#temple h3,#temple label{margin:0;color:var(--gold);font-size:15px;font-weight:600}
+#temple .temple-line button{padding:7px 9px;font-size:13px}
+#temple .temple-side select{width:100%;margin:6px 0 20px}
+#temple .run-list{display:grid;gap:6px;max-height:300px;overflow:auto;margin-top:10px}
+#temple .run-list button{justify-content:space-between;padding:10px}
+#temple .run-list span{display:grid;text-align:left;gap:2px}
+#temple .run-list [data-run-price]{text-align:right;color:var(--mint)}
+#temple .temple-values{display:flex;align-items:center;gap:12px 6%;padding:14px 22px;border-bottom:1px solid var(--line);background:#15161a;flex-wrap:wrap}
+#temple .temple-values>div{flex:1}
+#temple .temple-values b{color:var(--mint);font-weight:600;font-size:22px;font-variant-numeric:tabular-nums}
+#temple .temple-values small{display:block}
+#temple .stack-value{text-align:right;display:grid;flex:none}
+#temple .stack-value button{font-size:12px;padding:0;color:var(--gold)}
+#temple #rates-form{display:flex;flex-direction:column;flex-wrap:nowrap;gap:10px;align-items:stretch;min-height:0}
+#temple .rates-list{overflow:auto;min-height:0;max-height:52vh;border-block:1px solid var(--line)}
+#temple .rate-row{display:grid;grid-template-columns:minmax(0,1fr) 23% 23%;gap:10px;align-items:center;color:var(--gold);padding:0 6px}
+#temple .rates-list .rate-row{padding:6px;color:var(--text);font-size:14px;overflow-wrap:anywhere}
+#temple .rates-list .rate-row:nth-child(odd){background:#ffffff05}
+#temple .rate-row input{padding:7px}
+#temple small{color:var(--muted);font-size:12px}
+#temple [aria-pressed=true]{color:var(--gold);border-color:#937145;background:#352d23}
+#temple .full-session{width:100%;margin:10px 0 20px}
+#temple .currency-sum{font-size:14px;margin:10px 0 12px;font-variant-numeric:tabular-nums}
+#temple .currency-sum div{padding:7px 0;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;overflow-wrap:anywhere}
+#temple .currency-sum strong{color:var(--mint)}
+#temple .run-head{padding:18px 22px;border-bottom:1px solid var(--line);background:linear-gradient(110deg,#342d24,transparent);border-radius:11px 11px 0 0}
+#temple .quiet{margin:5px 0 0;overflow-wrap:anywhere}
+#temple .danger{font-size:13px;color:#dfaa9f}
+#temple .run-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(390px,1.1fr)}
+#temple .run-images,#temple .run-loot{padding:20px;min-width:0}
+#temple .run-images{border-right:1px solid var(--line);background:#15161a66}
+#temple .run-images h3{margin-top:22px}
+#temple .temple-tabs{display:flex;gap:5px}
+#temple .temple-tabs button{flex:1;padding:9px 3px;font-size:13px}
+#temple .shot-drop{padding:25px 12px;flex-direction:column;background:#16171ba6;border:1px dashed #756348;width:100%;margin:12px 0 5px}
+#temple .shot-drop:hover{background:#2b251e;border-color:var(--gold)}
+#temple .shot-drop svg{width:26px;height:26px;color:var(--gold)}
+#temple .shot-drop span{font-size:13px;color:var(--muted)}
+#temple .shot{margin-top:18px}
+#temple .shot>button{cursor:zoom-in;display:block;padding:0;width:100%;overflow:hidden;background:#101114}
+#temple .shot img{width:100%;display:block;max-height:300px;object-fit:contain}
+#temple .shot p{font-size:13px}
+#temple .picture{width:fit-content}
+#temple .picture img{display:block;max-width:100%;max-height:72vh;object-fit:contain}
+#temple .empty-loot{display:grid;justify-items:center;gap:10px;margin:48px 0;color:var(--muted);font-size:14px}
+#temple .empty-loot svg{width:30px;height:30px;color:#747376}
+#temple .loot-row{display:grid;align-items:center;grid-template-columns:92px minmax(0,1fr) 66px 25px;gap:6px;margin-top:6px}
+#temple .loot-row small{display:flex;align-items:center;justify-content:space-between}
+#temple .stack-preview{display:block;width:34px;height:34px;border-radius:4px;background-repeat:no-repeat}
+#temple .stack-preview:hover{transform:scale(2);position:relative;z-index:1}
+#temple .loot-row input{width:100%;padding:7px}
+#temple .loot-row input:placeholder-shown{border-color:var(--gold)}
+#temple .loot-labels{margin-top:18px}
+#temple .storage-note{margin:15px 0}
+#temple .temple-start{display:grid;justify-items:center;gap:14px;text-align:center;padding:60px 20px;background:radial-gradient(ellipse at top,#383026,transparent 80%),var(--card)}
+#temple .temple-start>svg{width:54px;height:54px;color:var(--gold);stroke-width:1.2}
+#temple .temple-start p{color:#c4c1bd;max-width:420px}
+#temple form{display:flex;align-items:end;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:12px;max-width:100%}
+#temple form label{display:grid;text-align:left;gap:5px;min-width:0;flex:1}
+#temple form input{padding:12px;width:100%}
+#temple dialog form{padding:18px;margin:0}
+@media(max-width:1090px){
+  #temple .run-body{grid-template-columns:minmax(0,1fr)}
+  #temple .run-images{border-right:0;border-bottom:1px solid var(--line)}
+  #temple .run-images .currency-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));column-gap:18px}
+}
+@media(max-width:760px){
+  #temple .temple-values{padding:12px;gap:8px}
+  #temple .temple-values button{width:100%}
+  #temple .temple-values b{font-size:18px}
+  #temple .rates-list .rate-row{font-size:12px}
+  #temple .rate-row{gap:4px;font-size:13px}
+  .bar nav{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #temple .temple-layout{grid-template-columns:minmax(0,1fr);gap:12px}
+  #temple .run-list{max-height:135px}
+  #temple .temple-side,#temple .run-images,#temple .run-loot,#temple .run-head{padding:13px}
+  #temple .loot-row{grid-template-columns:49px minmax(0,1fr) 54px 22px;gap:4px}
+  #temple .loot-row small{font-size:11px}
+  #temple .stack-preview{display:none}
+  #temple .loot-row input{padding:8px 4px}
+  #temple .temple-side .currency-sum{max-height:150px;overflow:auto}
+  #temple form{flex-direction:column;align-items:stretch;width:100%}
+}

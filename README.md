@@ -1,6 +1,8 @@
 # Atlas Forge · PoE 2 Endgame Tools
 
-One GitHub Pages site, ten searchable destinations. The home page routes to the crafting workbench, farming strategies, profit tracker, market, Battle Planner, troop codex, enemy forces, castle, journal and army profiles.
+One GitHub Pages site, fourteen searchable destinations. The home page routes to the crafting workbench, farming strategies, profit tracker, market, Battle Planner, troop codex, enemy forces, castle, temple farming, journal and army profiles.
+
+[Temple farming](planner/README.md#temple-farming) tracks cumulative loot across runs and converts it to Divine Orbs using your exchange rates. Temple data stays in this browser and is excluded from profile backups.
 
 ## Run the combined website
 
@@ -23,7 +25,7 @@ The Battle Planner keeps its original poe2bp-profiles-v2 key. The workbench reta
 
 ## Extending the site
 
-The ten tool links and search keywords live in app/lib/catalog.mjs. Workbench routes render in app/lib/workbench.mjs. The planner is a local copy of POE2Battles commit 47ab462. The build adapts its header while retaining the original planner runtime, tests, reference data, OCR licenses and browser workers. The planner loads only when entering battles/. Its own README describes the original standalone version. Run all combined commands from this root. The two tools retain their individual patch snapshots. Previously saved battle fragment links such as #formation at the root redirect to the corresponding planner view.
+The tool links and search keywords live in app/lib/catalog.mjs. Workbench routes render in app/lib/workbench.mjs. The planner is based on POE2Battles commit 47ab462. The build adapts its header while retaining the original planner runtime, tests, reference data, OCR licenses and browser workers. The planner loads only when entering battles/. Its own README describes the original standalone version. Run all combined commands from this root. The two tools retain their individual patch snapshots. Previously saved battle fragment links such as #formation at the root redirect to the corresponding planner view.
 
 See POE2-Craft-Progress.md for the verification record and remaining limitations.
 

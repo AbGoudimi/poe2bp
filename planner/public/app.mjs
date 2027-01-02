@@ -8,8 +8,10 @@ import {run,cancel} from './work.mjs'
 import {evaluate,powerFitTarget,total,targetFor,approach,rankGap} from './planner.mjs'
 import {identity,rankOf,ranks,mergeReadings,suggestRank,patchData,card,usable} from './rules.mjs'
 import {applyLosses,permanent} from './roster.mjs'
+import {temple} from './temple.mjs'
 const $=s=>document.querySelector(s)
 const icons={
+  temple:'M2 21h20M3 18h18L19 12h-3V8h-1V3H9v5H8v4H5zM8 8h8M8 12h8M10 18l1-6h2l1 6',
   grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   army:'M16 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8M17 4a4 4 0 0 1 0 7M22 21v-2q0-4-5-5',
   book:'M12 6Q8 3 2 5v15q6-2 10 0 4-2 10 0V5q-6-2-10 1v14',
@@ -111,8 +113,14 @@ function compute(){
 }
 function render(){
   page=location.hash.slice(1)||'formation'
-  $('#nav').innerHTML=[['formation','Formation','grid'],['codex','Troop codex','book'],['enemies','Enemy forces','swords'],['economy','Castle','map'],['journal','Journal','book'],['profiles','Profiles','army']].map(([p,t,k])=>
+  $('#nav').innerHTML=[['formation','Formation','grid'],['codex','Troop codex','book'],['enemies','Enemy forces','swords'],['economy','Castle','map'],['temple','Temple','temple'],['journal','Journal','book'],['profiles','Profiles','army']].map(([p,t,k])=>
     `<a href="#${p}" class="${page===p?'active':''}">${icon(k)}${t}</a>`).join('')
+  if(page==='temple'){
+    $('#main').innerHTML='<div id="temple"></div>'
+    temple.mount($('#temple'),{esc,fmt,icon,tell})
+    return
+  }
+  temple.leave()
   $('#main').innerHTML=(demo?'<div class="practice">Practice roster · changes stay in this demo. '+btn('demo','Return to profile')+'</div>':'')+(page==='economy'?economyPage():page==='profiles'?profilePage():page==='journal'?journalPage():page==='enemies'?enemyCodex():page==='codex'?codex():formation())+
     `<footer>Path of Exile 2 · v${db.version}<span>Runs in your browser · ${db.date}</span>${btn('patch','Patch notes',null,'plain')}${btn('reset','Restore sample',null,'plain')}</footer>`
 }
@@ -461,6 +469,7 @@ function finishBattleEdit(message){
 }
 let importVersion=0
 async function importImages(files){
+  if(page==='temple')return temple.importImages(files)
   if(!files.length)return
   if(!modal.open)open('import')
   alertDraft('Reading screenshots…')
@@ -932,7 +941,7 @@ function download(name,text){
 const deploymentText=army=>army.map((c,i)=>friendlyPos(i)+' · '+(state.siege&&i===6?'Siege':label(c))).join('\n')
 function profilePage(){
   return hero('Profiles',btn('backup','Download backup'))+`<section class="wrapCard">
-    <p>Profiles, formations and history live in this browser. Save a JSON backup before clearing site data.</p>
+    <p>Profiles, formations and battle history live in this browser. Save a JSON backup before clearing site data. Backups exclude temple sessions and screenshots.</p>
     ${profiles.map((s,i)=>`<div class="tools">${btn('profile-'+i,(i===active&&!demo?'✓ ':'')+esc(s.character||'Main'))} ${esc(s.league)} · ${esc(s.faction)} · ${s.reserves.length} stacks</div>`).join('')}
     <div class="options"><label>Character <input id="character" maxlength="60" value="${esc(state.character)}"></label><label>League <input id="league" maxlength="60" value="${esc(state.league||'Conquerors')}"></label>
     ${select('faction',['Unaffiliated','Karui','Ezomyte','Maraketh'].map(t=>[t,t]),state.faction)}

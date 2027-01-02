@@ -11,6 +11,7 @@ export const catalog=[
  ['enemies','Enemy forces','Review enemy troops and their weaknesses.','shield','Battles','matchup enemies'],
  ['market','Market prices','Check exchange rates and estimate resale margins.','coin','Economy','currency budget market'],
  ['economy','Castle','Plan upgrades, siege capacity and mission costs.','castle','Battles','economy castle'],
+ ['temple','Temple farming','Track inventory screenshots, currency gains and Divine Orb earnings by run and session.','coin','Battles','loot exchange rates Atziri temple layouts'],
  ['journal','Battle journal','Review previous deployments, losses and trends.','journal','Battles','history results csv'],
  ['profiles','Army profiles','Switch rosters and manage your planner backups.','people','Battles','save restore import export']
 ].map(([id,title,description,symbol,group,keywords])=>({id,title,description,symbol,group,keywords}))

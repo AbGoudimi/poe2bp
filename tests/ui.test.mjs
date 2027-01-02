@@ -18,7 +18,7 @@ test('render panel markup in a minimal event harness, navigate and restore saved
  try {
   let stop=mount(root,'/test/')
   assert.match(view(),/Battle planner/)
-  assert.equal(view().match(/class="tool-card/g).length,13)
+  assert.equal(view().match(/class="tool-card/g).length,14)
   events.input({target:{id:'find-tool',value:'siege'}})
   assert.match(view(),/Castle/)
   assert.doesNotMatch(view(),/Crafting workbench/)

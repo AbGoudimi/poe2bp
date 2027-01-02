@@ -30,7 +30,7 @@ export function registerPortrait(ref,id,pic,src){
   const centerFeature=patch(pic,4,23,81,66,1.38,3)
   ref.portraits[id]={src,referenceFeatures,centerFeature}
 }
-function glyphs(pic,x,y,w,h,s=1,threshold=130) {
+export function glyphs(pic,x,y,w,h,s=1,threshold=130) {
   const runs=[]
   let run
   for(let i=0;i<Math.round(w*s);i++){
@@ -53,7 +53,7 @@ function glyphs(pic,x,y,w,h,s=1,threshold=130) {
   })
 }
 const digitsAt=(p,x,y,s,threshold)=>glyphs(p,x-21*s,y-9*s,42,18,s,threshold)
-function number(list,templates){
+export function number(list,templates){
   if(!list.length)return {value:null,uncertain:true}
   let str='',uncertain=false
   for(const g of list){

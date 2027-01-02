@@ -11,7 +11,7 @@ const battleCheck=`window.addEventListener('load',()=>setTimeout(()=>{
  const main=document.querySelector('#main')
  const nav=document.querySelector('#battle-tabs #nav')
  const link=document.querySelector('#suite-header a[href="../#craft"]')
- document.body.dataset.result=main?.querySelector('h1')&&link&&nav?.querySelectorAll('a').length===6?'pass':'Battle planner startup failed'
+ document.body.dataset.result=main?.querySelector('h1')&&link&&nav?.querySelectorAll('a').length===7&&nav.querySelector('a[href="#temple"]')?'pass':'Battle planner startup failed'
 },700))`
 const pages=[['',check],['battles/',battleCheck]]
 const files=serve(dir,base)

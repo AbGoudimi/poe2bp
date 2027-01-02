@@ -24,6 +24,19 @@ The workflow publishes only `public/`. The hosted app runs entirely in the brows
 - Your roster and any tracked deployment are saved in this browser. For the next fight, import the new enemy panel. **Clear battle** clears the enemy lineup, Power readings, and siege setting. **Restore sample** reloads the Enslavement Quarry enemy lineup. Imported screenshots are processed on your device.
 - **Clear saved troops** removes the saved roster and any tracked deployment after you confirm.
 
+## Temple farming
+
+- Open **Temple** and start a named session. Run 1 is created automatically. Choose **New run** after each clear and select any earlier run to review or edit it.
+- Keep your currency in the bag between runs. If you already have currency before Run 1, record it under **Starting inventory**. Otherwise the session starts at zero.
+- After each run, select **Inventory** and paste, drop or choose a PNG, JPEG or WebP screenshot. Crop to the entire 12 × 5 inventory grid, including its borders. Enter or correct full stack counts. The reader adds matching stacks in each image and keeps the highest total per currency across images in a run. Manual additions fill in missed stacks.
+- **Gained this run** shows increases over earlier counts. With 2 Divine Orbs at the start, 5 after Run 1 and 7 after Run 2, the gains are 3 and 2, for 5 in the session. A missing or lower count keeps the earlier high. If you skip a screenshot, the next recorded run includes any gains since the last reading. Correct earlier readings to recalculate all later gains.
+- Open **Exchange rates** and enter a trade ratio for each currency. For example, if 200 Exalted Orbs trade for 1 Divine Orb, enter 200 units and 1 Divine. A gain of 50 Exalted Orbs adds 0.25 div. Divine Orbs always count at face value. Blank rates are excluded and flagged. **Save rates** revalues all runs in the selected session. A new session copies the current rates and keeps its own edits.
+- Review names and counts against the thumbnails. Source #1 · A1 means the first screenshot, top left slot. Gold labels mark uncertain results. Name an unidentified stack to include it in totals, use **Add currency** for missed drops, or remove incorrect rows. Removing an inventory image also removes its associated entries.
+- Select **Temple** inside the run to save layout screenshots. Click any saved image to enlarge it. **Full session** keeps an independent end-of-session inventory and layout for comparison. Session totals sum only the individual runs, grouped by currency and tier.
+- The tracker uses this browser's IndexedDB, shared across planner profiles. Profile JSON backups exclude temple data. Clearing site data removes the sessions and screenshots.
+
+The inventory reader compares the grid against 12 × 12 RGB samples from [PoE2DB currency](https://poe2db.tw/us/Currency) and [Atziri's Temple exchange items](https://poe2db.tw/us/Currency_Exchange). The samples and source URLs live in `public/currency.json`. `public/currency.mjs` handles grid detection, matching, stack digits and tier labels. The initial reader covers common currency and temple drops. Other items, unfamiliar fonts, compression, different layouts or cropped slots can produce missed or incorrect results.
+
 ## Enemy forces
 
 Open **Enemy forces** or click a troop on the Formation board. The codex lists current opponents first and includes all 77 published combat troop types. **Deal** and **Take** compare per-hit modifiers in both directions. Matchups use one troop of each type and do not depend on owned quantities. Tactical options can depend on placement or support. Veteran and Elite Power use ×1.5 and ×2. Fractional totals are kept exact pending verification of game rounding. Life and Damage use regular base estimates. The owned filter applies exclusions, limits and reserved counts.

@@ -15,6 +15,7 @@ async function references(){
   return ref
 }
 export async function job({kind,state,units,pic,army}){
+  if(kind==='currency')return (await import('./currency.mjs')).scanCurrency(pic)
   if(kind==='plan')return plan(state,units)
   if(kind==='compare')return compareRows(state,plan,units)
   if(kind==='simulate')return simulate(army,state.board,units,state.reverse)

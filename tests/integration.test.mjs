@@ -9,8 +9,9 @@ import {buildStatic} from '../scripts/assemble.mjs'
 import {serve} from '../scripts/serve.mjs'
 import {catalog,battleIds,linkTo,toolSearch,navigation} from '../app/lib/catalog.mjs'
 
-test('thirteen distinct destinations, one navigation model',()=>{
- assert.equal(new Set(catalog.map(tool=>linkTo(tool.id))).size,13)
+test('fourteen distinct destinations, one navigation model',()=>{
+ assert.equal(new Set(catalog.map(tool=>linkTo(tool.id))).size,14)
+ assert.equal(linkTo('temple'),'./battles/#temple')
  assert.deepEqual(toolSearch('power fit').map(t=>t.id),['formation'])
  assert.ok(toolSearch('Waystone').some(t=>t.id==='craft'))
  assert.match(navigation('formation'),/href="\.\.\/#craft"/)
@@ -45,7 +46,7 @@ test('static bundle serves every file under a project prefix and renders all pla
  const wasm=await fetch(battle+'vendor/ocr/tesseract-core-fallback.wasm')
  assert.ok(WebAssembly.validate(await wasm.arrayBuffer()))
  // Exercise the shipped code with the Node fallback for the planner worker.
- const nodes={'#main':{},'#nav':{},'#files':{},'#modal':{addEventListener(){}}}
+ const nodes={'#main':{},'#temple':{},'#nav':{},'#files':{},'#modal':{addEventListener(){}}}
  const store=new Map([['atlas-forge/v1//test-site/','craft-data']])
  const hooks={
   fetch:file=>originalFetch(new URL(file,battle)),
@@ -65,7 +66,8 @@ test('static bundle serves every file under a project prefix and renders all pla
  for(const key of battleIds){
   location.hash='#'+key;window.onhashchange()
   assert.ok(nodes['#nav'].innerHTML.includes('href="#'+key+'" class="active"'),key)
-  assert.ok(main.innerHTML.includes('<h1>'),key)
+  if(key==='temple')assert.match(nodes['#temple'].innerHTML,/Loading temple sessions/)
+  else assert.ok(main.innerHTML.includes('<h1>'),key)
  }
  assert.equal(store.get('atlas-forge/v1//test-site/'),'craft-data')
 })
