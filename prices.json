@@ -1,0 +1,618 @@
+{
+  "Conquerors of Wraeclast": {
+    "league": "Conquerors of Wraeclast",
+    "updatedAt": "2027-01-02T10:00:00.000Z",
+    "items": [
+      {
+        "name": "Gemcutter's Prism",
+        "divine": 0.016128
+      },
+      {
+        "name": "Fracturing Orb",
+        "divine": 3.6111
+      },
+      {
+        "name": "Exalted Orb",
+        "divine": 0.0029487
+      },
+      {
+        "name": "Chaos Orb",
+        "divine": 0.056082
+      },
+      {
+        "name": "Perfect Regal Orb",
+        "divine": 0.057465
+      },
+      {
+        "name": "Chance Shard",
+        "divine": 0.0091238
+      },
+      {
+        "name": "Blacksmith's Whetstone",
+        "divine": 0.0046103
+      },
+      {
+        "name": "Armourer's Scrap",
+        "divine": 0.0067963
+      },
+      {
+        "name": "Arcanist's Etcher",
+        "divine": 0.0065975
+      },
+      {
+        "name": "Artificer's Shard",
+        "divine": 0.0061942,
+        "thinMarket": true
+      },
+      {
+        "name": "Regal Orb",
+        "divine": 0.0024755
+      },
+      {
+        "name": "Orb of Annulment",
+        "divine": 0.47088
+      },
+      {
+        "name": "Mirror of Kalandra",
+        "divine": 3210.2
+      },
+      {
+        "name": "Greater Orb of Transmutation",
+        "divine": 0.00080788
+      },
+      {
+        "name": "Perfect Orb of Transmutation",
+        "divine": 0.036884
+      },
+      {
+        "name": "Greater Orb of Augmentation",
+        "divine": 0.0011255
+      },
+      {
+        "name": "Perfect Orb of Augmentation",
+        "divine": 0.2092
+      },
+      {
+        "name": "Greater Chaos Orb",
+        "divine": 0.17194
+      },
+      {
+        "name": "Perfect Chaos Orb",
+        "divine": 3.5755
+      },
+      {
+        "name": "Greater Regal Orb",
+        "divine": 0.0077285
+      },
+      {
+        "name": "Perfect Exalted Orb",
+        "divine": 2.8531
+      },
+      {
+        "name": "Orb of Alchemy",
+        "divine": 0.0045287
+      },
+      {
+        "name": "Orb of Augmentation",
+        "divine": 0.00078891
+      },
+      {
+        "name": "Orb of Transmutation",
+        "divine": 0.00078961
+      },
+      {
+        "name": "Lesser Jeweller's Orb",
+        "divine": 0.00010979
+      },
+      {
+        "name": "Orb of Chance",
+        "divine": 0.12817
+      },
+      {
+        "name": "Vaal Orb",
+        "divine": 0.014423
+      },
+      {
+        "name": "Kamasa's Orb of Sacrifice",
+        "divine": 0.32603
+      },
+      {
+        "name": "Vaal Arcanist's Infuser",
+        "divine": 0.00095181
+      },
+      {
+        "name": "Vaal Catalysing Infuser",
+        "divine": 2.2862
+      },
+      {
+        "name": "Yugul's Orb of Sacrifice",
+        "divine": 0.015177
+      },
+      {
+        "name": "Perfect Jeweller's Orb",
+        "divine": 0.37082
+      },
+      {
+        "name": "Transmutation Shard",
+        "divine": 0.0012286,
+        "thinMarket": true
+      },
+      {
+        "name": "Regal Shard",
+        "divine": 0.00092148,
+        "thinMarket": true
+      },
+      {
+        "name": "Glassblower's Bauble",
+        "divine": 0.0088002
+      },
+      {
+        "name": "Scroll of Wisdom",
+        "divine": 0.0000302
+      },
+      {
+        "name": "Crystallised Corruption",
+        "divine": 0.4647
+      },
+      {
+        "name": "Vaal Siphoner",
+        "divine": 0.004314,
+        "thinMarket": true
+      },
+      {
+        "name": "Architect's Orb",
+        "divine": 1.9301
+      },
+      {
+        "name": "Vaal Cultivation Orb",
+        "divine": 1.3005
+      },
+      {
+        "name": "Greater Jeweller's Orb",
+        "divine": 0.0045206
+      },
+      {
+        "name": "Artificer's Orb",
+        "divine": 0.0020746
+      },
+      {
+        "name": "Greater Exalted Orb",
+        "divine": 0.018855
+      },
+      {
+        "name": "Hinekora's Lock",
+        "divine": 617.82
+      },
+      {
+        "name": "Core Destabiliser",
+        "divine": 0.98893
+      },
+      {
+        "name": "Ancient Infuser",
+        "divine": 0.16522
+      },
+      {
+        "name": "Orb of Extraction",
+        "divine": 2.7167
+      },
+      {
+        "name": "Kopec's Orb of Sacrifice",
+        "divine": 0.10266
+      },
+      {
+        "name": "Vaal Armourer's Infuser",
+        "divine": 0.15281
+      },
+      {
+        "name": "Vaal Blacksmith's Infuser",
+        "divine": 1.737
+      },
+      {
+        "name": "Yaomac's Orb of Sacrifice",
+        "divine": 0.012843
+      }
+    ]
+  },
+  "HC Conquerors of Wraeclast": {
+    "league": "HC Conquerors of Wraeclast",
+    "updatedAt": "2027-01-02T10:00:00.000Z",
+    "items": [
+      {
+        "name": "Gemcutter's Prism",
+        "divine": 0.021742
+      },
+      {
+        "name": "Fracturing Orb",
+        "divine": 3.8
+      },
+      {
+        "name": "Exalted Orb",
+        "divine": 0.0048349
+      },
+      {
+        "name": "Chaos Orb",
+        "divine": 0.05507
+      },
+      {
+        "name": "Perfect Regal Orb",
+        "divine": 0.23729
+      },
+      {
+        "name": "Chance Shard",
+        "divine": 0.0016116,
+        "thinMarket": true
+      },
+      {
+        "name": "Blacksmith's Whetstone",
+        "divine": 0.0030231
+      },
+      {
+        "name": "Armourer's Scrap",
+        "divine": 0.0091456
+      },
+      {
+        "name": "Arcanist's Etcher",
+        "divine": 0.0056838,
+        "thinMarket": true
+      },
+      {
+        "name": "Artificer's Shard",
+        "divine": 0.0048349,
+        "thinMarket": true
+      },
+      {
+        "name": "Regal Orb",
+        "divine": 0.00065233,
+        "thinMarket": true
+      },
+      {
+        "name": "Orb of Annulment",
+        "divine": 0.43056
+      },
+      {
+        "name": "Mirror of Kalandra",
+        "divine": 1099
+      },
+      {
+        "name": "Greater Orb of Transmutation",
+        "divine": 0.0035067,
+        "thinMarket": true
+      },
+      {
+        "name": "Perfect Orb of Transmutation",
+        "divine": 0.04702
+      },
+      {
+        "name": "Greater Orb of Augmentation",
+        "divine": 0.0034353,
+        "thinMarket": true
+      },
+      {
+        "name": "Perfect Orb of Augmentation",
+        "divine": 0.18644
+      },
+      {
+        "name": "Greater Chaos Orb",
+        "divine": 0.14789
+      },
+      {
+        "name": "Perfect Chaos Orb",
+        "divine": 4.1875
+      },
+      {
+        "name": "Greater Regal Orb",
+        "divine": 0.024082,
+        "thinMarket": true
+      },
+      {
+        "name": "Perfect Exalted Orb",
+        "divine": 3.4167
+      },
+      {
+        "name": "Orb of Alchemy",
+        "divine": 0.0034204
+      },
+      {
+        "name": "Orb of Augmentation",
+        "divine": 0.00041333,
+        "thinMarket": true
+      },
+      {
+        "name": "Orb of Transmutation",
+        "divine": 0.00048349,
+        "thinMarket": true
+      },
+      {
+        "name": "Lesser Jeweller's Orb",
+        "divine": 0.00096699,
+        "thinMarket": true
+      },
+      {
+        "name": "Orb of Chance",
+        "divine": 0.065997
+      },
+      {
+        "name": "Vaal Orb",
+        "divine": 0.022213
+      },
+      {
+        "name": "Kamasa's Orb of Sacrifice",
+        "divine": 2,
+        "thinMarket": true
+      },
+      {
+        "name": "Vaal Arcanist's Infuser",
+        "divine": 0.014505,
+        "thinMarket": true
+      },
+      {
+        "name": "Vaal Catalysing Infuser",
+        "divine": 2
+      },
+      {
+        "name": "Yugul's Orb of Sacrifice",
+        "divine": 1,
+        "thinMarket": true
+      },
+      {
+        "name": "Perfect Jeweller's Orb",
+        "divine": 0.86538
+      },
+      {
+        "name": "Transmutation Shard",
+        "divine": 0.0048349,
+        "thinMarket": true
+      },
+      {
+        "name": "Glassblower's Bauble",
+        "divine": 0.0094992,
+        "thinMarket": true
+      },
+      {
+        "name": "Scroll of Wisdom",
+        "divine": 0.000016116,
+        "thinMarket": true
+      },
+      {
+        "name": "Crystallised Corruption",
+        "divine": 0.6
+      },
+      {
+        "name": "Vaal Siphoner",
+        "divine": 0.0032233,
+        "thinMarket": true
+      },
+      {
+        "name": "Architect's Orb",
+        "divine": 2.9091
+      },
+      {
+        "name": "Vaal Cultivation Orb",
+        "divine": 1.8125
+      },
+      {
+        "name": "Greater Jeweller's Orb",
+        "divine": 0.021813
+      },
+      {
+        "name": "Artificer's Orb",
+        "divine": 0.0063426,
+        "thinMarket": true
+      },
+      {
+        "name": "Greater Exalted Orb",
+        "divine": 0.067258
+      },
+      {
+        "name": "Hinekora's Lock",
+        "divine": 220
+      },
+      {
+        "name": "Core Destabiliser",
+        "divine": 0.19823,
+        "thinMarket": true
+      },
+      {
+        "name": "Ancient Infuser",
+        "divine": 0.1934,
+        "thinMarket": true
+      },
+      {
+        "name": "Orb of Extraction",
+        "divine": 0.615,
+        "thinMarket": true
+      },
+      {
+        "name": "Kopec's Orb of Sacrifice",
+        "divine": 0.2079,
+        "thinMarket": true
+      },
+      {
+        "name": "Vaal Armourer's Infuser",
+        "divine": 0.11225
+      },
+      {
+        "name": "Vaal Blacksmith's Infuser",
+        "divine": 0.23288
+      },
+      {
+        "name": "Yaomac's Orb of Sacrifice",
+        "divine": 0.10637,
+        "thinMarket": true
+      }
+    ]
+  },
+  "Standard": {
+    "league": "Standard",
+    "updatedAt": "2027-01-02T00:00:00.000Z",
+    "items": [
+      {
+        "name": "Gemcutter's Prism",
+        "divine": 0.088161,
+        "thinMarket": true
+      },
+      {
+        "name": "Fracturing Orb",
+        "divine": 2,
+        "thinMarket": true
+      },
+      {
+        "name": "Exalted Orb",
+        "divine": 0.017632
+      },
+      {
+        "name": "Chaos Orb",
+        "divine": 0.063291
+      },
+      {
+        "name": "Perfect Regal Orb",
+        "divine": 0.26448,
+        "thinMarket": true
+      },
+      {
+        "name": "Chance Shard",
+        "divine": 0.035264,
+        "thinMarket": true
+      },
+      {
+        "name": "Blacksmith's Whetstone",
+        "divine": 0.0091201,
+        "thinMarket": true
+      },
+      {
+        "name": "Armourer's Scrap",
+        "divine": 0.0058774,
+        "thinMarket": true
+      },
+      {
+        "name": "Arcanist's Etcher",
+        "divine": 0.0044081,
+        "thinMarket": true
+      },
+      {
+        "name": "Artificer's Shard",
+        "divine": 0.017632,
+        "thinMarket": true
+      },
+      {
+        "name": "Regal Orb",
+        "divine": 0.0044854,
+        "thinMarket": true
+      },
+      {
+        "name": "Orb of Annulment",
+        "divine": 0.070529,
+        "thinMarket": true
+      },
+      {
+        "name": "Greater Orb of Transmutation",
+        "divine": 0.0044081,
+        "thinMarket": true
+      },
+      {
+        "name": "Perfect Orb of Transmutation",
+        "divine": 0.44081,
+        "thinMarket": true
+      },
+      {
+        "name": "Greater Orb of Augmentation",
+        "divine": 0.0025189,
+        "thinMarket": true
+      },
+      {
+        "name": "Perfect Orb of Augmentation",
+        "divine": 0.035264,
+        "thinMarket": true
+      },
+      {
+        "name": "Greater Chaos Orb",
+        "divine": 0.10579,
+        "thinMarket": true
+      },
+      {
+        "name": "Perfect Chaos Orb",
+        "divine": 2,
+        "thinMarket": true
+      },
+      {
+        "name": "Greater Regal Orb",
+        "divine": 0.17632,
+        "thinMarket": true
+      },
+      {
+        "name": "Perfect Exalted Orb",
+        "divine": 0.10579,
+        "thinMarket": true
+      },
+      {
+        "name": "Orb of Alchemy",
+        "divine": 0.015428,
+        "thinMarket": true
+      },
+      {
+        "name": "Orb of Augmentation",
+        "divine": 0.00029387,
+        "thinMarket": true
+      },
+      {
+        "name": "Orb of Transmutation",
+        "divine": 0.0002351,
+        "thinMarket": true
+      },
+      {
+        "name": "Lesser Jeweller's Orb",
+        "divine": 0.0029387,
+        "thinMarket": true
+      },
+      {
+        "name": "Orb of Chance",
+        "divine": 0.1199,
+        "thinMarket": true
+      },
+      {
+        "name": "Vaal Orb",
+        "divine": 0.035264,
+        "thinMarket": true
+      },
+      {
+        "name": "Perfect Jeweller's Orb",
+        "divine": 1
+      },
+      {
+        "name": "Glassblower's Bauble",
+        "divine": 0.05,
+        "thinMarket": true
+      },
+      {
+        "name": "Scroll of Wisdom",
+        "divine": 0.0002204,
+        "thinMarket": true
+      },
+      {
+        "name": "Architect's Orb",
+        "divine": 0.35264,
+        "thinMarket": true
+      },
+      {
+        "name": "Vaal Cultivation Orb",
+        "divine": 0.017632,
+        "thinMarket": true
+      },
+      {
+        "name": "Greater Jeweller's Orb",
+        "divine": 0.096977,
+        "thinMarket": true
+      },
+      {
+        "name": "Artificer's Orb",
+        "divine": 0.010076,
+        "thinMarket": true
+      },
+      {
+        "name": "Greater Exalted Orb",
+        "divine": 1,
+        "thinMarket": true
+      }
+    ]
+  }
+}
