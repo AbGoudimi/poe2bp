@@ -1,12 +1,46 @@
-export function newRun(number){
-  return {number,created:Date.now(),shots:[],loot:[]}
+export function newRun(number,created=Date.now()){
+  return {number,created,endedAt:null,shots:[],loot:[]}
 }
 
 export function newSession(name,rates){
-  return {id:crypto.randomUUID(),name,created:Date.now(),runs:[newRun(1)],snapshot:newRun(0),start:newRun(-1),rates:new Map(rates)}
+  return {id:crypto.randomUUID(),name,created:Date.now(),endedAt:null,runs:[],snapshot:newRun(0),start:newRun(-1),rates:new Map(rates)}
 }
 
-export const currencyKey=name=>name.trim().toLowerCase()
+export function running(s){
+  return s.runs.find(r=>r.endedAt===null&&!r.estimated)
+}
+
+export function startRun(s,now=Date.now()){
+  if(s.endedAt||running(s))return null
+  const r=newRun((s.runs.at(-1)?.number||0)+1,now)
+  s.runs.push(r)
+  return r
+}
+
+export function finishRun(s,run,now=Date.now()){
+  if(!run||running(s)!==run)return
+  run.endedAt=Math.max(run.created,now)
+}
+
+// Old saves have creation times but no explicit start/finish events. Never
+// substitute today's date for missing historical timestamps.
+export function estimateTiming(s){
+  if('endedAt' in s)return
+  s.estimated=true
+  const finalShot=s.snapshot.shots.find(shot=>shot.type==='inventory')?.created
+  let last=s.created
+  for(const [i,r] of s.runs.entries()){
+    const next=s.runs[i+1]?.created
+    const shot=r.shots.find(shot=>shot.type==='inventory'&&shot.created>=r.created)?.created
+    const end=Math.min(shot??Infinity,next??finalShot??Infinity)
+    r.endedAt=Number.isFinite(end)&&end>r.created?end:null
+    r.estimated=true
+    last=Math.max(last,r.endedAt||r.created)
+  }
+  s.endedAt=Math.max(last,finalShot||0)
+}
+
+export const currencyKey=name=>name.trim().toLowerCase().replaceAll('’',"'")
 export function divineValue({name,count},rates){
   const key=currencyKey(name)
   if(key==='divine orb')return count
@@ -110,7 +144,8 @@ export async function loadSessions(){
   const sessions=await read('sessions')
   for(const session of sessions){
     session.start??=newRun(-1)
-    session.rates??=new Map()
+    session.rates=new Map(Array.from(session.rates??[],([key,rate])=>[currencyKey(key),rate]))
+    estimateTiming(session)
   }
   return sessions.sort((a,b)=>b.created-a.created)
 }

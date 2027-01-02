@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {inventoryGrid,readInventory} from '../public/currency.mjs'
-import {newSession,newRun,removeShot,progress,valuation} from '../public/temple-store.mjs'
+import {newSession,newRun,startRun,removeShot,progress,valuation} from '../public/temple-store.mjs'
 import {snapshot,latest,effectiveRates} from '../public/temple-prices.mjs'
 
 const json=name=>JSON.parse(readFileSync(new URL('../public/'+name+'.json',import.meta.url)))
@@ -35,7 +35,7 @@ test('price snapshots filter invalid, unknown and cross-league prices and retain
 
 test('session gains use cumulative bags, grouping stacks by image, name and tier',()=>{
   const session=newSession('Morning')
-  const first=session.runs[0],second=newRun(2)
+  const first=startRun(session),second=newRun(2)
   session.runs.push(second)
   first.shots.push({id:'a'},{id:'b'})
   first.loot.push({name:'Exalted Orb',count:17,source:'a'},{name:'Exalted Orb',count:20,source:'a'},
@@ -75,7 +75,7 @@ test('exchange ratios value gains per run, preserve fractions and flag missing t
   s.rates.set('rare drop',{units:1,divines:2.5})
   const orb=count=>({name:'Exalted Orb',count})
   s.start.loot=[orb(20)]
-  s.runs[0].loot=[orb(70),{name:'Divine Orb',count:1}]
+  startRun(s).loot=[orb(70),{name:'Divine Orb',count:1}]
   s.runs.push({...newRun(2),loot:[orb(95),{name:'Rare drop',count:2},{name:'Greater Exalted Orb',count:4}]})
   const {selected,earned,byRun}=progress(s,s.runs[1])
   assert.deepEqual(valuation(byRun.get(1),s.rates),{value:1.25,missing:0})

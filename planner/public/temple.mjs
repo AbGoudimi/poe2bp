@@ -1,11 +1,14 @@
 import {esc,fmt,icon,tell} from './ui.mjs'
 import {run as recognize} from './work.mjs'
-import {newSession,newRun,progress,removeShot,loadSessions,loadImage,saveSession,currencyKey,divineValue,valuation} from './temple-store.mjs'
+import {newSession,startRun,finishRun,running,progress,removeShot,loadSessions,loadImage,saveSession,currencyKey,divineValue,valuation} from './temple-store.mjs'
+import {dashboard,duration} from './temple-dashboard.mjs'
 import {currencyNames} from './currency.mjs'
 import {leagues,loadMarket,effectiveRates} from './temple-prices.mjs'
 
 const root=document.querySelector('#temple')
 let sessions,session,current,category='inventory',busy=false
+let view='home'
+const filters={range:'all',from:'',to:'',metric:'value',sort:'value'}
 let writes=Promise.resolve(),pending=0
 const urls=new Map()
 const date=t=>new Date(t).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})
@@ -17,16 +20,31 @@ function release(){
   for(const url of urls.values())URL.revokeObjectURL(url)
   urls.clear()
 }
-function select(s,r=s?.runs.at(-1)||s?.snapshot){
+function select(s,r=s?.runs.at(-1)||s?.start){
   session=s
   current=r
   category='inventory'
   release()
 }
+function navigate(page,s=session,r,replace=false){
+  view=page
+  select(s,r)
+  const hash=page==='home'?'#home':'#'+page+'/'+s.id
+  if(location.hash!==hash)history[replace?'replaceState':'pushState'](null,'',hash)
+  draw()
+  window.scrollTo(0,0)
+}
+function route(){
+  const [page,id]=location.hash.slice(1).split('/')
+  const s=sessions.find(s=>s.id===id)
+  view=s&&['stats','session'].includes(page)?page:'home'
+  select(s||sessions[0])
+}
 async function reload(){
   sessions=await loadSessions()
   const selected=sessions.find(s=>s.id===session?.id)||sessions[0]
   select(selected,selected?.runs.find(r=>r.number===current?.number))
+  if(!session)view='home'
 }
 async function mount(){
   root.onclick=click
@@ -35,6 +53,7 @@ async function mount(){
   root.innerHTML='<p class="wrapCard">Loading temple sessions…</p>'
   try{
     await reload()
+    route()
     draw()
   }catch{
     root.innerHTML='<p class="wrapCard">Temple storage is unavailable. Enable site storage and reload to save sessions.</p>'
@@ -114,12 +133,13 @@ function sessionForm(rename=false){
 }
 
 function sidebar(){
+  const live=running(session)
   return `<aside class="panel temple-side">
     <div class="temple-line"><label for="session-choice">Session</label>${button('rename','Rename','edit','plain')}</div>
     <select id="session-choice">${sessions.map(s=>`<option value="${s.id}" ${session===s?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
     <button class="full-session" data-temple="select" data-number="-1" aria-pressed="${current===session.start}">${icon('grid')}Starting inventory</button>
-    <div class="temple-line"><h3>Runs · ${session.runs.length}</h3>${button('run','New run','plus')}</div>
-    <div class="run-list">${session.runs.slice().reverse().map(r=>`<button data-temple="select" data-number="${r.number}" aria-pressed="${r===current}"><span><b>${title(r)}</b><small>${date(r.created)}</small></span><span data-run-price="${r.number}"></span></button>`).join('')}</div>
+    <div class="temple-line"><h3>Runs · ${session.runs.length}</h3>${session.endedAt?'':live?`<button data-temple="select" data-number="${live.number}" class="live-time" data-timer="${live.created}"></button>`:button('run','Start run','play','primary')}</div>
+    <div class="run-list">${session.runs.slice().reverse().map(r=>`<button data-temple="select" data-number="${r.number}" aria-pressed="${r===current}"><span><b>${title(r)}</b><small>${r===live?'Running':(r.estimated?'≈ ':'')+duration(r.endedAt?r.endedAt-r.created:null)}</small></span><span data-run-price="${r.number}"></span></button>`).join('')}</div>
     <button class="full-session" data-temple="select" data-number="0" aria-pressed="${current===session.snapshot}">${icon('grid')}Full session</button>
     <h3>Session totals</h3><p class="quiet">Gained since the starting inventory</p>
     <div class="currency-sum" id="session-sum"></div>
@@ -157,12 +177,15 @@ function row(item,index){
 
 function workspace(){
   const snapshot=current===session.snapshot,starting=current===session.start
-  const hint=starting?'Optional. Record currency already in your bag before Run 1. Leave this empty if you start with none.':
+  const active=running(session)===current
+  const hint=starting?'Optional. Record your bag before Run 1 or leave it empty. Click Start run when you enter the temple.':
     snapshot?'Add a final inventory for comparison. These counts stay separate from run totals.':
-    'Keep currency in your bag and capture it after each run. Only increases count as gains.'
+    active?'An inventory screenshot ends this run. Temple screenshots keep the timer running.':
+    date(current.created)+' · '+(current.estimated?'Estimated duration ':'Duration ')+duration(current.endedAt?current.endedAt-current.created:null)
   return `<section class="panel temple-run">
     <div class="temple-line run-head">
-      <div><h2>${title(current)}</h2><p class="quiet">${hint}</p></div>
+      <div><h2>${title(current)} ${active?`<span class="live-time" data-timer="${current.created}"></span>`:''}</h2><p class="quiet">${hint}</p></div>
+      ${active?button('finish','Finish manually','check'):''}
       ${current.number>0?button('delete-run','Delete run',null,'plain danger'):''}
     </div>
     <div class="temple-values">
@@ -185,17 +208,28 @@ function workspace(){
     </div>
   </section>`
 }
+function tick(){
+  for(const el of root.querySelectorAll('[data-timer]')){
+    const seconds=Math.floor(Math.max(0,Date.now()-Number(el.dataset.timer))/1000)
+    el.textContent=[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(n=>String(n).padStart(2,'0')).join(':')
+  }
+}
+function editor(){
+  const active=running(session)
+  return `<div class="temple-line editor-links">${button('home','All sessions','back','plain')}${button('stats','Session stats','chart')}</div>
+    <section class="hero"><div><div class="league"><i></i>${session.endedAt?'Ended':'Open session'} · ${date(session.created)}</div><h1>${esc(session.name)}</h1></div>
+    <div class="actions">${button('new','New session','plus')}${session.endedAt?'':button('end-session','End session','check')}</div></section>
+    ${active&&active!==current?`<button class="running-notice" data-temple="select" data-number="${active.number}">Return to active ${title(active)} · <span data-timer="${active.created}"></span></button>`:''}
+    <div class="temple-layout">${sidebar()}${workspace()}</div>`
+}
 function draw(){
-  root.innerHTML=`<section class="hero"><div><div class="league"><i></i>Atziri’s Temple</div><h1>Temple farming</h1></div>
-    ${session?button('new','New session','plus','primary'):''}</section>
-    ${session?`<div class="temple-layout">${sidebar()}${workspace()}</div>`:
-      `<section class="panel temple-start">${icon('temple')}<h2>Start a farming session</h2>
-      <p>Keep your temple layouts and count currency from inventory screenshots, run by run.</p>
-      ${sessionForm()}</section>`}
+  const editing=view==='session'&&session
+  root.innerHTML=`${editing?editor():dashboard(sessions,view==='stats'?session:null,filters)}
     <p class="quiet storage-note" role="status"></p>
     <dialog id="temple-dialog"></dialog>`
   storageStatus()
-  if(!current)return
+  if(!editing)return
+  tick()
   refreshTotals()
   if(busy)root.querySelectorAll('#session-choice,.loot-row input').forEach(field=>field.disabled=true)
   for(const img of root.querySelectorAll('[data-shot]'))showImage(img)
@@ -338,14 +372,20 @@ async function submit(e){
       }
       next.market=market
     }
-    select(next)
-    sessions.unshift(session)
+    sessions.unshift(next)
+    navigate('session',next)
+    return persist()
   }
   draw()
   await persist()
 }
 function change(e){
   const field=e.target
+  if(field.dataset.filter){
+    filters[field.dataset.filter]=field.value
+    draw()
+    return
+  }
   if(field.name==='priceLeague'&&field.form.id==='rates-form')return refreshQuotes(field.form)
   if(field.id==='temple-files'){
     const files=[...field.files]
@@ -353,9 +393,7 @@ function change(e){
     return importImages(files)
   }
   if(field.id==='session-choice'){
-    select(sessions.find(s=>s.id===field.value))
-    draw()
-    return
+    return navigate('session',sessions.find(s=>s.id===field.value),undefined,true)
   }
   const row=field.closest('[data-entry]')
   if(!row)return
@@ -378,6 +416,15 @@ async function click(e){
   const {temple:action,id,number}=b.dataset
   if(action==='close')return root.querySelector('dialog').close()
   if(busy)return tell('Wait for the screenshots to finish saving.')
+  if(action==='home')return navigate('home')
+  if(action==='clear-filter'){
+    filters.range='all'
+    return draw()
+  }
+  if(['stats','resume','open-run'].includes(action)){
+    const target=id?sessions.find(s=>s.id===id):session
+    return navigate(action==='stats'?'stats':'session',target,target.runs.find(r=>r.number===+number))
+  }
   if(action==='rates')return editRates(b.dataset.rate)
   if(action==='refresh-prices'){
     if(!b.form.priceLeague.value)b.form.priceLeague.value=leagues[0]
@@ -409,9 +456,16 @@ async function click(e){
   }
   let options={}
   if(action==='run'){
-    const r=newRun((session.runs.at(-1)?.number||0)+1)
-    session.runs.push(r)
+    const r=startRun(session)
+    if(!r)return
     select(session,r)
+  }else if(action==='finish'){
+    finishRun(session,current)
+  }else if(action==='end-session'){
+    if(running(session))return tell('Finish the active run with an inventory screenshot or click Finish manually first.')
+    session.endedAt=Date.now()
+    navigate('stats',session)
+    return persist()
   }else if(action==='add'){
     current.loot.push({name:'',count:1})
   }else if(action==='remove-item'){
@@ -432,8 +486,7 @@ async function click(e){
     options.erase=true
     const saved=persist(options)
     sessions.splice(sessions.indexOf(session),1)
-    select(sessions[0])
-    draw()
+    navigate('home',sessions[0]||null)
     await saved
     return
   }else return
@@ -442,11 +495,11 @@ async function click(e){
   await persist(options)
 }
 
-async function attach(file){
+async function attach(file,created){
   if(!['image/png','image/jpeg','image/webp'].includes(file.type))throw Error('Choose a PNG, JPEG or WebP screenshot.')
   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer()))).join('-')
   if(photos().some(s=>s.hash===hash))throw Error('This screenshot is already saved here.')
-  const shot={id:crypto.randomUUID(),type:category,created:Date.now(),hash}
+  const shot={id:crypto.randomUUID(),type:category,created,hash}
   const image=await createImageBitmap(file)
   let loot=[]
   try{
@@ -466,27 +519,38 @@ async function attach(file){
     }
   }finally{image.close()}
   current.shots.push(shot)
+  if(shot.type==='inventory')finishRun(session,current,created)
   current.loot.push(...loot.map(item=>({...item,source:shot.id})))
   return persist({add:{id:shot.id,file}})
 }
 
 async function importImages(files){
   if(root.querySelector('dialog[open]'))return
-  if(!current)return tell('Start a session before adding screenshots.')
+  if(view!=='session'||!current)return tell('Open a session before adding screenshots.')
   if(busy)return tell('Wait for the screenshots to finish saving.')
+  const captured=Date.now()
   busy=true
   draw()
   try{
     for(const file of files){
-      try{if(!await attach(file))break}
+      try{if(!await attach(file,captured))break}
       catch(error){tell(error.message)}
     }
   }finally{
     busy=false
+    if(queuedRoute){route();queuedRoute=false}
     draw()
   }
 }
 
+let queuedRoute=false
+window.addEventListener('hashchange',()=>{
+  if(!sessions||location.hash==='#temple-sources')return
+  if(busy){queuedRoute=true;return}
+  route()
+  draw()
+})
+setInterval(tick,1000)
 document.addEventListener('paste',e=>{
   if(e.clipboardData.files.length){e.preventDefault();importImages([...e.clipboardData.files])}
 })
